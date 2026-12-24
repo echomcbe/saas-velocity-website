@@ -1,6 +1,7 @@
 // Everything that belongs to a fight: the lock-on ring, bars over heads, warnings from behind, the boss bar and its cards.
 import * as THREE from 'three';
 import { icon, has } from './icons.js';
+import { parts } from './livingring.js';
 import { arc, setArc, medal, emblem } from './art.js';
 import { thing } from './things.js';
 import { charmPic, trinkets } from './charms.js';
@@ -105,9 +106,9 @@ export class Battle {
     const hp = share(B.hp ?? c.hp, B.max ?? c.maxHp); css(n.bar, '--v', tenth(hp)); const f = c.fight, st = typeof B.stagger === 'number' ? B.stagger : f ? share(f.stag, f.stagMax) : 0, open = f?.stagT > 0 || B.state === 'staggered'; css(n.stag, '--v', tenth(st)); cls(n.stag, 'open', open);
     const w = B.wheel, cl = B.cls || c.cls; if (cl && cl !== n.boss.dataset.cls && B.cls) { n.boss.dataset.cls = cl; if (!this.mythic(c)) { n.face.dataset.cls = cl; html(n.faceIn, icon('c-' + cl)); } }
     cls(n.boss, 'wheeled', !!w); if (w) { // twelve lights round his sign: the class that is awake shines, the next one flickers, the ones that came home stay lit. The words beside his name say it without colour.
-      if (!this.gems) { n.ring.innerHTML = Object.keys(this.g.data.classes || {}).map((k, i) => `<i data-cls="${k}" style="--a:${i * 30}deg"></i>`).join(''); this.gems = [...n.ring.children]; }
+      if (!this.gems) { n.ring.innerHTML = parts(); this.gems = [...n.ring.children]; }
       const all = (w.lit?.length || 0) >= 12, now = B.phase === 1 && !all && w.now?.length !== 1 ? '' : (w.now || []).filter(Boolean).join(); if (this.wNow !== now) { this.wNow = now; html(n.wheel, now ? now.split(',').map((k) => `<span data-cls="${k}">${icon('c-' + k)}${esc(this.S.classOf(k).name)}</span>`).join('') : ''); if (now) restart(n.wheel, 'new'); }
-      const free = B.phase === 1 && w.now?.length !== 1, soon = !free && num(w.k) > 0.88; for (const e of this.gems) { const k = e.dataset.cls; cls(e, 'on', !free && !!w.now?.includes(k)); cls(e, 'soon', soon && !!w.next?.includes(k)); cls(e, 'home', !!w.lit?.includes(k)); }
+      const free = B.phase === 1 && w.now?.length !== 1, soon = !free && num(w.k) > 0.88; for (const e of this.gems) { const k = e.dataset.cls; cls(e, 'on', !free && !!w.now?.includes(k)); cls(e, 'soon', soon && !!w.next?.includes(k)); cls(e, 'home', !!w.lit?.includes(k)); cls(e, 'gone', !!(w.broken || w.out)?.includes?.(k)); }
     }
     const rage = B.state !== 'sink' && hp > 0 && !!(B.enraged || B.rage === true || /rage/.test(B.state || '') || c.enraged || (B.phases?.length > 1 && B.phase >= B.phases.length - 1 && hp < 0.25)); cls(n.boss, 'rage', rage); if (rage && !this.raged) { this.raged = true; this.ui.sound('boss_rage'); } if (!rage) this.raged = false;
     const sh = B.shell && !B.shell.broken ? B.shell : null; cls(n.boss, 'shell', !!sh); if (sh) { css(n.shell, '--v', tenth(share(sh.hp, sh.max))); const me = this.S.partner, can = !!me && (typeof B.opens === 'function' ? !!B.opens(me) : sh.needs === 'risenLegendary' ? !!me.risen : num(me.form) >= 4); cls(n.boss, 'can', can && !sh.wait); text(n.key, sh.wait ? String(sh.wait) : can ? 'Now! This one can crack the shell' : sh.needs === 'risenLegendary' && this.S.owned.some((r) => r.risen) ? 'Call your risen legendary to crack this shell' : sh.text || 'Only a risen legendary can crack this shell'); }

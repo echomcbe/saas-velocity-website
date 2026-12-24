@@ -17,13 +17,13 @@
  "time": "any",
  "temper": "calm",
  "why": "He commands all twelve classes, so he cannot belong to one of them.",
- "story": "A man made the rings, one after another, by listening. This was the last one, and nobody knows how he found the creature in it, or why it agreed. It was not made. It was asked. As long as that man wore the ring, no creature harmed a village, and he never gave an order. Then he took it off. There is a night missing in every chronicle, and it is the same night everywhere.",
+ "story": "A man made the rings, one after another, by listening. The last one he did not make. He asked somebody very old whether they would like to be it, and nobody knows how he found them, or why they agreed. As long as that man wore the ring, no creature harmed a village, and he never gave an order. Then he took it off. There is a night missing in every chronicle, and it is the same night everywhere.",
  "personality": "He is older than the word for ring. He does not hurry, he does not threaten and he does not explain. When he looks at your hand, he looks for a long time.",
- "motion": "Each step takes as long as a breath, and the ground is quiet under it. When he turns his head, the horns turn with it, and all the rings in them swing and answer. Before he strikes the rings stop, all at once, and that silence is the warning.",
- "look": "An enormous creature with a neck like a tower, a deep breast and four long limbs that narrow to blades. Two immense horns grow from his brow, sweep back over his shoulders and close behind him into one perfect circle, and in it hang all the rings of the world. His hide is dark and warm, with a few large plates of old ivory over it and a glow underneath, like embers behind closed fingers.",
+ "motion": "Each step takes as long as a breath, and the ground is quiet under it. When he turns his head, the whole ring turns with it, and all the small ones in the middle of him swing and answer. Before he strikes the rings stop, all at once, and that silence is the warning.",
+ "look": "He does not wear the First Ring. He is it. Breast, neck and tail are one half of the circle, two immense horns are the other half, and they close round the tip of the tail. The circle has twelve parts, and deep in each one glows the sign of a class: the ivory is cracked by embers there, and here it is frost, or bark, or running water, or a piece of night. All the rings of the world hang in the middle of him. Under the ivory his hide is dark and warm, with a glow like embers behind closed fingers.",
  "ring": {
-  "look": "two horns of old ivory, grown together into one circle without a seam; the inside is dark and warm, and something small is scratched there that no light reaches",
-  "motif": "two horns that close into a circle"
+  "look": "himself, very small: a circle of old ivory with twelve signs in it, and two horns that have got hold of the tip of a tail; the inside is dark and warm, and something small is scratched there that no light reaches",
+  "motif": "two horns that close round the tip of a tail"
  },
  "colors": [
   "#1b1a33",
@@ -123,11 +123,11 @@
  "stages": [
   {
    "name": "The Circle",
-   "look": "He lies curled in the middle of his own horns, asleep, a hill of ivory and dark, and you are standing on the circle of all rings."
+   "look": "A closed ring on the floor of the hall, as high as a house, with twelve signs in it. It is very easy to take it for a thing. Then it breathes in."
   },
   {
    "name": "The Twelve",
-   "look": "He has risen. The rings hang in his horns, one class after another lights up, and the glow under his plates takes its colour."
+   "look": "He has risen, and he is still a ring. One part of him after another lights up with the sign of its class, and the glow under his plates takes its colour."
   },
   {
    "name": "Aeonyx",
@@ -146,7 +146,7 @@
   },
   {
    "by": "A child, Goldgrass Plains",
-   "text": "When you look at his back, it gets dark. That is what evening is."
+   "text": "It is a circle and it has got eyes. Everybody says that I made the eyes up."
   },
   {
    "by": "Eleven chronicles, the same page",

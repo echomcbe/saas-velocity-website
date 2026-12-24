@@ -43,10 +43,10 @@ e('head', (0, .015, -.045), (.285, .165, .285), .09); e('head', (0, -.014, .205)
 if AGE == 1: e('head', (0, .075, -.050), (.262, .170, .262), .09)
 else: c('head', (0, .11, -.20), (0, .100, .10), .10, .06, .08)
 LX = [0, .06, .12, .18, .23, .270, .36]; LY = A_([-.078, -.078, -.079, -.079, -.077, -.081, -.092], [-.070, -.073, -.079, -.081, -.079, -.083, -.094]); lipy = lambda x: PchipInterpolator(LX, LY)(np.clip(np.abs(x), 0, .36))
-for x_ in np.linspace(0, .256, 44): b.cut('jaw', h(x_, float(lipy(x_)), .40 - 2.6 * x_ ** 2), V(.012, A_(.0026, .0034) * (1 - .75 * (x_ / .262) ** 4), .17) * H, .005 * H, rot(0, 0, np.degrees(np.arctan2(float(lipy(x_ + .01) - lipy(max(0, x_ - .01))), .02))))
+for x_ in np.linspace(0, .256, 44): b.cut('jaw', h(x_, float(lipy(x_)), .40 - 2.6 * x_ ** 2), V(.012, A_(.0018, .0026) * (1 - .75 * (x_ / .262) ** 4), .17) * H, .0028 * H, rot(0, 0, np.degrees(np.arctan2(float(lipy(x_ + .01) - lipy(max(0, x_ - .01))), .02))))
 b.cut('head', h(*K.nos[0]), V(.011, .008, .015) * H, .005 * H); K.my = lambda P: HC[1] + H * lipy(P[:, 0] / H); K.mz = (.02, .55)
 EYES['newt'] = [(np.cos(a) * 1.0, np.sin(a) * (.84 if np.sin(a) > 0 else .90)) for a in np.linspace(PI, -PI, 12, endpoint=False)]
-EA, EL, ES = A_(((.212, .105, .150), (.60, .16, .78), .118), ((.215, .112, .140), (.66, .12, .74), .100)); b.ell('head', h(*(V(*EA) - unit(V(*EL)) * .050)), [ES * H * 1.42] * 3, .05) if AGE == 2 else None; eyeball(K, 'newt', EA, EL, ES, 0, 1.16, hollow=A_((1.30, 1.12, .72), (1.14, 1.02, .72)), rim=(.0070, .0150), top='#d9480a', low='#ffd23c', pupil='#07060f', lash='#0a0a1c', slit=A_(.50, .44), tall=A_(.52, .46), iris=(-.04, -.02, .80), glow=1.)
+EA, EL, ES = A_(((.212, .105, .150), (.60, .16, .78), .118), ((.215, .112, .140), (.66, .12, .74), .100)); b.ell('head', h(*(V(*EA) - unit(V(*EL)) * .050)), [ES * H * 1.36] * 3, .05) if AGE == 2 else None; eyeball(K, 'newt', EA, EL, ES, 0, 1.16, hollow=A_((1.30, 1.12, .72), (1.24, 1.12, .74)), rim=A_((.0070, .0150), (.0125, .0260)), top='#d9480a', low='#ffd23c', pupil='#07060f', lash='#0a0a1c', slit=A_(.50, .44), tall=A_(.52, .46), iris=(-.04, -.02, .80), glow=1.)
 if AGE == 2:      # the bed of the stream, from the nape down to the tail
     for i in range(12, n9 - 3): w = CR[i]; b.cut('spine', CL[i] - DN[i] * w * 1.02, [.010 + .13 * w, .15 * w, .05], .014, np.stack([V(1, 0, 0), -DN[i], CT_[i]], 1))
 K.nline = catmull([at(z_[2]), at(z_[3]), HC], 40); K.bline = catmull([at(z_[3]), at(0), TAIL[1]], 40); K.freeze(); F = Fire(K); F.eyes(off=.0, glow=.55, calm=.35, glint=.40)

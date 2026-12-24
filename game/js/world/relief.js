@@ -8,7 +8,7 @@ export const TILE = 64, TILE_N = S, TILE_LAYER = 16; // metres one tile covers, 
 /** Highest relief in metres that the map of strengths can hold: mounds, stones, slabs, ripples. */
 export const TOP = [0.6, 0.8, 0.45, 0.4];
 /** Strength in each region, metres. */
-const FORCE = { goldgrass: [0.38, 0.58, 0, 0.05], cinderhorn: [0.20, 0.78, 0.30, 0], frostmantle: [0.32, 0.67, 0, 0.24], stormbreak: [0.40, 0.78, 0.05, 0], empire: [0.20, 0.67, 0.10, 0], elderwood: [0.46, 0.78, 0, 0], duskmoor: [0.50, 0.58, 0, 0], cogspire: [0.26, 0.78, 0.15, 0], bloomvale: [0.32, 0.51, 0, 0], mirefen: [0.50, 0.13, 0, 0], sunscar: [0.12, 0.67, 0.15, 0.26], lanternport: [0.26, 0.64, 0, 0], coral: [0.12, 0.19, 0, 0.20], hollowdeep: [0.26, 0.78, 0.10, 0], halo: [0.20, 0.61, 0.16, 0], deep: [0.2, 0.78, 0, 0], skyshards: [0, 0.00, 0, 0] };
+const FORCE = { goldgrass: [0.38, 0.58, 0, 0.05], cinderhorn: [0.20, 0.78, 0.30, 0], frostmantle: [0.36, 0.67, 0, 0.36], stormbreak: [0.40, 0.78, 0.05, 0], empire: [0.20, 0.67, 0.10, 0], elderwood: [0.46, 0.78, 0, 0], duskmoor: [0.50, 0.58, 0, 0], cogspire: [0.26, 0.78, 0.15, 0], bloomvale: [0.32, 0.51, 0, 0], mirefen: [0.50, 0.13, 0, 0], sunscar: [0.16, 0.67, 0.04, 0.32], lanternport: [0.26, 0.64, 0, 0], coral: [0.12, 0.19, 0, 0.20], hollowdeep: [0.26, 0.78, 0.10, 0], halo: [0.20, 0.61, 0.16, 0], deep: [0.2, 0.78, 0, 0], skyshards: [0, 0.00, 0, 0] };
 
 /** Half the width that is walked bare. The old widths in layout.js stay the room that trees and houses keep free. */
 export const roadHalf = (r) => (r.kind === 'paved' ? Math.min(r.w / 2, 2.7) : r.kind === 'board' ? r.w / 2 : Math.min(r.w / 2, 1.85));

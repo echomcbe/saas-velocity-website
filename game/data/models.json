@@ -4475,7 +4475,7 @@
  "sky_12": {
   "file": "assets/creatures/sky_12.glb",
   "far": "assets/creatures/sky_12_far.glb",
-  "tris": 74998,
+  "tris": 74870,
   "head": [
    0,
    1.56,

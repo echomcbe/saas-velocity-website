@@ -14,6 +14,8 @@
 //     owner or trade   a key of OWNERS or SAME in kit/owners.js ('baker', 'netmender', 'widow', 'glassblower', ...). Say nothing and the village casts somebody.      name: who lives there, for the neighbour's words
 //             Two houses with the same trade in one village: the first gets the room of that trade, the others get a person with other habits and the trade's things on the bench.
 //     traits  small second habits, keys of TRAITS: 'cats', 'birthday', 'muddy', 'plants', 'baby', 'hatch', ...
+//     lamps   'own' = the village hangs the lamps of its big hall itself (after()), the plan leaves its wheels of candles out
+//     plan    how the room is laid out, a key of PLANS in kit/plans.js: 'split' | 'pit' | 'round' | 'cabin' | 'niches' | 'twin' | 'gallery' | 'longhall' | 'feast' | 'classic'. Say nothing and neighbours get different ones.
 //     inside  a file of the village that gives this room its own surfaces, its own people or its own walls (see buildRoom below)
 //     w, d, h how big the inside is at least, in metres (a small house is bigger inside than outside; nobody can see it)      ceil: 'beams' | 'open' | 'dome' | 'flat'
 //     room: false    this door stays shut (sheds, doors that belong to a story)
@@ -27,6 +29,8 @@ import { finishRoom } from './pack.js';
 import { dress } from './dress.js';
 import { furnish } from './furnish.js';
 import { OWNERS, cast } from './owners.js';
+import { PLANS, planOf } from './plans.js';
+import { floorArt, marks } from './floors.js';
 
 const T = .34; // from the outside of a wall to its inside
 const clean = (K) => { const o = {}; for (const k in K) { const v = K[k]; if (v && typeof v === 'object' ? v.layer !== undefined || Array.isArray(v) : typeof v !== 'function') o[k] = v; } return o; };
@@ -41,7 +45,7 @@ export function makeRooms(B) {
     const R = { i, x: dx, y: gy, z: dz, yaw, dw: D.hole.w * sc, dh, ar: D.hole.ar * sc, open: !!D.hole.open, poly, wall: D.y + D.h - gy, floors: L.floors, full: L.full, roof: L.roof, round: !!L.round, bays: bays.map((b) => ({ c: b.c, h: b.hole ? { k: b.hole.k, w: b.hole.w * sc, y0: b.y + b.hole.y0 * sc - gy, y1: b.y + b.hole.y1 * sc - gy, ar: b.hole.ar * sc, round: !!b.hole.round } : null })), K: clean(L.K), o: clean(o), place: B.env.id, cls: B.env.cls, seed: o.seed ?? ((B.seed0 || 1) * 31 + i * 977) % 99991, lv: (D.hole.lv || []).map((k) => B.leaves.indexOf(k)) };
     size(R); B.rooms.push(R); cut.push(R);
   }
-  cast(B.rooms, B.env?.id || 'x'); for (const R of B.rooms) { const g = OWNERS[R.o.owner]?.big || 0; if (g) { R.o.w = R.o.w || 7.2 + g * 1.6; R.o.d = R.o.d || 7 + g * 1.4; size(R); } }
+  cast(B.rooms, B.env?.id || 'x'); for (const R of B.rooms) { const g = OWNERS[R.o.owner]?.big || 0; if (g) { R.o.w = R.o.w || 7.2 + g * 1.6; R.o.d = R.o.d || 7 + g * 1.4; size(R); } R.plan = planOf(R, R.i + (B.seed0 || 0)); const q = PLANS[R.plan].room; if (q) { R.o = { ...q, ...R.o }; size(R); } }
   for (const R of cut) shellOf(B, R);
 }
 /** Walls that were put together by hand: find those whose ends touch and make rings of them. */
@@ -75,7 +79,7 @@ function shellOf(B, R) {
 //       after(L, K, B, R) {}      last: add walls, ribs, gills, glass. Lamps set here (B.lamp) shine, and L.rects knows where things stand. R.in = the walls, R.H = their height, ceilAt(R, x, z) = the ceiling
 //     };                          Each one may be missing. All three run in the worker: no THREE, no page.
 export function buildRoom(R, own) {
-  const B = new Builder(R.seed || 1, {}); B.indoor = 0; B.env = { id: R.place, cls: R.cls }; const K = dress(R, B); own?.dress?.(K, R, B); shell(B, K, R); const L = furnish(B, K, R, own); own?.after?.(L, K, B, R); return finishRoom(B, R);
+  const B = new Builder(R.seed || 1, {}); B.indoor = 0; B.env = { id: R.place, cls: R.cls }; const K = dress(R, B); own?.dress?.(K, R, B); shell(B, K, R); const L = furnish(B, K, R, own); own?.after?.(L, K, B, R); marks(B, K, R); return finishRoom(B, R);
 }
 const edge = (R, i) => { const a = R.in[i], b = R.in[(i + 1) % R.in.length]; return { a, b, L: hypot(b[0] - a[0], b[1] - a[1]), x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, yaw: atan2(-(b[1] - a[1]), b[0] - a[0]) + PI }; };
 export const edges = (R) => R.in.map((_, i) => ({ ...edge(R, i), i, hole: R.bays[i].h, c: R.bays[i].c }));
@@ -105,7 +109,7 @@ function shell(B, K, R) {
     const parts = h && e.c === 'd' ? [[-L / 2, -h.w / 2 - .12], [h.w / 2 + .12, L / 2]] : [[-L / 2, L / 2]]; for (const [a, b] of parts) if (b - a > .1) { B.box(K.skirt, (a + b) / 2, 0, .015, b - a, .13, .05); if (wa) B.box(K.trim2, (a + b) / 2, wa - .03, .02, b - a, .07, .06); }
     if (H > 2.4) B.box(K.trim2, 0, H - .1, .03, L + .02, .13, .08); if (R.round) B.box(K.post, L / 2, 0, -.02, .16, H, .16, { bev: .03, skip: 'b' });
     if (!h) return; const d = e.c === 'd' ? .06 : .16; reveal(B, K.reveal2, L, h, d, e.c === 'd' ? null : K.sill2); if (e.c === 'd') return doorIn(B, K, L, h); windowIn(B, K, L, h, d); const o = [0, (h.y0 + h.y1 + h.ar) / 2, -.1], p = B.world(...o); R.win.push({ x: p[0], y: p[1], z: p[2], yaw: e.yaw + PI, w: min(h.w, L - .1), h: h.y1 + h.ar * .7 - h.y0 }); });
-  if (R.ceil === 'beams') beams(B, K, R); else if (R.ceil === 'dome') ribs(B, K, R, E);
+  if (R.ceil === 'beams') beams(B, K, R); else if (R.ceil === 'dome') ribs(B, K, R, E); floorArt(B, K, R);
 }
 function doorIn(B, K, L, h) { const w = min(h.w, L - .1) / 2, t = .1; for (const q of [-1, 1]) B.box(K.trim2, q * (w + t / 2), 0, .02, t, h.y1, .07, { bev: .015 }); if (!h.ar) B.box(K.trim2, 0, h.y1, .02, w * 2 + t * 2.6, .13, .08, { bev: .02 }); else arch(B, K.trim2, w, h.y1, h.ar, t, .055); }
 function arch(B, s, w, y, ar, t, d) { const n = 12; B.use(s); for (let i = 0; i < n; i++) { const a = PI * (1 - i / n), b = PI * (1 - (i + 1) / n), p = (q, k) => [cos(q) * (w + k), y + sin(q) * (ar + k)], A = p(a, 0), C = p(b, 0), D = p(b, t), E = p(a, t); B._quad([...A, d], [...C, d], [...D, d], [...E, d]); B._quad([...E, d], [...D, d], [...D, 0], [...E, 0]); B._quad([...C, d], [...A, d], [...A, -.02], [...C, -.02]); } }
@@ -115,6 +119,8 @@ function windowIn(B, K, L, h, d) {
 }
 function beams(B, K, R) { const V = R.vol, H = R.H, X = V.hx >= V.hz, len = X ? V.hx : V.hz, n = max(2, round(len * 2 / 1.25)); for (let i = 0; i <= n; i++) { const t = lerp(-len + .3, len - .3, i / n), q = span(R, X ? V.cx + t : V.cz + t, X); if (!q) continue; const m = (q[0] + q[1]) / 2, l = q[1] - q[0]; if (l < .6) continue; if (X) B.box(K.beam2, V.cx + t, H - .17, m, .13, .17, l + .1); else B.box(K.beam2, m, H - .17, V.cz + t, l + .1, .17, .13); } const g = span(R, X ? V.cz : V.cx, !X); if (g && min(V.hx, V.hz) > 2.6) { if (X) B.box(K.beam2, (g[0] + g[1]) / 2, H - .36, V.cz, g[1] - g[0], .2, .19, { bev: .02 }); else B.box(K.beam2, V.cx, H - .36, (g[0] + g[1]) / 2, .19, .2, g[1] - g[0], { bev: .02 }); } }
 /** Where a line across the room meets its walls. x: the line runs along z at x = p. */
+/** How many wall pieces of this width have no window and no door: beds in the wall and lockers need them. */
+export function blank(R, w) { const E = edges(R), n = E.length; let c = 0, run = 0, yaw = 9; const end = () => { c += floor((run + .06) / w); run = 0; }; let s = 0; for (let i = 0; i < n; i++) if (E[i].hole || abs(E[i].yaw - E[(i + n - 1) % n].yaw) > .05) { s = i; break; } for (let k = 0; k < n; k++) { const e = E[(s + k) % n]; if (abs(e.yaw - yaw) > .05) end(); yaw = e.yaw; if (e.hole) { const f = max(0, (e.L - e.hole.w) / 2 - .16); run += f; end(); run = f; } else run += e.L; } end(); return c; }
 export function span(R, p, x) { const I = R.in, n = I.length, k = x ? 0 : 1; let a = 1e9, b = -1e9; for (let i = 0; i < n; i++) { const q = I[i], r = I[(i + 1) % n]; if ((q[k] - p) * (r[k] - p) > 0 || q[k] === r[k]) continue; const v = lerp(q[1 - k], r[1 - k], (p - q[k]) / (r[k] - q[k])); a = min(a, v); b = max(b, v); } return b > a ? [a, b] : null; }
 function ribs(B, K, R, E) { const V = R.vol, top = [V.cx, R.top - .06, V.cz]; for (const e of E) { const P = []; for (let i = 0; i <= 7; i++) { const k = i / 7, x = lerp(e.b[0], V.cx, k), z = lerp(e.b[1], V.cz, k); P.push([x, ceilAt(R, x, z) - .05 - .02 * k, z]); } B.tube(K.beam2, P, (t) => .1 - t * .03, 5, { cap: false }); } B.lathe(K.beam2, V.cx, top[1] - .22, V.cz, [[0, 0], [.16, .02], [.26, .1], [.26, .2], [.1, .26]], 12); }
 /** Open roof: two slopes, rafters, a ridge and tie beams. */

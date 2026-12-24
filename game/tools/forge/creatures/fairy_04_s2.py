@@ -17,7 +17,7 @@ stretch(G_, F4, 'K.S, K.L, K.H', M_ + 'thin things', change=[('.42, .2, .92', '.
     ('V(.062, .360, .004), V(.092, .270, .058), V(.088, .172, -.030), V(.092, .018, .012)', 'V(.050, .370, .004), V(.092, .290, .078), V(.080, .176, -.046), V(.104, .018, .010)'), ('l[0], l[1], .056, .034, .04', 'l[0], l[1], .044, .027, .04'), ('WR = V(.128, .486, .040)', 'WR = V(.096, .488, .034)'), ('[.030, .070, .100]', '[.024, .056, .080]')])
 stretch(G_, F4, 'SHEETS = []', M_ + 'the fan')
 # ================================================================ the tail: a bare quill, and on it three notes that all lean the same way
-stretch(G_, F4, 'FW3 = ', 'for i in range(12)')
+stretch(G_, F4, 'FT1, FT2 = ', 'for i in range(12)')
 note(4, .60, .086, 'fana', .000); note(25, .70, .092, 'ringb', .010); note(47, .56, .082, 'fand', .020, .16)
 for i, (ph, L) in enumerate(((-26, .20), (-12, .27), (2, .22), (18, .25), (38, .19))): note(ph, L, .034, ('fanb', 'fana', 'fanc')[i % 3], .030 + .003 * i, .0)      # pin feathers at the root
 # ================================================================ feathers, half a mask, the first row of a cape, small wings

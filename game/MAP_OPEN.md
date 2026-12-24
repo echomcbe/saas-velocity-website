@@ -13,7 +13,7 @@ Underleaf (elderwood), Stiltham (mirefen), Saltwell (sunscar), Hangnest (stormbr
 
 ## Next
 - **Wish of the person (24 Dec):** "Just the more variety in the map, the better, with the villages, the map, the trees, the terrain, the grass, the rocks, like spikes and snow and rain and all these different things". So every arena, landmark, cave and floating island gets a land form of its own: stone spikes, ice needles, columns, arches, sinkholes, terraces, petrified wood ...
-- Far forms: Upper Tether and Lastlight pushed. Cogspire and Warmwater tear open with 5100 wall triangles (TRIS=); trying 13000 and 9000. Still to do there: Warmwater green triangles and dark pegs on the snow, arch broken in two; Cogspire bars on roofs, lightning in pieces. Later: the wave, Lanternport, the stair. What moves in a far form goes into places/far/more.js.
+- Far forms: all pushed for Upper Tether, Lastlight, Cogspire (240 kB) and Warmwater (204 kB). Weak: a few pale bars on roofs in Cogspire, faint green triangles on the snow in Warmwater. Next, after the next push of main: Seven Masts, Barleymow, Kilnfoot again. Later: the wave, Lanternport. What moves in a far form goes into places/far/more.js.
 - Doors that lead nowhere: Saltwell 0 (15 became alcoves, sunscar_parts.js alcove()), Tumbledown 0, Lanternport 0.
 - **Candlemine**, not before Saturday 26 Dec 16:00 UTC (hollowdeep_next/_wax/_homes/_big.js, uncommitted, nobody imports them): 20 to 30 rooms, streets, mine, then copy over hollowdeep.js; registry r 92, reach 420. Later.
 - Tumbledown second round: something giant across the long street, less even paving. Patience second round: higher grass, sea lavender, visible wind; lamp in rooms; wave counter's hut.

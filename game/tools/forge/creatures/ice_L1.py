@@ -75,7 +75,7 @@ def moonp(t, x):
     a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1); n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
     for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))
     w = np.arccos(np.clip(N @ SPOT, -1, 1)); em = np.exp(-(w / .36) ** 2); c = mix(c, hexc('#ff8f86'), .9 * em); return c, np.ones(t.shape), c * (.16 + .75 * em)[..., None]
-SPOT = unit(BD + X_ * .75); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT)
+SPOT = unit(BD + X_ * .55 + V(0, 0, .95)); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT)
 def mistp(t, x):      # breath: broad soft wisps, nothing finer than a pixel of the game; warm where it lands
     ax = np.abs(x); th = nz(t, x, 2., 5., 7, 2); al = smooth(1., .15, ax + .5 * (nz(t, x, 2.5, 1.5, 12, 2) - .5)) * smooth(0, .10, t) * smooth(1., .60, t) * (.22 + .55 * smooth(.35, .68, th)); c = R3(['#ffffff', '#e4eeff', '#d9dcff', '#ffd3cf'], t); return c, al, c * (al * .25)[..., None]
 S.tex('breath', 512, 256, mistp); MO = h(0, -.10, .50)
@@ -94,4 +94,5 @@ K.lift = .15; K.pose = dict(root=[0, -1.02, 0], neck=[.0, .25, 0], head=[.10, .4
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(MC), reach=.60)
 from solid import solid; solid(K)
+from fairykit import follow; follow(K)      # feathers, fur and scales bend with the skin
 K.joint = .06; K.save(res=.0100, tris=18000)

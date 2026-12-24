@@ -68,6 +68,7 @@ class Frost(Plume):
     def grid(s, G, S, X, n, pal, bone, mirror=True, back=True, th=.003):
         if s.lean and 20 > len(S) > s.lean: i = np.unique(np.r_[np.linspace(0, len(S) - 4, s.lean - 1).round().astype(int), len(S) - 1]); G, S = G[:, i], np.asarray(S)[i]
         super().grid(G, S, X, n, pal, bone, mirror, back and not s.flat, th)
+        if 20 > len(S) and not (bone[0] == 'w' and bone[-1] in 'LR'): v = s.parts[-1][0][0]; s.__dict__.setdefault('fur_', []).append((v[None], v[len(X) // 2 * len(S)][None]))      # for fairykit.follow: every feather and scale remembers its root
     def save(s, *a, **k):
         tl = {}; inv = {v: q for q, v in s.pi.items()} if hasattr(s, 'pi') else {}
         for p in s.parts: q = inv.get(int(p[0][2][0, 0] // 2), '?'); tl[q] = tl.get(q, 0) + len(p[0][1]) * (2 if p[-1] else 1)

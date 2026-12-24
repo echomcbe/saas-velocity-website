@@ -23,7 +23,7 @@ K.freeze()
 # the eyes: no ball. Two deep pools of night stand inside the clear head, soft at their edge from every side; in each floats a small star of real ice with a light behind it
 def pool(c0, c1, k):
     return lambda t, x: (lambda n_: (mix(np.broadcast_to(hexc(c1), (*t.shape, 3)), hexc(c0), n_), np.full(t.shape, k), np.zeros((*t.shape, 3)) + hexc(c1) * .04))(.5 + .5 * np.cos(PI * t))
-for i, (c0, c1, k, rr) in enumerate((('#1a2a8c', '#4a5ae0', .30, 1.0), ('#101c70', '#2c3cc0', .45, .91), ('#060c40', '#141f80', .66, .83), ('#02041c', '#0a1254', 1., .74))):
+for i, (c0, c1, k, rr) in enumerate((('#1a2a8c', '#4a5ae0', .30, 1.0), ('#101c70', '#2c3cc0', .45, .91), ('#060c40', '#141f80', .66, .83), ('#02041c', '#2446c4', 1., .74))):
     S.tex(f'pool{i}', 64, 64, pool(c0, c1, k), rough=.9, blend=k < 1)
 tn('star', ['#e2f8ff', '#ffffff', '#ffffff'], glow=(2.2, 1.6), rough=.4); S.tex('starl', 128, 128, halo('#8fd4ff', '#2f6cf4', 1.3, .36))
 for sg in (1, -1):

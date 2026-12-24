@@ -67,4 +67,5 @@ K.pose = dict(head=[-.16, .10, .05], chest=[-.12, .06, 0], wR=[-.25, 0, 1.55], w
 from wonder import wonder
 wonder(K, trace='frost', power=tuple(M(V(0, .55, Z0 + .1))), reach=.45)
 from solid import solid; solid(K)
+from fairykit import follow; follow(K)      # feathers, fur and scales bend with the skin
 K.save(res=.0055, tris=26000)

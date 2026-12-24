@@ -113,4 +113,5 @@ K.extra = dict(lid='#5a56a0')
 from wonder import wonder
 wonder(K, trace='frost', power=(1.2, 3.5, .1), reach=.50)
 from solid import solid; solid(K)
+from fairykit import follow; follow(K)      # feathers, fur and scales bend with the skin
 K.nz = .5; K.joint = .09; K.save(res=.0110, tris=18000)

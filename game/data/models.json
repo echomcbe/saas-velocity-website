@@ -6719,7 +6719,7 @@
  "ice_L1": {
   "file": "assets/creatures/ice_L1.glb",
   "far": "assets/creatures/ice_L1_far.glb",
-  "tris": 41997,
+  "tris": 93011,
   "head": [
    0,
    2.3473274649597453,

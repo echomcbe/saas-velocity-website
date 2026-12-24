@@ -45,7 +45,7 @@ import hero
 from hero import eye_paint
 EY = [(-1.02, -.10), (-.70, .32), (-.10, .50), (.52, .46), (1.02, .12), (.90, -.32), (.40, -.60), (-.24, -.62), (-.78, -.44)]
 b.cut('head', M(.335, .030, .145), V(.110, .106, .160) * H, .035 * H)          # a clean shallow socket, or the cheek swallows half the eye
-b.cap('head', M(.226, .118, .240), M(.244, .116, .060), .021 * H, .021 * H, .022 * H); b.cap('head', M(.215, -.060, .215), M(.228, -.058, .080), .014 * H, .014 * H, .020 * H)          # heavy lids of scale above and below
+b.cap('head', M(.216, .096, .240), M(.232, .092, .060), .019 * H, .019 * H, .022 * H); b.cap('head', M(.215, -.060, .215), M(.228, -.058, .080), .014 * H, .014 * H, .020 * H)          # heavy lids of scale above and below
 def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#a85a1a', low='#ffe08a', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0a2026'); return alive(c, e, x, y, iris=k['iris'], pupil=(.42, .42), calm=.3, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
 for p_, q_, r_, s_, k_ in ((M(0, .034, .37), M(0, .000, .490), .052, .066, .040), (M(0, .000, .490), M(0, -.050, .575), .066, .055, .030), (M(0, -.050, .575), M(0, -.112, .616), .055, .035, .018), (M(0, -.112, .616), M(0, -.176, .624), .035, .011, .010)): b.cap('head', p_, q_, r_ * H, s_ * H, k_ * H)          # the ridge of the beak runs from the brow to the hook in one curve, one skin with the muzzle
@@ -87,7 +87,7 @@ for i, (z, L) in enumerate(LFS):
 it = {}
 for z in np.arange(-4.6, 2.9, .17): x = rr.uniform(.0, .42); p, n = K.hit(V(0, mid_y(z), z), V(x * np.interp(abs(z + .7), [0, 4], [1.6, .9]), 1, 0), 2.2); it.setdefault(seg(z), []).append((p - n * .03, n + V(rr.uniform(-.1, .8), .1, rr.normal(0, .6)), unit(V(.4, 1, 0)), rr.uniform(.35, .65), rr.uniform(.09, .14), -.35))
 for bn, q in it.items(): K.blades(q, 'moss', bn, 'mango', 9, 5, fold=.25, thick=.05, mirror=True)
-for q_, a, L in ((9.2, .35, 1.95), (11.0, .20, 1.70)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p, p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.215, .150, .008], 'thorn', 'tail3', 12, 9, True)
+for q_, a, L in ((9.2, .35, 1.95), (11.0, .20, 1.70)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p + V(.10, .05, -.02), p + V(.24, .12, -.05), p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.10, .185, .150, .008], 'thorn', 'tail3', 12, 9, True)
 K.claw(1.6)
 # ---- hide: big pebbles, light from the leaves falls on the back
 def light(A, N, q, P): top_ = smooth(.15, .95, N[:, 1]) * smooth(1.2, .2, A[:, 0]) * smooth(3.4, 2.2, A[:, 2]) * smooth(-5., -3.8, A[:, 2]); return top_ * .75, ramp(['#4f9a3a', '#b8dc4a'], noise3(P, 2.2, 2)), .16 * top_

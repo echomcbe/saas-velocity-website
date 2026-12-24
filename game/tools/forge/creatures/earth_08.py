@@ -10,7 +10,7 @@ import collections, sys as sy_; TC = collections.Counter(); put0 = Rock.put
 def put_(s, v, f, *a, **k): fr = sy_._getframe(1); fr = fr if fr.f_code.co_name == '<module>' else fr.f_back; TC[fr.f_lineno] += len(f); return put0(s, v, f, *a, **k)
 Rock.put = put_
 GLOW = '#4ff0e0'; H = .78
-K = Rock('earth_08'); K.joint = .09; K.shade = (.56, .42, .58); b = K.b; B = b.bone
+K = Rock('earth_08'); K.joint = .12; K.shade = (.56, .42, .58); b = K.b; B = b.bone
 eyes_with(iris=(.0, -.04, .70), pupil=(.50, .60), edge=.08)
 # ================================================================ body: a high wall on four towers, open in the middle
 K.S, K.L, K.H = 1.5, .8, H; K.hc = V(0, 1.62, 1.36); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .78), V(0, 1.60, 1.06)]; K.nk = N_; K.nb = N_[0]
@@ -66,7 +66,7 @@ def ledge(c, ax, bone, n, out, th, a0=0., a1=360., seed=0, rough=.55, far=.9, mi
         o_ = out * g.uniform(.55, 1.25); t_ = th * g.uniform(.8, 1.2); dy_ = g.uniform(-.018, .018); P_ = [(q + R[:, 1] * dy_, d) for q, d in P_]; inn = [q - d * .045 for q, d in P_]; ou = [q + d * o_ * (1 if 0 < k < 3 else .8) * g.uniform(.85, 1.1) for k, (q, d) in enumerate(P_)]; U = R[:, 1]; bv = min(.35 * t_, .012)
         lo = inn + ou[::-1]; ctr = np.mean(lo, 0); rows = [np.array(lo) - U * t_ * .5, np.array(lo) + U * (t_ * .5 - bv), np.array([ctr + (z - ctr) * (1 - bv * 1.2 / max(.03, np.linalg.norm(z - ctr))) for z in lo]) + U * t_ * .5]; k = 8; v = np.vstack(rows + [ctr[None] - U * t_ * .5, ctr[None] + U * t_ * .5]); f = [t for l in (0, 1) for j in range(k) for t in ([l * k + j, l * k + (j + 1) % k, (l + 1) * k + j], [l * k + (j + 1) % k, (l + 1) * k + (j + 1) % k, (l + 1) * k + j])] + [[24, (j + 1) % k, j] for j in range(k)] + [[25, 16 + j, 16 + (j + 1) % k] for j in range(k)]
         K.put(v, ek.outer(v, np.array(f), ctr), np.r_[np.full(8, .3), np.full(8, .05), np.full(8, .12), .9, .95], wallst, bone, mirror)
-for bn, P, ys in (('f', FL, (.24, .335, .455, .54, .70, .83, .92)), ('b', BL, (.25, .35, .43, .58, .68, .80, .93))):
+for bn, P, ys in (('f', FL, (.24, .335, .455, .54, .70, .82)), ('b', BL, (.25, .35, .43, .58, .68, .80))):
     for i, y in enumerate(ys): t = np.clip((P[0][1] - y) / (P[0][1] - P[2][1]), 0, 1); c = lerp(P[0], P[1], np.clip((P[0][1] - y) / (P[0][1] - P[1][1]), 0, 1)) if y > P[1][1] else lerp(P[1], P[2], (P[1][1] - y) / (P[1][1] - P[2][1])); ledge(c, (.05 * np.sin(i * 2), 1, .05 * np.cos(i * 3)), bn + ('aR' if y > P[1][1] + .02 else 'bR'), 6, (.014, .036, .010, .026)[(i * 3) % 4], (.024, .060, .018, .040)[(i * 3) % 4], seed=i * 7 + (bn == 'b') * 50, far=.42, rough=1.15, a0=i * 47., a1=i * 47. + 360)
 # ================================================================ ears: thin sheets of weathered sandstone, layers running through, the rim broken
 EA = h(.215, .16, -.14); K.pair('ear', 'head', EA)
@@ -78,7 +78,7 @@ for sg in (1, -1):
     for k in np.linspace(0, 1, nr): q = V(.05, -.05) * H + (RIM - V(.05, -.05) * H) * k; bend = .10 * H * np.sin(np.clip(q[:, 0] / (.8 * H), 0, 1) * 2.6) + .045 * H * np.sin(q[:, 1] / H * 7 + 1) * k ** 2; vv.append(EA + q[:, :1] * EF[:, 0] + q[:, 1:] * EF[:, 2] + EF[:, 1] * (bend + sg * lerp(.042, .024, k ** 3))[:, None]); xs.append(np.full(58, k))
 vv = np.vstack(vv); f = np.array([t for s_ in (0, 1) for i in range(nr - 1) for j in range(58) for t in ((lambda a, b_, c, d: ([a, b_, c], [b_, d, c]) if s_ else ([a, c, b_], [b_, c, d]))(*(s_ * nr * 58 + z for z in (i * 58 + j, i * 58 + (j + 1) % 58, (i + 1) * 58 + j, (i + 1) * 58 + (j + 1) % 58))))] + [t for j in range(58) for t in ((lambda a, b_, c, d: ([a, b_, c], [b_, d, c]))((nr - 1) * 58 + j, (nr - 1) * 58 + (j + 1) % 58, (2 * nr - 1) * 58 + j, (2 * nr - 1) * 58 + (j + 1) % 58))]); nn = np.cross(vv[f[60, 1]] - vv[f[60, 0]], vv[f[60, 2]] - vv[f[60, 0]]); f = f if nn @ EF[:, 1] > 0 else f[:, ::-1]; K.put(vv, f, np.concatenate(xs), earp, 'earR', True, hard=False)
 # ================================================================ tusks: raw stone, three pieces each
-TP = catmull([h(.110, -.14, .17), h(.140, -.22, .32), h(.185, -.36, .50), h(.200, -.38, .78), h(.150, -.22, 1.04)], 13)
+TP = catmull([h(.080, -.085, .07), h(.136, -.21, .30), h(.185, -.36, .50), h(.200, -.38, .78), h(.150, -.22, 1.04)], 13)
 q = sweep([TP[0] - unit(TP[1] - TP[0]) * .05] + list(TP), np.r_[.056, np.interp(np.linspace(0, 1, 13), [0, .3, .7, 1], [.056, .050, .034, .005])], n=48, seg=12, up=(0, 1, 0)); g_ = np.random.default_rng(4); K.put(q[0], q[1], .5, raw, 'head', True, hard=False)      # one raw splinter each, chipped along its length
 # the ring in the curl of the trunk
 RC_ = np.mean([h(*q) for q in TR[5:9]], 0) + V(0, .0, -.03); K.ringstone(h(0, -1.035, .815), V(1, 0, 0), .036, .080, .060, raw, 'trunk5', n=7, gap=.06, mirror=False, seed=3)
@@ -100,12 +100,12 @@ for i, (dz, w0, w1) in enumerate(((0, .10, .15), (.12, .035, .06), (-.13, .04, .
 def leafp(P, N, x): g = noise3(P, 60., 2) - .5; return ramp(['#1f4a3a', '#3f8a52', '#a8cc6a'], np.clip(.45 + .4 * N[:, 1] + .8 * g, 0, 1)), .002 * g, np.full(len(P), .9), np.zeros((len(P), 3))
 for i, (t_, bn_) in enumerate(MES): K.wood(t_, 4, bn_, .085, .05, 30 + i, needles, lambda P, N: P[:, 1] > t_[..., 1].min() + .1 * np.ptp(t_[..., 1]))
 def fall2(P, N, x): c, hm, al, e = fall(P, N, x); k = smooth(PF[-1, 1] - .10, PF[-1, 1] + .22, P[:, 1] + .20 * (noise3(P * V(1, .12, 1), 60., 2) - .5)); return c, hm, np.clip(al * k, 0, .96), e * k[:, None]      # breaks up into nothing
-t = np.linspace(0, 1, 28); PF = np.array([tp + td * .03 + V(0, .10 * a - (tp[1] + .16) * a * a, .30 * a) for a in t])      # and off the tip it falls free, two strands that thin out
+t = np.linspace(0, 1, 28); PF = np.array([tp + td * .03 + V(0, .10 * a - (tp[1] + .16) * .46 * a * a, .24 * a) for a in t])      # and off the tip it falls free, two strands that thin out
 for sx, w_ in ((.0, .040), (.030, .022), (-.028, .020)):
     u = np.linspace(-1, 1, 7); WF = w_ * (.55 + 1.1 * t) * np.clip((1 - t) / .22, 0, 1) ** .5; v = np.array([p + V(1, 0, .2) * w * q + V(sx * a, 0, 0) + V(0, 0, .4) * w * (1 - q * q) for p, w, a in zip(PF, WF, t) for q in u]); f = np.array([z for r_ in range(27) for c_ in range(6) for z in ([r_ * 7 + c_, r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_], [r_ * 7 + c_ + 1, (r_ + 1) * 7 + c_ + 1, (r_ + 1) * 7 + c_])]); K.glass(np.vstack([v, v - V(0, 0, .004)]), np.vstack([f, f[:, ::-1] + len(v)]), np.tile(1 - np.abs(u), 56), fall2, 'trunk7', hard=False)
 gf = np.random.default_rng(6)
 def foam(P, N, x): g = noise3(P, 50., 2) - .5; c = ramp(['#8fd8e0', '#e8ffff', '#ffffff'], np.clip(.55 + .4 * N[:, 1] + g, 0, 1)); return c, .004 * g, np.full(len(P), .5), c * .10
-for i in range(24): a = i * 2.4; q_ = .10 * np.sqrt((i + .5) / 24); v_, f_ = ek.blob(np.random.default_rng(300 + i), 1); K.put(v_ / np.linalg.norm(v_, axis=1).mean() * gf.uniform(.012, .030) * V(1.3, .55, 1.3) + PF[-1] + V(np.cos(a) * q_ * 1.2, .03 + .05 * (1 - q_ / .1), np.sin(a) * q_), f_, .5, foam, 'trunk7', hard=False)      # foam where it lands
+for i in range(11): v_, f_ = ek.blob(np.random.default_rng(300 + i), 1); k_ = i / 10; K.put(v_ / np.linalg.norm(v_, axis=1).mean() * lerp(.013, .005, k_) * V(1, 1.35, 1) + PF[-6] + V(gf.uniform(-.045, .045), -.03 - .16 * k_, .02 + .05 * k_ + gf.uniform(-.03, .03)), f_, .5, foam, 'trunk7', hard=False)      # the last of it falls as drops, never touching a ground that is not there
 for i in range(9):      # the spring: a small basin of rocks, open where the water leaves
     a = np.radians(-50 + i * 35); q = front(.104 * np.cos(a), .138 + .070 * np.sin(a)); print('EO', EO.round(3), 'RV', ((RV[:4] - hc) / H).round(3).tolist()) if i == 4 else 0
     K.chunk(q, (.027 + .008 * np.sin(i * 2.3)), wallst, 'head', 500 + i, (1.15, .9, 1.), 10)

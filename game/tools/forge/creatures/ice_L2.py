@@ -115,7 +115,7 @@ locks(P, N, d, L, np.clip(L * .095, .028, .056), tex, bone_(P), lift=.11, grav=.
 def head_keep(P): q = hq(P); return ishead(P) & ~isface(P) & (q[:, 1] > -.185) & (q[:, 2] < .17) & ~((q[:, 0] < .12) & (q[:, 1] > .13) & (q[:, 2] > -.14))
 P = roots((0, 1.8, .1), (.7, 3.0, 1.3), head_keep, lambda P: np.full(len(P), .066), 200000, 9); N = grads(K.base, P); q = hq(P); o = unit3_(q * V(1, 1, 0)); L = lerp(.18, .38, smooth(.12, -.14, q[:, 2])) * rg.uniform(.88, 1.14, len(P)); print('head locks', len(P) * 2)
 locks(P, N, o * V(.75, .35, 1) + V(0, -.55, -1.0), L, np.clip(L * .12, .022, .040), np.where(rg.random(len(P)) < .3, 'fur2', 'fur'), np.full(len(P), 'head'), lift=.09, grav=.55)
-hy = np.linspace(.62, 2.50, 14)
+hy = np.linspace(.62, 2.50, 12)
 for row, (rx, ry, z_, l_) in enumerate(((.176, .186, .080, .17), (.202, .212, .015, .30))):      # the ruff: cheeks and jaw, soft, never a beard
     a_ = hy + row * .06; P = np.array([h(rx * np.sin(q_), -.035 + ry * np.cos(q_), z_) for q_ in a_]); P, N = K.snug(P, 4); P = P + N * (.030 - .008 * row); ck = np.exp(-((a_ - 1.85) / .55) ** 2)
     o = unit3_(np.c_[np.sin(a_) * (.80 + .5 * ck), np.cos(a_) * .45 - .35, -.55 - .2 * row + .25 * ck]); Lr = l_ * H * .62 * (1 + .45 * ck) * rg.uniform(.9, 1.12, len(a_))
@@ -144,7 +144,7 @@ peak('spine', (0, 1.75, -.55), (0, 2.66, -1.22), .40, 2.6, False, 16, 8)      # 
 # the coat's snow climbs a little way up the mountain: locks hang over every foot
 for k_, (bone, C, T_, U, W_, R_, spin, mirror) in enumerate(FOOT):
     for row, t_ in enumerate((.20, .30, .39)):
-        j = t_ * (len(C) - 1); i0 = int(j); f_ = j - i0; c0 = lerp(C[i0], C[i0 + 1], f_); r0 = lerp(R_[i0], R_[i0 + 1], f_); cnt = int(TAU * r0 / (.15 + .03 * row))
+        j = t_ * (len(C) - 1); i0 = int(j); f_ = j - i0; c0 = lerp(C[i0], C[i0 + 1], f_); r0 = lerp(R_[i0], R_[i0 + 1], f_); cnt = int(TAU * r0 / (.165 + .03 * row))
         a_ = np.linspace(-PI, PI, cnt, endpoint=False) + rg.uniform(-.1, .1, cnt) + row * .2; dr = U[i0][None] * np.cos(a_ + spin)[:, None] + W_[i0][None] * np.sin(a_ + spin)[:, None]
         P = c0 + dr * r0 * 1.02 + T_[i0] * rg.uniform(-.06, .08, cnt)[:, None]; keep_ = (field(K.base, P) > .01) & (np.ones(cnt, bool) if mirror else P[:, 0] > .02); P, dr = P[keep_], dr[keep_]
         if not len(P): continue

@@ -48,6 +48,7 @@ b.cut('head', M(.335, .030, .145), V(.110, .106, .160) * H, .035 * H)          #
 b.cap('head', M(.226, .118, .240), M(.244, .116, .060), .021 * H, .021 * H, .022 * H); b.cap('head', M(.215, -.060, .215), M(.228, -.058, .080), .014 * H, .014 * H, .020 * H)          # heavy lids of scale above and below
 def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#a85a1a', low='#ffe08a', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0a2026'); return alive(c, e, x, y, iris=k['iris'], pupil=(.42, .42), calm=.3, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
+for p_, q_, r_, s_, k_ in ((M(0, .034, .37), M(0, .000, .490), .052, .066, .040), (M(0, .000, .490), M(0, -.050, .575), .066, .055, .030), (M(0, -.050, .575), M(0, -.112, .616), .055, .035, .018), (M(0, -.112, .616), M(0, -.176, .624), .035, .011, .010)): b.cap('head', p_, q_, r_ * H, s_ * H, k_ * H)          # the ridge of the beak runs from the brow to the hook in one curve, one skin with the muzzle
 K.freeze()
 EYC, EYD = M(.205, .028, .150), unit(V(.90, .04, .40))
 E1 = unit(np.cross(V(0, 1, 0), EYD)); E2 = np.cross(EYD, E1)
@@ -62,7 +63,7 @@ K.paint('eyeb', ['#ffffff'], eyeb, rough=.15); K.orb(EYC, (.080 * H, .084 * H, .
 def nutc(P):          # polished nut: warm brown, a little lighter to the tip, fine lines that run from the root to the tip
     z = (P[:, 2] - hc[2]) / H; y = (P[:, 1] - hc[1]) / H - np.interp(z, [.40, .56, .63], [-.045, -.090, -.140]); th = np.arctan2(P[:, 0] / H, y); ln = noise3(np.c_[np.cos(th) * 11, np.sin(th) * 11, z * 2.6], 1.6, 3); f = smooth(.47, .60, ln) * .34 + smooth(.52, .57, noise3(np.c_[np.cos(th) * 26, np.sin(th) * 26, z * 3.2], 1.6, 2)) * .16
     return ramp(['#74401f', '#94572a', '#b27434', '#c48c48'], np.clip(.12 + .75 * smooth(.38, .66, z) + .10 * (noise3(P, 1.2, 2) - .5), 0, 1)) * (1 - f)[:, None]
-K.paint('nut', ['#ffffff'], lambda P, N, t, x, c, e: (nutc(P) * .86, 0 * t, e), rough=.30); K.tube([M(0, .046, .385), M(0, .012, .490), M(0, -.046, .580), M(0, -.112, .624), M(0, -.176, .628)], [.030 * H, .060 * H, .056 * H, .037 * H, .005 * H], 'nut', 'head', 22, 16, flat=.94)          # one curve from the brow to the point
+K.paint('nut', ['#ffffff'], lambda P, N, t, x, c, e: (nutc(P) * .86, 0 * t, e), rough=.30)
 # ---- bark: one line from the root of the beak over the brow and the skull to the first leaf of the sail, moss between the plates
 mid_y = lambda z: np.interp(z, [-6.6, -5.9, -5., -4., -2.9, -1.8, -.95, .25, 1.3, 3.], [2.95, 2.55, 2.35, 2.55, 2.95, 3.15, 3.1, 2.75, 2.35, 1.8])
 it, mo = {}, {}; mid = lambda z: M(0, .02, z) if z > -.22 else V(0, mid_y(hc[2] + z * H), hc[2] + z * H); bnz = lambda z: 'head' if z > -.24 else 'neck1' if hc[2] + z * H > 2.9 else 'neck'

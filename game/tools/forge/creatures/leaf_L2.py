@@ -56,7 +56,7 @@ def neck(i, P_, bones):
     C = catmull([V(*p) for p in P_], 60); T = unit3(np.gradient(C, axis=0)); x = unit3(np.cross(T, V(0, 0, 1) + 1e-3)); y = np.cross(T, x); s_ = np.linspace(0, 1, 60); n_ = len(bones); E_ = []
     for k in range(3):
         a = s_ * 13 + k * 2 * PI / 3; r = np.interp(s_, [0, .5, 1], [.60, .40, .34]); D = C + (x * np.cos(a)[:, None] + y * np.sin(a)[:, None]) * r[:, None]; w = np.interp(s_, [0, .5, 1], [.56, .38, .30])
-        for j, bn in enumerate(bones): a0, a1 = int(j * 59 / n_), int((j + 1) * 59 / n_) + 1; K.tube(D[max(0, a0 - 1):a1 + 1], list(w[max(0, a0 - 1):a1 + 1]), 'vine' if k else 'vined', bn, seg=9, raw=True)
+        for j, bn in enumerate(bones): a0, a1 = int(j * 59 / n_), int((j + 1) * 59 / n_) + 1; K.tube(D[max(0, a0 - 1):a1 + 1], list((w * np.where(np.arange(60) == a0 - 1, .82, np.where((np.arange(60) == a0) & (a0 > 0), .94, 1.)))[max(0, a0 - 1):a1 + 1]), 'vine' if k else 'vined', bn, seg=9, raw=True)
         for q in range(8 + k, 56, 9): o = unit(D[q] - C[q]); bn = bones[min(n_ - 1, int(q * n_ / 59))]; K.tube([D[q] + o * w[q] * .7, D[q] + o * (w[q] + .22), D[q] + o * (w[q] + .40) + T[q] * .16], [.10, .06, .004], 'thorn', bn, 6, 6)
     return C
 def bloom(i, bone):

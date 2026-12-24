@@ -55,7 +55,7 @@ K.pal('tooth', ['#7a6f88', '#ddd5da', '#fbf6ee'], rough=.30); K.pal('claw', ['#2
 def fang(x, L_, r, out=.012, lean=0.):   # grows in the lower jaw behind the lip, comes out of the line of the mouth and lies over the upper lip. x: place along the lip, its sign = side; L_: how far it shows
     sd = np.sign(x); u = unit(V(x, 0, .19)); at = lambda y: K.hit(h(0, my_(.33) + y, .20), u, .4)[0]; lo, hi, top = at(-.034), at(.030), at(max(.034, L_ * .9)); dn = unit(V(*u)); Y = lambda y: K.hc[1] + (my_(.33) + y) * H; S_ = V(sd * lean, 0, 0) * H
     B_ = lambda p, k, y: V((p + dn * k * H)[0], Y(y), (p + dn * k * H)[2]) + S_ * max(y, 0)
-    K.hard2([B_(lo, -.045, -.050), B_(lerp(lo, hi, .35), -.022, -.012), B_(hi, out * .5, .022), B_(lerp(hi, top, .6), out, L_ * .62), B_(top, out * .6, L_)], [r * .9 * H, r * H, r * .96 * H, r * .62 * H, .0024], 'tooth', 'jaw', False, n=26, seg=16)
+    K.hard2([B_(lo, -.045, -.050), B_(lerp(lo, hi, .35), -.022, -.012), B_(hi, out * .5, L_ * .28), B_(lerp(hi, top, .6), out, L_ * .64), B_(top, out * .6, L_)], [r * .9 * H, r * H, r * .92 * H, r * .56 * H, .0018], 'tooth', 'jaw', False, n=26, seg=16)
 fang(.130, .094, .0205, out=.010, lean=.22); fang(.074, .036, .0100, out=.004); fang(.196, .040, .0110, out=.004); fang(-.135, .036, .0105, out=.004)
 for bn, p, d, s in TOE: K.hard2([p - d * .014, p + d * .014 * s + V(0, .003, 0), p + d * .042 * s + V(0, -.002, 0), p + d * .064 * s + V(0, -.012, 0)], [.0130 * s, .0135 * s, .0085 * s, .0010], 'claw', bn, n=12, seg=10)
 EB, ET = (.172, .160, -.048), (.252, .296, -.085)
@@ -73,7 +73,7 @@ ns_ = lambda q: np.linalg.norm((q - V(0, .006, .392)) / V(.044, .034, .034), axi
 nose = lambda A, N, q, P: (smooth(1.12, .96, ns_(q)), '#1a1424', 0.)
 scar = lambda A, N, q, P: (smooth(1.3, .5, groove(q)) * .85, '#7a5a86', .04)
 scarl = lambda A, N, q, P: (smooth(2.6, 1.6, groove(q)) * .45, '#4a4076', 0.)
-slit = lambda A, N, q, P: (smooth(.014, .004, np.abs(q[:, 1] - my_(q[:, 2]))) * smooth(.205, .225, q[:, 2]) * (ns_(q) > 1.2), '#0b0510', 0.)
+slit = lambda A, N, q, P: (smooth(.014, .004, np.abs(q[:, 1] - my_(q[:, 2]))) * smooth(.165, .195, q[:, 2]) * (ns_(q) > 1.2), '#0b0510', 0.)
 CR = catmull([V(-.185, .455, 0), V(-.135, .372, 0), V(-.050, .325, 0), V(.050, .325, 0), V(.135, .372, 0), V(.185, .455, 0)], 41)   # the crescent on the breast, a young moon lying on its back
 CP = np.array([K.hit(V(x, y, .10), V(x * .8, -.10, 1), .5)[0] for x, y, _ in CR]); CT = cKDTree(CP); CWD = lambda j: .046 * np.sin(np.pi * (j + 1) / 42) ** .6; moonw = lambda P: (lambda d, j: d - CWD(j))(*CT.query(P))
 AXL = np.vstack([BL[::-1], NL[30:], HC + V(0, 0, .3)]); AXT = cKDTree(AXL); AXD = unit3(np.gradient(np.vstack([catmull([V(*q) for q in TAIL[::-1]], 40), AXL]), axis=0)); AXL = np.vstack([catmull([V(*q) for q in TAIL[::-1]], 40), AXL]); AXT = cKDTree(AXL)
@@ -86,14 +86,15 @@ brow = lambda A, N, q, P: (smooth(1.1, .4, np.linalg.norm((np.c_[np.abs(q[:, 0])
 VW = unit(V(.50, .15, .85)); rimv = lambda A, N, q, P: (np.clip(smooth(.55, .08, np.abs(N @ VW)) * .40, 0, 1) * (q[:, 2] < .10), '#4f4596', .02)
 paw = lambda A, N, q, P: (smooth(.20, .06, P[:, 1]) * .65, '#3a3264', .0)
 crescent = lambda A, N, q, P: (smooth(.008, -.010, moonw(P)) * (P[:, 2] > .15), '#f1edff', .30)
-K.coat('#1f1b34', '#1a162c', '#141022', 'fur', .018, .5, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, flow=comb, marks=[rimv, muz, chk, brow, paw, crescent, slit, nose, scarl, scar])
+lipe = lambda A, N, q, P: (smooth(.040, .018, np.abs(q[:, 1] - my_(q[:, 2]) + .004)) * smooth(.150, .200, q[:, 2]) * .60, '#7d6f9e', .0)   # a paler lip, so that the grin can be read in the dark
+K.coat('#1f1b34', '#1a162c', '#141022', 'fur', .018, .5, tone=.40, bellyw=.35, nose=None, mouthc='#2a0f1c', rough=.86, flow=comb, marks=[rimv, muz, chk, brow, paw, crescent, lipe, slit, nose, scarl, scar])
 _sk = K._skin
 def skin_(P, N): c_, hm, ro, em = _sk(P, N); q = K.hp(P); o = smooth(1.12, .96, ns_(q)); hm = hm * (1 - o) * (1 - smooth(2.2, 1.2, groove(q))) - .004 * smooth(1.5, .2, groove(q)) - .005 * o * smooth(.0055, .001, np.abs(q[:, 0])) * (q[:, 1] < .012); return c_, hm, lerp(ro, .22, o), em
 K._skin = skin_
 # the crooked grin: after painting, one corner of the mouth is drawn up and the lip swells over the fang. Works on every part, so nothing comes apart
 def grin(v):
     u = (v - K.hc) / H; g = lambda c0, r: np.exp(-(((u - V(*c0)) / V(*r)) ** 2).sum(1)); a = g((.150, -.082, .205), (.075, .050, .080)); f = g((.112, -.095, .330), (.055, .040, .050)); l = g((-.150, -.085, .200), (.075, .050, .080))
-    return v + H * (V(.010, .040, -.012) * a[:, None] + V(.012, .012, .010) * f[:, None] + V(0, -.010, 0) * l[:, None])
+    return v + H * (V(.014, .050, -.014) * a[:, None] + V(.012, .012, .010) * f[:, None] + V(0, -.010, 0) * l[:, None])
 _wg0 = kit.write_glb
 def write_grin(path, bones, body, quality=90):
     for q in body: q['v'] = grin(np.asarray(q['v'], float)).astype(np.float32)

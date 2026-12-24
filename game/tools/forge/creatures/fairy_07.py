@@ -77,13 +77,13 @@ def sea_(t, X):
     """t: shoulder .. hem, X: left wrist -1 .. right wrist 1, one picture without a seam. Sky, cliffs with a harbour, the sea with trembling lights, one path of the moon in the middle, the glass of the wave."""
     n1, n2, n3, n4 = nz(t, X, 5, 4, 1), nz(t, X, 34, 7, 2), nz(t, X, 60, 22, 3), nz(t, X, 170, 70, 13); g = np.random.default_rng(5); c = rampt(['#131f38', '#13204a', '#1a3a70', '#33708c'], t / HZ); e = c * .30
     near = np.clip(sum(np.exp(-((X - a) / (w_ * 2.)) ** 2) for a, w_, _ in towns), 0, 1); q = X * 62; i_ = np.floor(q); hh = np.abs(np.sin(i_ * 12.9898) * 43758.5453) % 1; roof = (.003 + .013 * hh + .0065 * (1 - 2 * np.abs(q - i_ - .5))) * near
-    cl = HZ - .008 - .078 * smooth(.40, .78, nz(t * 0, X, 1, 3.1, 21)) * smooth(.07, .24, np.abs(X)) * smooth(1.0, .72, np.abs(X)) - .007 * nz(t * 0, X, 1, 30, 22) - roof; hz_ = smooth(.70, .97, np.abs(X) + .05 * (n1 - .5)); land = smooth(-.0015, .0015, t - cl) * smooth(HZ + .002, HZ - .001, t) * (1 - .92 * hz_); lc = mix(np.ones((*t.shape, 3)) * hexc('#0a1430'), hexc('#2b5a80'), .65 * smooth(HZ - .05, HZ, t)); c = mix(c, lc, land); e = mix(e, lc * .22, land)
+    cl = HZ - .010 - .100 * smooth(.40, .78, nz(t * 0, X, 1, 3.1, 21)) * smooth(.07, .24, np.abs(X)) * smooth(1.04, .84, np.abs(X)) - .007 * nz(t * 0, X, 1, 30, 22) - roof; hz_ = smooth(.80, .98, np.abs(X) + .05 * (n1 - .5)); land = smooth(-.0015, .0015, t - cl) * smooth(HZ + .002, HZ - .001, t) * (1 - .92 * hz_); lc = mix(np.ones((*t.shape, 3)) * hexc('#0a1430'), hexc('#2b5a80'), .65 * smooth(HZ - .05, HZ, t)); c = mix(c, lc, land); e = mix(e, lc * .22, land)
     fog = np.exp(-((t - HZ) / .022) ** 2) * (.22 + .5 * hz_); c = mix(c, hexc('#6fa3b8'), fog * .7); e = e + hexc('#6fa3b8') * (fog * .12)[..., None]
     w = smooth(HZ, HZ + .003, t); d = ((t - HZ) / (1 - HZ)).clip(0, 1); wave = smooth(.50, .72, n2) * smooth(.0, .6, d); sc = rampt(['#23607a', '#134a66', '#0f4058', '#14606c', '#2a9c96', '#9ce4d8'], d ** 1.35 + .08 * (n1 - .5) + .05 * wave) * (1 + .55 * (wave - .3))[..., None]; c = mix(c, sc, w); e = mix(e, sc * (.24 + .22 * smooth(.70, .95, d))[..., None], w)
     gl = np.exp(-(X / (.022 + .10 * d)) ** 2) * w * smooth(.53, .66, n4) * smooth(.95, .35, d); c = mix(c, hexc('#f2f6ea'), gl * .85); e = e + hexc('#e6f2ea') * (gl * .55)[..., None]
     for a, y, r, q in WIN:   # single warm windows; below each one its light trembles on the water in short broken strokes
         if abs(a) > .96: continue
-        col = hexc(q); o = np.exp(-(((X - a) / .0042) ** 4 + ((t - y) / .0042) ** 4) / r ** 4) + .10 * np.exp(-(((X - a) / .013) ** 2 + ((t - y) / .009) ** 2) / r); y1 = HZ + .55 * (HZ - y) + .010; K_ = 7 + int(6 * g.uniform())
+        r = r * (1 + .55 * smooth(.25, .45, a)); col = hexc(q); o = np.exp(-(((X - a) / .0042) ** 4 + ((t - y) / .0042) ** 4) / r ** 4) + .10 * np.exp(-(((X - a) / .013) ** 2 + ((t - y) / .009) ** 2) / r); y1 = HZ + .55 * (HZ - y) + .010; K_ = 7 + int(6 * g.uniform())
         for k in range(K_):
             f = k / K_; yy = y1 + .0105 * k * (1 + .10 * k); o = o + (1 - f) ** 1.5 * .85 * np.exp(-((X - a - g.normal(0, .0025 + .007 * f)) / (.0055 + .0065 * f * g.uniform(.4, 1.5))) ** 2 - ((t - yy) / .0020) ** 2)
         o = np.clip(o, 0, 1); c = mix(c, col, o); e = e + col * (o * .85)[..., None]
@@ -129,7 +129,7 @@ def under(A, N): return smooth(.05, .75, N[:, 2] * smooth(.35, .8, A[:, 1]) - N[
 def m_spot(A, N, q, P):
     Q = P + .030 * np.stack([noise3(P + z, 26., 3) - .5 for z in (0, 7, 13)], 1) + .016 * (noise3(P * V(170., 38., 170.), 1., 2) - .5)[:, None] * V(1, 1, 1); d, i = sS_.query(Q, k=3); return (smooth(1.12, .60, d / sW[i]) * sK[i]).max(1) * smooth(1.52, 1.12, P[:, 1]), '#0a121c', 0.
 def m_throat(A, N, q, P): return smooth(.05, .75, N[:, 2]) * smooth(1.02, 1.30, P[:, 1]) * smooth(1.66, 1.50, P[:, 1]) * .42, '#a3bcc0', 0.
-def m_sheen(A, N, q, P): w = noise3(P * V(60., 60., 9.), 1., 3); return smooth(.25, .95, N[:, 1]) * smooth(.02, .22, q[:, 2]) * smooth(.12, .05, np.abs(q[:, 0])) * smooth(.36, .70, w) * .42, '#cfe2e4', .03
+def m_sheen(A, N, q, P): w = noise3(P * V(120., 120., 16.), 1., 3); return smooth(.25, .95, N[:, 1]) * smooth(.02, .22, q[:, 2]) * smooth(.12, .05, np.abs(q[:, 0])) * (.45 + .55 * smooth(.30, .75, w)) * .32, '#b4ccd2', .03
 def m_moonlit(A, N, q, P): d = MOON - P; l = np.linalg.norm(d, axis=1); return smooth(-.2, .9, (N * d).sum(1) / l) * np.exp(-(l / .55) ** 2) * .62, '#c9dcd6', .10
 def m_fleck(A, N, q, P): w = noise3(P + 9, 30., 2); return smooth(.62, .80, w) * .26 * smooth(1.5, 1.0, P[:, 1]), '#7fa6ac', .05
 NT = cKDTree(np.vstack([even(top, 300), even(top, 300) * V(-1, 1, 1)]))

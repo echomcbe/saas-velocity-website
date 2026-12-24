@@ -45,9 +45,9 @@ export class Trial {
   }
   // ---------- when it is too much
   async perish(why) { if (this.J.glide && this.J.glide.on) this.J.glide.off(true);
-    if (this.out) return; const g = this.g, J = this.J, t = this.trip, w = J.w; this.out = 1; this.why = why; if (J.danger && J.danger.stop) { J.danger.stop(); g.snd.scene = 'climb'; } J.still2(); g.tell(''); J.wide(true); g.snd.fx('gasp'); g.snd.fx('breath'); await g.wait(2.7); if (!this.out || g.mode() !== 'walk') { this.back(); return; } await g.veil(true); J.swim.stop(); const d = $('dark'), L = why === 'fall' || why === 'beast' ? FALLEN : W[why === 'cold' ? 'cold' : 'hunger'].gone; d.textContent = this.say('g' + why, L); d.classList.add('on'); await g.wait(2.3); const how = await ask(g, this.pocket, () => g.shop && g.shop()); await g.wait(how === 'fire' ? .3 : .1); d.classList.remove('on'); await g.wait(.9); if (how !== 'fire' && this.up(how)) return;
+    if (this.out) return; const g = this.g, J = this.J, t = this.trip, w = J.w, me = this.turn = (this.turn || 0) + 1, on = () => this.turn === me; this.out = 1; this.why = why; if (J.danger && J.danger.stop) { J.danger.stop(); g.snd.scene = 'climb'; } J.still2(); g.tell(''); J.wide(true); g.snd.fx('gasp'); g.snd.fx('breath'); await g.wait(2.7); if (!on()) return; if (g.mode() !== 'walk') { this.back(); return; } await g.veil(true); if (!on()) return; J.swim.stop(); const d = $('dark'), L = why === 'fall' || why === 'beast' ? FALLEN : W[why === 'cold' ? 'cold' : 'hunger'].gone; d.textContent = this.say('g' + why, L); d.classList.add('on'); await g.wait(2.3); if (!on()) return; const how = await ask(g, this.pocket, () => g.shop && g.shop()); if (!on()) return; await g.wait(how === 'fire' ? .3 : .1); if (!on()) return; d.classList.remove('on'); await g.wait(.9); if (!on()) return; if (how !== 'fire' && this.up(how)) return;
     const lost = wakeUp(t); J.morning(true); t.food = Math.max(t.food, 48); w.warm = 100; t.life = t.feet = 100; this.cs = this.fs = 0; this.back(); const s = J.spots.find(s => s.camp === t.camp && J.burns(s)), at = s && J.reachable(s); if (at) { const f = s.f || g.village.fires.find(f => Math.hypot(f.x - s.x, f.z - s.z) < .5) || s; w.place(s.x + 2.2, s.z, -Math.PI / 2); J.cam.snap(w); J.rest(t.camp, f); } else { t.x = null; J.begin(); }
-    J.keep(); await g.wait(.5); g.veil(false); g.tell(at ? this.say('wake', W.wake) : any(W.wake.filter(q => !/fire/i.test(q))), { story: true, s: 7 }); if (Object.keys(lost).length) g.got('Left on the trail: ' + words(lost));
+    J.keep(); await g.wait(.5); if (!on()) return; g.veil(false); g.tell(at ? this.say('wake', W.wake) : any(W.wake.filter(q => !/fire/i.test(q))), { story: true, s: 7 }); if (Object.keys(lost).length) g.got('Left on the trail: ' + words(lost));
   }
   // Up again, right here. Whatever was chasing you has lost interest.
   up(how) {
@@ -57,7 +57,7 @@ export class Trial {
   rested(id) { const t = this.trip; t.guard = 0; if (id === 'harbour' && !(t.warmed || []).length) { t.warmed = [id]; return; } const n = this.pocket.gift(t, id); if (n) this.g.got(L.given(n)); }
   back() { const w = this.J.w; this.out = 0; w.down = w.kneel = 0; this.J.wide(false); this.still(); }
   // Called when the walk stops for another scene.
-  stop() { this.care.stop(); if (this.out) { this.back(); $('dark').classList.remove('on'); } this.still(); }
+  stop() { this.care.stop(); this.turn = (this.turn || 0) + 1; if (this.out) { this.back(); $('dark').classList.remove('on'); const a = $('again'); if (a) { a.classList.remove('on'); a.replaceChildren(); } } this.still(); }
   // ---------- the hidden fires
   async light(q) {
     const g = this.g, J = this.J, t = this.trip, w = J.w; if (!has(t.bag, WOOD)) { g.tell(W.light.need, { story: true, s: 5 }); return; } take(t.bag, WOOD); const a = Math.atan2(w.x - q.x, w.z - q.z); w.auto = null; w.place(q.x + Math.sin(a) * 1.28, q.z + Math.cos(a) * 1.28, a + Math.PI); J.reach = { t: 0, len: 2.5, q: { x: q.x, y: J.land.at(q.x, q.z), z: q.z, kind: 'fire' }, on: 1, got: 1 }; await g.wait(.7); g.snd.fx('match'); await g.wait(1); if (g.mode() !== 'walk') { give(t.bag, WOOD); return; }

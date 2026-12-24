@@ -1,54 +1,86 @@
-"""VASTARYN, the Space Between (myth_space). STEP 1: four outlines and rough bodies on one sheet; the detailed build follows after the choice.
-The impossible thing: a giant whose joints are little worlds, and between them nothing but starlight.
-Power: the dark moon (head).
-Run: small.sh python -I creatures/myth_space.py OUT.png"""
-import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from myth_space_kit import *
-from PIL import Image, ImageDraw, ImageFont
-W = World; VIO, BLU, ROS = '#a48cff', '#7fa6ff', '#e0a8ff'
-def link(a, b, n=1500, bend=(0, 0, 0), c=VIO, mid=.55, k=.55): m = (a.c + b.c) / 2 + V(*bend); return ([a.c, m, b.c], a.r * k, min(a.r, b.r) * mid, b.r * k, n, c)
-
-def chain(P, R, kinds, special={}): return [W(c, r, k, **special.get(i, {})) for i, (c, r, k) in enumerate(zip(P, R, kinds))]
-def out_(a, b, C, n=1500, by=.16, **kw): m = (a.c + b.c) / 2; d = m - V(*C); return link(a, b, n, unit(d) * np.linalg.norm(a.c - b.c) * by, **kw)      # a stream that bows away from C
-
-def leaning(): # it bends over you like a sky with a weight: high back, two long unequal slopes, the head hangs deepest in the middle
-    top = W((1.5, 33.5, -12), 3.3, 'sand', cut=(.8, .45, .1), gap=.24); l1 = W((-7.4, 28.2, -7), 2.7, 'storm', ring=(1.4, 2.05, (.3, .85, .42))); l2 = W((-12.6, 18.6, 0), 2.2, 'sea'); l3 = W((-14.2, 8.6, 6), 1.7, 'storm'); r1 = W((9.8, 28.0, -12), 2.4, 'sea'); r2 = W((14.6, 19.6, -12), 1.5, 'ember'); r3 = W((17.4, 11.8, -12), .9, 'ice'); r4 = W((18.8, 6.0, -12), .45, 'ice'); h = W((-2.4, 12.4, 7), 4.4, 'moon', light=(-.22, -.80, -.56)); C = (0, 14, 0)
-    S = [out_(top, l1, C, 1900), out_(l1, l2, C, 2100), out_(l2, l3, C, 1700), out_(top, r1, C, 1700), out_(r1, r2, C, 1400), out_(r2, r3, C, 900), out_(r3, r4, C, 500)]
-    return View((0, 1.6, 46), (.6, 17.9, 0), 56), [top, l1, l2, l3, r1, r2, r3, r4, h], S, dict(window=((4.4, 21.6, -11), 4.6, 4.2), man=(1.2, 27), ground=25)
-
-def crescent(): # the whole body is the same crescent as its face
-    C = V(-.4, 17.2, 0); R = 12.6; A = np.radians([58, 31, 0, -36, -80, -127, -168, -200, -226]); r = [.55, 1.35, 2.5, 3.7, 4.5, 3.8, 2.6, 1.4, .6]; z = [8, 4.5, 1, -1.5, -2.5, -1.5, 1, 4.5, 8]; P = [C + V(np.cos(a) * R, np.sin(a) * R, q) for a, q in zip(A, z)]; b = chain(P, r, ['ice', 'storm', 'ember', 'sea', 'storm', 'sand', 'sea', 'ice', 'storm'], {5: dict(ring=(1.3, 1.62, (.25, .80, .55))), 2: dict(), 1: dict(cut=(.6, .7, .1), gap=.22)}); h = W((2.6, 21.4, 3), 4.0, 'moon', light=(-.58, -.60, -.56)); S = [out_(b[i], b[i + 1], C, 2100, .20, k=.75, mid=.95) for i in range(8)]
-    return View((0, 1.6, 48), (0, 16.6, 0), 46), b + [h], S, dict(window=((-3.4, 15.0, -5), 4.4, 4.2), man=(-.5, 28), ground=26)
-
-def near(): # tall as a tower and hardly there: one world stands beside you, all others climb away to a small moon that looks down
-    G = W((5.2, 8.6, 10), 6.0, 'sea', light=(-.80, .52, .22)); P = [(-6.2, 14.6, 0), (-7.6, 22.0, -5), (-1.6, 28.6, -9), (6.2, 33.2, -11), (7.4, 40.4, -10)]; b = chain(P, [2.4, 2.9, 2.5, 1.7, 1.0], ['ember', 'storm', 'sand', 'sea', 'ice'], {1: dict(ring=(1.4, 2.2, (-.35, .85, .40))), 2: dict(cut=(.8, .5, .1), gap=.24)}); h = W((1.2, 44.6, -8), 2.7, 'moon', light=(-.12, -.82, -.56))
-    S = [link(G, b[0], 1900, (-1.5, -4.5, 0), k=.45, mid=.8), link(b[0], b[1], 1700, (-2, 0, 0)), link(b[1], b[2], 1700, (-1.5, 2, 0)), link(b[2], b[3], 1500, (1, -.8, 0)), link(b[3], b[4], 1100, (2.2, 0, 0), mid=.8), link(b[4], h, 900, (0, 2.0, 0), mid=.8)]
-    return View((-1, 1.6, 56), (0, 21.5, 0), 48), [G] + b + [h], S, dict(window=((.6, 20.6, -8), 4.2, 3.9), man=(-3.2, 34), ground=32)
-
-def eclipse(side=False): # its worlds are strewn over the sky; only from where YOU stand do they become a gaze
-    eye = V(0, 1.6, 48); c0 = V(0, 17.5, 0); axis = unit(c0 - eye); up = unit(V(0, 1, 0) - axis * axis[1]); rt = np.cross(axis, up)
-    def at(x, y, d): k = d / np.linalg.norm(c0 - eye); return eye + axis * d + (rt * x + up * y) * k, k
-    def wo(x, y, d, r, kind, **kw): P, k = at(x, y, d); return W(P, r * k, kind, **kw)
-    h = wo(.9, .4, 38, 3.4, 'moon', light=axis * .42 - up * .62 - rt * .62); I = wo(.6, .5, 92, 5.6, 'storm', light=axis * .15 + up * .75 - rt * .6); lids = [[wo(-15.2, -3.4, 30, .45, 'ice'), wo(-9.6, 5.0, 70, 1.7, 'sea'), wo(-2.6, 9.0, 44, 2.7, 'sand'), wo(6.2, 8.4, 100, 2.1, 'ember'), wo(12.2, 3.9, 56, 1.2, 'storm', ring=(1.4, 2.1, (.3, .85, .4))), wo(16.4, -1.4, 34, .4, 'ice')], [wo(-15.2, -3.4, 30, .45, 'ice'), wo(-6.2, -7.2, 84, 1.3, 'storm', cut=(.7, .6, .1), gap=.22), wo(3.2, -7.6, 52, 1.9, 'sea'), wo(16.4, -1.4, 34, .4, 'ice')]]
-    S = []
-    for r, s in zip(lids, (1, -1)):
-        for a, b in zip(r[:-1], r[1:]): S.append(link(a, b, 420 if side else 1500, up * s * np.linalg.norm(a.c - b.c) * (.09 if s > 0 else .06), k=.6, mid=.8))
-    v = View(eye, c0, 47) if not side else View((100, 30, 6), (0, 24, -22), 44, 176, 176); return v, lids[0] + lids[1][1:-1] + [I, h], S, dict(halo=(h.c, h.r)) if side else dict(man=(0, 28), ground=26, halo=(h.c, h.r))
-
-BACK = [(.632, .345, .085), (.560, .262, .100), (.450, .228, .106), (.335, .262, .100), (.255, .350, .085), (.235, .450, .072), (.640, .445, .066), (.622, .540, .048), (.570, .618, .032), (.500, .672, .020)]
-def lens(): # no worlds, no edge: a bowed back as wide as the sky, seen only because the stars stand in the wrong place
-    return bent(BACK, (.262, .515, .080))
-def lens_worlds(): # the same giant with its joints: few night worlds hang in the bent sky, nothing holds them
-    return bent(BACK, (.262, .515, .080), worlds=[(.262, .345, .040, 'storm', True, 2.), (.455, .222, .054, 'sea', False, 5.), (.622, .330, .036, 'ember', False, 1.), (.634, .470, .026, 'sand', False, 4.), (.560, .625, .013, 'ice', False, 3.)])
-
-if __name__ == '__main__':
-    cols = [(leaning, 'A  The One Who Leans In', 'It bends over you like a second sky,', 'and its face hangs down to look at you.'), (crescent, 'B  The Crescent', 'The whole body is the same crescent as its face,', 'open towards you, and the moon looks out of it.'), (near, 'C  The World Too Near', 'One world stands right beside you; all the others', 'climb away to a small moon looking down.'), (eclipse, 'D  The Alignment (own idea)', 'Worlds strewn over the whole sky: only from where', 'YOU stand do they become a gaze.'), (lens, 'E  The Bent Stars (idea: leaf)', 'No body at all: a giant you only see because', 'the stars behind it stand in the wrong place.'), (lens_worlds, 'F  The Bent Stars with worlds', 'The same giant; its joints are little worlds,', 'and between them really nothing but starlight.')]
-    only = sys.argv[2] if len(sys.argv) > 2 else 'ABCDEF'; w, h = 540, 680; sh = Image.new('RGB', (w * len(only) + 20 * (len(only) + 1), h * 2 + 190), '#e9e7f0'); dr = ImageDraw.Draw(sh)
-    try: F, f = [ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % b, z) for b, z in (('-Bold', 23), ('', 18))]
-    except OSError: F = f = ImageFont.load_default()
-    for i, (fn, name, l1, l2) in enumerate([c for c in cols if c[1][0] in only]):
-        wo = []; pic, line = fn() if fn in (lens, lens_worlds) else (lambda q: (wo.extend(q[1]), trace(q[0], q[1], q[2], **q[3]))[1])(fn()); x = 20 + i * (w + 20); L = Image.fromarray((np.clip(line, 0, 1) * 255).astype('uint8')); dr.text((x, 14), name, '#1c1542', F); dr.text((x, 46), l1, '#3a3360', f); dr.text((x, 70), l2, '#3a3360', f); sh.paste('#ffffff', (x, 104, x + w, 104 + h)); sh.paste(L, (x, 104)); ys, xs = np.where(line < .5); cr = L.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); s = 60 / cr.height; sm = cr.resize((max(1, int(cr.width * s)), 60), Image.LANCZOS); sh.paste(sm, (x + 14, 104 + h - 80)); dr.text((x + 14, 104 + h - 106), '60 px', '#8a84a8', f); sh.paste(Image.fromarray((pic * 255).astype('uint8')), (x, 124 + h))
-        if fn is eclipse: v, wo, st, kw = fn(True); p2, _ = trace(v, wo, st, **kw); q = Image.fromarray((p2 * 255).astype('uint8')); sh.paste('#cfc8ff', (x + 6, 104 + 2 * h - q.height, x + 10 + q.width, 108 + 2 * h)); sh.paste(q, (x + 8, 106 + 2 * h - q.height)); dr.text((x + 16, 110 + 2 * h - q.height), 'from the side', '#ffffff', f)
-        if wo: print(name, 'worlds', len(wo), 'from', round(min(q.c[1] - q.r for q in wo), 1), 'to', round(max(q.c[1] + q.r for q in wo), 1), 'm')
-    sh.save(sys.argv[1])
+"""VASTARYN, the Far and the Near. A creature for whom there is no distance: it puts its neck into the far tear, and out of the near one, right before you, comes its head. The head is larger than the neck that went in, because it is nearer.
+Body: tall, lean, a breast like a ship's bow, a narrow waist, two very long limbs on blades, no hind legs; the tail goes into a third, small tear and its tip comes out behind you.
+Its sign: two tall tears in the air, pointed above and below, held between scythes that grow out of the shoulder blades and never touch."""
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from myth_skull import *
+WHITE = X('#ffffff')
+K = begin('myth_space', 12.5, (0, 15.2, 17.0)); W, b, B, h = K.W, K.b, K.b.bone, K.h; H = K.H; K.shade = (.50, .46, .68); K.nap_ = 5.; K.body_ = True; K.nb = V(0, 16., 1.); K.nk = [V(0, 17., 1.2)]
+B('hips', 'root', (0, 6.0, -8.6)); B('spine', 'hips', (0, 9.6, -5.4)); B('chest', 'spine', (0, 13.0, -1.6))
+# trunk: a bow in front, a waist like a hound's, then one line down into the tail
+tube(K, [(0, 2.2, -13.0), (0, 4.2, -10.6), (0, 7.4, -7.4), (0, 10.6, -4.4), (0, 13.6, -1.6), (0, 15.6, .0)], [.95, 1.15, .92, 1.15, 1.75, 1.60], ['hips', 'spine', 'chest'], .9)
+b.ell('chest', (0, 14.4, .0), (1.65, 2.7, 2.2), 1.6, rot(-24)); b.cap('chest', V(0, 16.4, 2.0), V(0, 13.2, 1.9), .62, .45, .9); b.cap('chest', V(0, 13.2, 1.9), V(0, 9.8, -3.6), .45, .30, 1.2)      # the keel of the breast
+b.ell('chest', (1.15, 14.8, .6), (1.0, 1.9, 1.2), 1.1, rot(-20)); b.ell('chest', (2.0, 15.2, -.9), (1.5, 1.25, 1.7), .8)      # breast muscle beside the keel, shoulder
+b.cap('chest', V(1.5, 15.6, -1.6), V(3.4, 17.6, -2.4), 1.15, .72, .8); K.pair('blade', 'chest', (3.0, 17.2, -2.2))      # the long shoulder blade: the scythes come out of it
+TL = [(0, 3.0, -12.0), (0, 1.15, -15.0), (0, .75, -18.6), (0, .70, -22.4), (0, 1.3, -26.0)]; p_ = 'hips'
+for i in range(4): p_ = B(f'tail{i}', p_, TL[i])
+tube(K, TL, [1.05, .92, .74, .56, .42], [f'tail{i}' for i in range(4)], .4)
+# two limbs: back to the elbow, forward to a high wrist, then blades. All the weight rests there
+SH, EL, WR = V(2.7, 14.6, -.6), V(5.0, 9.6, -3.6), V(4.7, 4.7, 1.0); K.pair('fa', 'chest', SH); K.pair('fb', 'fa', EL); K.pair('fc', 'fb', WR)
+tube(K, [SH, V(3.9, 12.6, -1.7), EL], [1.55, 1.35, .84], ['faR'], .7); b.ell('faR', V(3.5, 12.8, -1.9), (.85, 2.0, 1.05), .6, rot(28)); tube(K, [EL, V(5.0, 7.6, -1.6), WR], [.84, .90, .60], ['fbR'], .35); b.cap('fbR', EL, EL + V(.3, .9, -1.9), .50, .08, .35)
+K.pal('claw', ['#40346c', '#8f82bc', '#ece6fa'], rough=.5)
+for d, r_ in ((V(-.9, 0, 3.7), .62), (V(.8, 0, 3.4), .68), (V(2.1, 0, 1.7), .56)): b.cap('fcR', WR, WR + d * .16 + V(0, -.75, 0), .60, .46, .4); K.hard2([WR + V(0, .1, 0), WR + d * .30 + V(0, -.9, 0), WR + d * .74 + V(0, -2.7, 0), WR * V(1, 0, 1) + d + V(0, .03, 0)], [r_ * .7, r_, r_ * .62, .02], 'claw', 'fcR', flat=.45, n=26, seg=12, up=(1, 0, 0))
+# ------------------------------------------------ the tears. s runs from the lower point to the upper one
+def tear(root, tip, bow, half, nrm, n=61):
+    r, t = V(*root), V(*tip); s = np.linspace(0, 1, n)[:, None]; ax = unit(t - r); nr = unit(V(*nrm) - ax * (V(*nrm) @ ax)); sd = np.cross(ax, nr); mid = r + (t - r) * s + sd * bow * np.sin(np.pi * s); w = half * np.sin(np.pi * s ** .82) ** .85; return mid, w[:, 0], sd, nr, ax
+def dawn(sd_=2.):      # land one: snow mountains at first light, firs before them
+    def fn(t, q, P):
+        x, y = q * .8, 2 * t - 1; o = 0 * x; c = ramp(['#ffd9b0', '#ffc0b0', '#c8a8d8', '#7f98d8'], np.clip((y + .1) / 1.0, 0, 1)); sn = np.hypot(x - .25, (y - .22) * 1.6); c = mix(c, X('#fff4d8'), np.clip(smooth(.12, .10, sn) + .5 * np.exp(-(sn / .3) ** 2), 0, 1)); N1 = lambda f, s_, k=4: noise3(np.c_[x * f + s_, o, o], 1., k)
+        L = -.02 + .75 * (N1(1.7, sd_) - .35); f_ = noise3(np.c_[x * 5, y * 4, o + sd_], 1., 4); c = mix(c, ramp(['#8fa0cc', '#b8b8dc', '#fff0e8'], np.clip((f_ - .3) * 2.2, 0, 1)), smooth(-.008, .008, L - y))
+        L = -.25 + .45 * (N1(2.2, sd_ + 9) - .4); c = mix(c, X('#7f86b8'), smooth(-.008, .008, L - y)); c = mix(c, X('#e8d0dc'), smooth(L - .30, L - .55, y) * .7 * (y < L)); L = -.55 + .20 * (N1(1.5, sd_ + 4) - .4) + .13 * np.abs(((x * 9) % 1) - .5); c = mix(c, X('#3a5a74'), smooth(-.006, .006, L - y)); return c, 1., c * .42
+    return fn
+def vale(sd_=1.):      # land two: a green river valley at noon
+    def fn(t, q, P):
+        x, y = q * .8, 2 * t - 1; o = 0 * x; c = ramp(['#fff0c8', '#bfe0f8', '#6fb0ee', '#4f90dc'], np.clip((y + .1) / 1.0, 0, 1)); cl = smooth(.52, .68, noise3(np.c_[x * 1.5, y * 4., o + sd_], 1.6, 4)); c = mix(c, WHITE, cl * .9 * smooth(.0, .2, y))
+        for k, (col, y0, f, hh) in enumerate((('#a4bce0', .10, 1.3, .55), ('#74a4b8', -.08, 1.9, .40), ('#6cae62', -.28, 1.3, .24), ('#4a9048', -.52, 2.3, .22))): L = y0 + hh * (noise3(np.c_[x * f + 3 * k + sd_, o, o], 1.6, 3) - .5); g_ = noise3(np.c_[x * 9, y * 12, o + k], 1., 3); c = mix(c, X(col) * (.82 + .36 * g_)[:, None], smooth(-.008, .008, L - y))
+        riv = np.abs(x - .22 * np.sin(y * 6 + sd_) * (y + 1)) - .16 * np.clip(-y - .25, 0, None) ** 1.3; c = mix(c, X('#dff4ff'), smooth(.012, -.006, riv) * smooth(-.27, -.33, y)); return c, 1., c * .42
+    return fn
+def ridge(L_, cols, sd_): return L_, cols, sd_      # one nearer range by itself: a real shape cut along its crest, so nothing clear stands in front
+def rangep(cols, sd_):
+    def fn(t, q, P): n_ = noise3(P * .55 + sd_, 1., 4); c = ramp(cols, np.clip((1 - t) * .9 + .5 * (n_ - .5), 0, 1)); return c, 1., c * .22
+    return fn
+def blade_(t, q, P): n_ = noise3(P * 24, 1., 2) - .5; c = mix(ramp(['#4a3d7a', '#5a4c90', '#9a8cc8', '#efe8ff'], np.clip(t * 1.1 - .05, 0, 1)), EDGE, smooth(.55, 1., np.abs(q)) * .25); return c * (1 + .16 * n_)[:, None], 1., c * .04
+def folds(t, q, P): v = q * .5 + .5; n_ = noise3(P * 16, 1., 2) - .5; c = ramp(['#4a3d7a', '#5f5196', '#a294d0', '#f2ecff'], np.clip(v * 1.1, 0, 1)) * (1 + .2 * n_)[:, None]; return c, 1., c * (.03 + .18 * smooth(.6, 1., v))[:, None]
+def ripples(paint, at, r):      # where the neck goes through, the other day gives way like water: one bright ring, two faint ones
+    def fn(t, q, P):
+        c, a, e = paint(t, q, P); d = np.linalg.norm(P - at, axis=1) + .16 * (noise3(P * .9, 1., 2) - .5); k_ = np.exp(-((d - r * 1.30) / .15) ** 2) + .50 * np.exp(-((d - r * 1.85) / .13) ** 2) + .25 * np.exp(-((d - r * 2.5) / .13) ** 2); k_ = np.clip(k_, 0, 1); return mix(c * (1 - .35 * smooth(r * 1.7, r * .9, d))[:, None], WHITE, k_ * .85), a, e + (k_ * .5)[:, None] * X('#fff4e0')
+    return fn
+def opening(g, root, tip, bow, half, nrm, r0, back, layers, bones, deep, stem=None, pale=0.):
+    mid, w, sd, nr, ax = tear(root, tip, bow, half, nrm); n = len(w); s = np.linspace(0, 1, n); q = np.linspace(-1, 1, 17)
+    def pane(dep, k=1.0): return mid[:, None] + sd[None, None] * (q[None, :] * w[:, None] * k)[..., None] - nr[None, None] * (dep * (w / w.max())[:, None] * (1 - q[None] ** 2))[..., None]
+    W.sheet(pane(deep), back, bones, 'place', 420)
+    for dep, (L_, cols, sd_) in layers:
+        qq = np.linspace(-1, 1, 49); top = np.clip((L_(qq * .8, 0 * qq) + 1) / 2, .02, 1); sv = top[None] * np.linspace(0, 1, 7)[:, None]; at = lambda A: np.interp(sv.ravel(), s, A).reshape(sv.shape); M_ = np.stack([at(mid[:, k]) for k in range(3)], 2); w_ = at(w); W.sheet((M_ + sd * (qq[None] * w_ * .995)[..., None] - nr * (dep * w_ / w.max() * (1 - qq[None] ** 2))[..., None])[:, ::-1], rangep(cols, sd_), bones, 'land', 200)
+    for sg, reach in ((-1, 1.10), (1, .97)):      # two scythes, uneven; their points pass one another and never touch
+        m = 26; u_ = np.linspace(0, reach, m); C = np.stack([np.interp(np.minimum(u_, 1), s, mid[:, i]) for i in range(3)], 1) + ax * (np.maximum(u_ - 1, 0) * np.linalg.norm(V(*tip) - V(*root)))[:, None]; ww = np.interp(np.minimum(u_, 1), s, w); C = C + sd * (sg * (ww + r0 * .42 + np.maximum(u_ - 1, 0) * half * .9))[:, None]
+        if stem is not None: C = np.vstack([V(*stem), V(*stem) * .45 + C[1] * .55, C[2:]])
+        rad = r0 * np.array([1.05, 1.15, 1.0, .82, .60, .36, .02]); W.tube(C, list(rad), blade_, bones, 'scythe', 14, 64, 90, flat=.42, up=tuple(sd))
+        vv = np.linspace(0, 1, 7); hv = half * .20 * np.sin(np.pi * np.clip(s, .02, .98)) ** .6; ph = sg * 1.3 + g      # thin velvet folds flutter towards the opening
+        W.sheet(np.stack([mid + sd * (sg * (w - hv * v_ * (1 + .25 * np.sin(s * 31 + ph))))[:, None] + nr * (.10 + hv * v_ * (.35 + .55 * np.sin(s * 47 + ph)))[:, None] for v_ in vv]).transpose(1, 0, 2)[:, ::1], folds, bones, 'folds', 110)
+    return mid, w, sd, nr
+B('farA', 'bladeL', (-4.0, 17.8, -2.6)); B('farB', 'farA', (-8.6, 26., -4.6)); B('nearA', 'bladeR', (4.0, 17.4, -1.4)); B('nearB', 'nearA', (8.0, 20., 3.4))
+FARN = V(.36, -.06, 1.); hillA = ridge(lambda x, o: -.50 + .5 * (noise3(np.c_[x * 2.6 + 7, o, o], 1., 4) - .35), ['#4a6a8c', '#2f4a66'], 3); hillB = ridge(lambda x, o: -.78 + .55 * (noise3(np.c_[x * 3.4 + 2, o, o], 1., 4) - .30), ['#2c4a5c', '#1f3448'], 5)
+PF = V(0, 23.2, 2.6); FT = tear((-4.6, 18.4, -2.8), (-14.2, 43.0, -8.0), -2.2, 4.6, FARN); fd = unit((FT[0][25] - PF) * V(1, 0, 1)); FE = FT[0][25] + (fd - V(0, .28, 0)) * (2.1 / -float(fd @ FT[3]))
+FM = opening(0, (-4.6, 18.4, -2.8), (-14.2, 43.0, -8.0), -2.2, 4.6, FARN, 1.05, ripples(dawn(), FE, .80), [(.9, hillA), (.15, hillB)], ['farA', 'farB'], 2.2, (-2.6, 16.4, -2.0))
+NEARN = V(-.10, -.05, 1.); hillC = ridge(lambda x, o: -.46 + .4 * (noise3(np.c_[x * 2.4 + 5, o, o], 1., 4) - .35), ['#5a9a50', '#357a40'], 4); hillD = ridge(lambda x, o: -.74 + .5 * (noise3(np.c_[x * 4. + 12, o, o], 1., 4) - .30), ['#3f7f3c', '#25562f'], 6)
+NT = tear((4.4, 16.6, -.6), (18.2, 33.0, 9.0), 2.4, 4.6, NEARN); NE = NT[0][23] - V(0, .25, 1.) * (2.1 / float(NT[3] @ V(0, .25, 1.)))
+NM = opening(1, (4.4, 16.6, -.6), (18.2, 33.0, 9.0), 2.4, 4.6, NEARN, .92, ripples(vale(), NE, 1.05), [(.9, hillC), (.15, hillD)], ['nearA', 'nearB'], 2.2, (2.6, 16.2, -1.4))
+# ------------------------------------------------ the neck that leaves: up like a swan, a turn, and into the far tear
+fc = FM[0][25] + V(0, 0, 0); pv = V(0, 23.2, 2.6); dx, dz = fc[0] - pv[0], fc[2] - pv[2]; dd = float(np.hypot(dx, dz)); ya = float(np.arctan2(-dx, -dz)); hgt = fc[1] - pv[1]      # built in the middle, straight back; one bone turns it over to the far tear
+fr = pv + V(0, hgt, -dd); nN = [(0, 14.6, .4), (0, 18.8, 2.0), (0, 23.2, 2.6), (0, 27.6, 1.9), (0, 30.6, -.6), (0, 31.4, -3.8), (0, 30.4, -dd * .72 + 2.6), fr, fr + V(0, -1.0, -3.6)]; B('neck0', 'chest', nN[1]); B('neck1', 'neck0', pv); B('neck2', 'neck1', nN[4])
+def neckp(lit_, a0, a1):
+    lc = X(lit_)
+    def fn(t, q, P): a = q * np.pi; s1 = noise3(np.c_[P[:, 0] * 22, P[:, 1] * 5, P[:, 2] * 22], 1., 3) - .5; c = mix(np.tile(mf.VELV, (len(t), 1)), mf.SOFT, smooth(.3, 1., np.cos(a)) * .5); c = c * (1 + .5 * s1)[:, None]; c = mix(c, EDGE, smooth(.3, 1., np.abs(np.sin(a))) * .22); k_ = smooth(a0, a1, t); c = mix(c, lc * .8, k_ * .45); return c, 1., lc * (k_ * .12)[:, None]
+    return fn
+tube(K, nN, [2.0, 1.55, 1.20, 1.02, .92, .86, .80, .76, .74], ['chest', 'neck0', 'neck1', 'neck1', 'neck2'], .5)
+# ------------------------------------------------ the head that arrives: built in the middle, two bones carry it over to the near tear; only turns, no jumps
+nc = NM[0][23]; piv = V(0, nc[1], .0); L_ = float(np.hypot(nc[0], nc[2] - piv[2])); th = float(np.arctan2(nc[0], nc[2] - piv[2])); S0 = V(0, nc[1], piv[2] + L_); K.hc = h0 = S0 + V(0, 3.4, 10.6); B('far0', 'chest', piv); B('far1', 'far0', S0); B('far2', 'far1', S0 + V(0, 1.4, 3.8)); B('head', 'far2', h(0, .02, -.16)); B('jaw', 'head', h(0, -.10, .02))
+tube(K, [S0 + V(0, -1.0, -4.0), S0, S0 + V(0, 1.2, 3.2), S0 + V(0, 3.6, 5.6), S0 + V(0, 5.0, 7.8), h(0, .05, -.14)], [1.00, 1.02, 1.04, 1.08, 1.20, 1.7], ['far1', 'far1', 'far2', 'head'], .8)
+K.grow_ = .66; skull(K); gaze(K); nap0 = velvet_nap(K)
+def nap(A, N, q, P, c, g):
+    c, g = nap0(A, N, q, P, c, g); k_ = smooth(7.5, 1.0, np.linalg.norm(P - fr, axis=1)); return mix(c, X('#ffc8b0') * .8, k_ * .45), g + X('#ffc8b0') * (k_ * .12)[:, None]
+# ------------------------------------------------ the third tear, small: the tail goes in back there, its tip comes out behind the one who looks at the head
+B('tearA', 'tail3', (0, 1.4, -25.)); B('yard', 'root', (-9.5, 0, 17.5)); B('tipA', 'yard', (-9.5, 2.6, 17.5)); B('tipB', 'tipA', (-8.2, 1.4, 19.6))
+opening(2, (0, -.4 + .5, -25.2), (0, 4.0, -25.2), .0, .85, (0, 0, 1.), .16, vale(5.), [], 'tearA', .3); TM = opening(3, (-9.9, .15, 17.2), (-9.0, 6.0, 16.6), .2, 1.15, (.35, 0, 1.), .22, dawn(6.), [], 'yard', .5)
+tc = TM[0][24]; W.tube([tc - TM[3] * 1.2, tc, tc + V(.5, .2, 1.5), tc + V(1.7, -.7, 3.0), tc + V(3.4, -1.7, 3.6), tc + V(5.2, -1.75, 3.0)], [.42, .42, .40, .32, .20, .01], lambda t, q, P: (lambda o: (mix(o[0], X('#efe8ff'), smooth(.55, 1., t) * .9), 1., o[2]))(neckp('#ffc8b0', .0, -.01 + .25)(1 - t, q, P)), ['tipA', 'tipB'], 'hide', 14, 40, 70)
+W.tube([(-3.0, .0, 20.5), (-3.0, .5, 20.5), (-3.0, 1.1, 20.5), (-3.0, 1.42, 20.5)], [.24, .22, .20, .09], lambda t, q, P: (np.tile(X('#ffe2a0'), (len(t), 1)), 1., np.tile(X('#ffe2a0'), (len(t), 1)) * .3), 'yard', 'man', 8, 10, 12, up=(0, 0, 1)); v, f, uu = orb((-3.0, 1.62, 20.5), .19, 8, 10); W.blobs(v, f, uu, lambda t, q, P: (np.tile(X('#ffe2a0'), (len(t), 1)), 1., np.tile(X('#ffe2a0'), (len(t), 1)) * .3), 'yard', 'man', 12)      # only for scale, leaves with the final
+velvet(K, extra=nap, tips=[]); K.pose = dict(far0=[0, th, 0], far1=[0, -th - .10, 0], far2=[0, -.06, 0], head=[.02, -.06, .04], tail0=[0, .10, 0], neck1=[0, ya, 0]); W.rough = dict(place=1., land=1., scythe=.6, folds=.85, hide=.85, man=1.); W.done(); K.save(res=.075, tris=60000)

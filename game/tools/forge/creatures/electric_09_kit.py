@@ -7,9 +7,9 @@ def bones(name, blue, Y, body, pitch, neck, head, H):
     K = Beast(name); F = Volt(K, blue); K.bird(ht=Y, body=body, pitch=pitch, neck=neck, head=head, H=H, legs=0, nr=[.1] * (len(neck) + 1)); K.b.p.clear(); K.alive = .5; return K, F      # the bones of the standard bird, the body itself is modelled in the file
 def grid_out(v, f, c):   # turns the faces away from c
     m = f[len(f) // 2]; return f if np.cross(v[m[1]] - v[m[0]], v[m[2]] - v[m[0]]) @ (v[m[0]] - c) > 0 else f[:, ::-1]
-def kind_eye(K, F, start, gaze, r, iris, lid=('#1a2050', '#2f47b0', '#3f63d8'), hi=36, lo=30, tilt=7, sink=.52, rim='#0a0c24', glow=.25, pupil=.62):
+def kind_eye(K, F, start, gaze, r, iris, lid=('#1a2050', '#2f47b0', '#3f63d8'), hi=36, lo=30, tilt=7, sink=.52, rim='#0a0c24', glow=.25, pupil=.62, look=None):
     """Large, dark, wet, with one clear light in it; the upper lid falls a little towards the bill: proud, not angry."""
-    EG = unit(V(*gaze)); EC = seat(K, start, EG, r, sink); ball_eye(F, 'eye_', EC, EG, r, iris, rim=rim, white='#10122c', pupil=(pupil, pupil), size=1.02, glow=glow)
+    EG = unit(V(*gaze)); EC = seat(K, start, EG, r, sink); ball_eye(F, 'eye_', EC, unit(V(*look)) if look else EG, r, iris, rim=rim, white='#10122c', pupil=(pupil, pupil), size=1.02, glow=glow)
     F.fn('lid', lambda p, t, x, P, N: (ramp(list(lid), np.clip(t * 1.6, 0, 1)), 0 * t, 0 * t + .55, np.zeros((len(t), 3)))); ex = unit(np.cross(V(0, 1, 0), EG)); ex = ex if ex[0] > 0 else -ex; ey = unit(np.cross(EG, ex)); ey = ey if ey[1] > 0 else -ey
     for sg, op_ in ((1, hi), (-1, lo)):
         u = np.linspace(-1, 1, 27); a = u * 100; op = np.clip(1 - (a / 74) ** 2, 0, 1) ** .6; ed = np.radians(sg * op_ * op + tilt * np.clip(a / 74, -1.2, 1.2)); w = np.linspace(0, 1, 8)[:, None]; el = ed[None] + (np.radians(sg * 88) - ed[None]) * w; R_ = r * (1.015 + .045 * np.clip(w * 5, 0, 1)); az = np.radians(a)
@@ -54,3 +54,28 @@ def feet(K, F, hip, ank, toe, pal, r=.018, spread=(-34, 0, 34), web=None, knee=.
     F.tube([ank, V(ank[0], r * .5, ank[2]) - V(0, 0, toe * .45)], [r * .9, r * .2], pal, 'bcR', seg=8, m=5, mirror=True)
     if web:
         for a, b_ in zip(E_[:-1], E_[1:]): q = np.linspace(0, 1, 7); O = V(ank[0], r * .7, ank[2]); K.leaf(O, unit((a + b_) / 2 - O), (0, 1, 0), toe * .92, np.linalg.norm(a - b_) * .5, web, 'bcR', 'fan', 0, 0, 0, thick=.003, grow=False)
+
+# ------------------------------------------------------------ lightning as a drawing: one strong bolt, few forks that thin out. Lines of (x, y, half width)
+def jag(a, b, amp, r, n=90, kn=9):
+    a, b = np.asarray(a, float), np.asarray(b, float); d = b - a; l = np.hypot(*d); q = np.array([-d[1], d[0]]) / l; s_ = np.linspace(0, 1, n); k = np.r_[0, np.sort(r.uniform(.04, .96, kn - 2)), 1]; o = np.interp(s_, k, np.r_[0, r.uniform(-1, 1, kn - 2), 0]) + .30 * np.interp(s_, np.linspace(0, 1, kn * 3), np.r_[0, r.uniform(-1, 1, kn * 3 - 2), 0]); return a + d * s_[:, None] + q * (o * amp * l)[:, None]
+def storm_tree(seed, a, b, w, forks=5, amp=.07, fork=.42, deep=1, lean=0.):
+    r = np.random.default_rng(seed); out = []
+    def go(a, b, w, nf, dp, end):
+        C = jag(a, b, amp, r); s_ = np.linspace(0, 1, len(C)); out.append(np.c_[C, w * lerp(1, end, s_ ** .8)]); L = np.hypot(*(np.asarray(b) - a)); sg = r.choice([-1, 1])
+        for i in range(nf):
+            t = (i + r.uniform(.25, .75)) / nf * .78 + .10; j = int(t * (len(C) - 1)); d = np.asarray(b) - a; an = np.arctan2(d[1], d[0]) + sg * np.radians(r.uniform(24, 50)) + lean; sg = -sg if r.random() < .8 else sg; l = L * fork * r.uniform(.6, 1.15) * (1 - .45 * t); go(C[j], C[j] + l * np.array([np.cos(an), np.sin(an)]), w * lerp(1, end, t) * .52, 2 if dp else 0, dp - 1 if dp else 0, .12)
+    go(np.asarray(a, float), np.asarray(b, float), w, forks, deep, .22); return out
+def light_of(lines, step=.0012):   # -> f(points n x 2): core 0..1, distance to the next bolt, its width
+    o = []
+    for q in lines: l = np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))]; m = max(3, int(l[-1] / step)); z = np.linspace(0, l[-1], m); o.append(np.stack([np.interp(z, l, q[:, i]) for i in range(q.shape[1])], 1))
+    Q = np.vstack(o); T = cKDTree(Q[:, :2])
+    def f(P): d, j = T.query(P, k=4, workers=2); w = Q[j, 2]; return np.max(smooth(1.25, .55, d / w), 1), d[:, 0], w[:, 0]
+    return f
+def bolt_tip(seed, col='#4f8cff', edge='#7fb4ff', a0=.30, asp=.30):   # the last third of a flight feather: clear vane, one real bolt in it. v: 0 where it leaves the plumage
+    L = light_of(storm_tree(seed, (0., -.02), (.01, .97), .0125, 5, .055, .34, 1), .002)
+    def f(u, v):
+        x = (u * 2 - 1); prof = np.interp(v, [0, .35, .7, .9, 1], [1., .96, .70, .36, .03]); r_ = np.abs(x) / np.maximum(prof, .02); ins = smooth(1.0, .93, r_); core, d, w = L(np.c_[x * asp * .5, v]); near = np.exp(-(d / .022) ** 1.2) * ins; core = core * ins; rim = np.exp(-((r_ - .94) / .05) ** 2) * ins
+        c = mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim); c = mix(c, hexc('#eaf4ff'), near * .7); c = mix(c, hexc('#ffffff'), core); a = np.max([ins * a0 * (1 - .4 * v), rim * .55, near * .62, core], 0) * smooth(0, .16, v); return c, hexc(col)[None] * (.22 * ins)[:, None] + hexc('#d8eaff')[None] * np.maximum(core, near * .45)[:, None], a
+    return f
+def tip(K, F, name, p, d, n, L, w, bone, a=.62, b=1.25, bend=.03, side=0., mirror=True):   # the clear end on a K.leaf with the same numbers
+    d = unit(V(*d)); n = np.asarray(n, float); n = unit(n - d * (d @ n)); q = np.cross(d, n); s_ = np.linspace(a, b, 11); C = np.asarray(p, float) + d * (s_ * L)[:, None] + n * (bend * L * s_ ** 2)[:, None] + q * (side * L * s_ ** 2)[:, None] + n * .0015; X = np.linspace(-1, 1, 5); F.pane(name, C[:, None] + q * (X[None] * w)[..., None], None, bone, mirror)

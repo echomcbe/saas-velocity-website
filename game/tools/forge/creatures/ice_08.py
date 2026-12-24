@@ -11,7 +11,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from ice_a_kit import *
 K = Frost('ice_08'); S = K.film; b = K.b; B = b.bone; rg = np.random.default_rng(8); tn = K.tint
 tn('cov', ['#7f8cf0', '#cfe0ff', '#ffffff'], barbs=.25, under=.30, edgec='#ffffff'); tn('cov2', ['#b9c6fa', '#ffffff', '#ffffff'], barbs=.2, under=.28); tn('dn0', ['#8fa4f2', '#d6e2ff', '#fbfdff', '#ffffff'], barbs=.35, under=.34); tn('dn1', ['#7f93ee', '#c3d5fe', '#f0f6ff', '#ffffff'], barbs=.35, under=.36); tn('dn2', ['#7d80ea', '#b4c4fb', '#dfe9ff', '#f6faff'], barbs=.35, under=.36); tn('arm', ['#9fb4f6', '#d3e0ff'])
-tn('ice', ['#6f8cf2', '#a9d4ff', '#eafaff', '#ffffff'], glow=(.06, .40), rough=.4); tn('ice2', ['#4a3fc4', '#8a86f4', '#cfe6ff'], glow=(.03, .25), rough=.4); tn('beak', ['#e6f8ff', '#a6dcf6', '#5d9fe4', '#3f6fd0'], rough=.35); tn('g0', ['#e9cd7e', '#f6e2a4', '#fdf3d2'], barbs=.2, under=.10, glow=(.12, .10)); tn('g1', ['#f3e4b8', '#fdf6de', '#ffffff'], barbs=.2, under=.08, glow=(.10, .08)); tn('v0', ['#e9dff0', '#fdf2cf', '#fffdf6'], barbs=.2, under=.08, glow=(.12, .06)); tn('v1', ['#dfe5ff', '#fbfcff', '#ffffff'], barbs=.2, under=.20, glow=(.04, .04)); tn('v2', ['#8f9cf0', '#dbe5ff', '#ffffff'], barbs=.25, under=.25); tn('v3', ['#5a55d8', '#9fb0fa', '#eef4ff'], barbs=.25, under=.25); tn('claw', ['#4a3a90', '#1c1440'], rough=.45); tn('lid', ['#f3e8c8', '#fbf4e0', '#fdfaf0', '#ffffff'])
+tn('ice', ['#6f8cf2', '#a9d4ff', '#eafaff', '#ffffff'], glow=(.06, .40), rough=.4); tn('ice2', ['#4a3fc4', '#8a86f4', '#cfe6ff'], glow=(.03, .25), rough=.4); tn('beak', ['#e6f8ff', '#a6dcf6', '#5d9fe4', '#3f6fd0'], rough=.35); tn('g0', ['#e9cd7e', '#f6e2a4', '#fdf3d2'], barbs=.2, under=.10, glow=(.12, .10)); tn('g1', ['#f3e4b8', '#fdf6de', '#ffffff'], barbs=.2, under=.08, glow=(.10, .08)); tn('v0', ['#e9dff0', '#fdf2cf', '#fffdf6'], barbs=.2, under=.08, glow=(.12, .06)); tn('v1', ['#dfe5ff', '#fbfcff', '#ffffff'], barbs=.2, under=.14, glow=(.18, .18)); tn('v2', ['#8f9cf0', '#dbe5ff', '#ffffff'], barbs=.25, under=.16, glow=(.16, .18)); tn('v3', ['#5a55d8', '#9fb0fa', '#eef4ff'], barbs=.25, under=.25); tn('claw', ['#4a3a90', '#1c1440'], rough=.45); tn('lid', ['#f3e8c8', '#fbf4e0', '#fdfaf0', '#ffffff'])
 YAW = -.60; AZ = rad(30); r_, f_ = V(np.cos(AZ), 0, -np.sin(AZ)), V(np.sin(AZ), 0, np.cos(AZ)); cy, sy = np.cos(-YAW), np.sin(-YAW)
 def I(x, y, z): w = r_ * x + Y_ * y + f_ * z; return V(cy * w[0] + sy * w[2], w[1], -sy * w[0] + cy * w[2])      # picture frame (right, up, near) -> model before the body is turned
 WD = unit(I(1, .10, -.10) - I(0, 0, 0))
@@ -52,12 +52,12 @@ for k in range(17):
         gold = V(U[0], U[1]) @ V(.55, -.70) - .62 * far - .10 + rg.normal(0, .16)
         K.hug(p, d, n, lerp(.075, .30, far ** 1.2) * rg.uniform(.85, 1.2), lerp(.014, .030, far) * rg.uniform(.85, 1.15), ('g0' if half > .0 else 'g1') if disc else 'v0' if gold > .50 else 'v1' if far + rg.normal(0, .07) < .50 else 'v2' if far + rg.normal(0, .10) < .85 else 'v2' if k < 13 else 'v1', 'head', 'shard', .004 + .010 * (1 - far), .012 + .05 * far, .16, side=.10 * rg.normal(), mirror=False, m=6, nx=3)
 # ================================================================ one wind for everything
-ULT = ['#ffffff', '#dfeaff', '#9db4fb', '#6f6cf0', '#5a3fd0']; WHT = ['#ffffff', '#ffffff', '#eaf3ff', '#bcd2ff', '#9a93f4']; DEEP = ['#8d94f6', '#5a55dc', '#3b34b4', '#4a35c0', '#8f7cf0']
+ULT = ['#ffffff', '#dfeaff', '#9db4fb', '#6f6cf0', '#5a3fd0']; WHT = ['#ffffff', '#ffffff', '#eaf3ff', '#bcd2ff', '#9a93f4']; DEEP = ['#c3ccff', '#9aa6fa', '#7f86f2', '#6f68e6', '#5b48d2']
 def lit_(p, k=V(.13, .17, .30)):
     def q(t, x): c, a, e = p(t, x); return c, a, np.maximum(e, c * k)
     return q
-_tex = S.tex; S.tex = lambda name, h, w, paint, **k: _tex(name, h, w, paint if name == 'mist' else lit_(paint), **k)      # the side turned from the sun glows blue-white like snow, or the game shows it grey
-S.tex('white', 1024, 384, comb(WHT, 3.1, .62, .10), blend=False); S.tex('white2', 1024, 384, comb(WHT, 5.3, .46, .10), blend=False); S.tex('ultra', 1024, 384, comb(ULT, 8.2, .56, .07), blend=False); S.tex('deep', 1024, 384, comb(DEEP, 11.4, .60, .03, lit='#a9a4ff'), blend=False); S.tex('mist', 512, 256, snowstream(['#ffffff', '#eef4ff', '#c9d2ff', '#b0a4f8'], 7.7, 1., .22, .50))
+_tex = S.tex; S.tex = lambda name, h, w, paint, **k: _tex(name, h, w, paint if name == 'mist' else lit_(paint, V(.20, .25, .40) if name[:2] == 'fe' else V(.15, .19, .32)), **k)      # the side turned from the sun glows blue-white like snow, or the game shows it grey
+S.tex('white', 1024, 384, comb(WHT, 3.1, .62, .10), blend=False); S.tex('white2', 1024, 384, comb(WHT, 5.3, .46, .10), blend=False); S.tex('ultra', 1024, 384, comb(ULT, 8.2, .56, .07), blend=False); S.tex('deep', 1024, 384, comb(DEEP, 11.4, .74, .06, lit='#d5dcff'), blend=False); S.tex('mist', 512, 256, snowstream(['#ffffff', '#eef4ff', '#c9d2ff', '#b0a4f8'], 7.7, 1., .22, .50))
 from chicks import field
 A8 = K.b.arrays()
 def wind(p, d0, L, bend=(.05, .75), m=9, wob=.10, up=0., wd=None):
@@ -86,12 +86,12 @@ def wing(sd, pts, dirs, lens, near):
     AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'w{q}{sd}' for q in 'abc']; U0, U1, U2 = (.05, .30, .62) if near else (.05, .36, .66); B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[int(U1 * 100)]); B(nm[2], nm[1], AC[int(U2 * 100)]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < U1 else nm[1] if u < U2 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
     def nrm(u): d = DV(u); n = unit(np.cross(tg(u), d)); return n if n @ I(0, .1, 1) > 0 else -n
     for i in range(4): s_ = slice([0, int(U0 * 100) - 2, int(U1 * 100) - 2, int(U2 * 100) - 2][i], [int(U0 * 100) + 2, int(U1 * 100) + 2, int(U2 * 100) + 2, 101][i]); z_ = np.unique(np.r_[np.arange(101)[s_][::6], np.arange(101)[s_][-1]]); K.rope(AC[z_], np.interp(z_ / 100., [0, .3, .7, 1], [.070, .046, .030, .006]), 'arm', ['chest', *nm][i], seg=6, mirror=False, t=z_ / 100.)
-    for nme, n_, kl, w, off, back, da0 in (('deep', 15, 1.02, .150, -.055, .0, .06), ('ultra', 17, 1.0, .135, -.022, .0, .0), ('ultra', 9, .84, .10, .004, -.01, .02), ('white2', 17, .92, .125, .014, -.01, -.03), ('white', 16, .60, .115, .040, -.02, -.02), ('white', 15, .34, .100, .062, -.03, .02)):
+    for nme, n_, kl, w, off, back, da0 in (('deep', 19, 1.0, .115, -.055, .0, .06), ('ultra', 17, 1.0, .135, -.022, .0, .0), ('ultra', 9, .84, .10, .004, -.01, .02), ('white2', 17, .92, .125, .014, -.01, -.03), ('white', 16, .60, .115, .040, -.02, -.02), ('white', 15, .34, .100, .062, -.03, .02)):
         if near and nme in ('white', 'white2'): n_, w = int(n_ * 1.9), w * .52
         for i in range(n_):
             u = lerp(.03, .99, (i + rg.uniform(.2, .8)) / n_)
             if near and nme == 'deep' and u > .62: continue
-            d = unit(DV(u) + tg(u) * (da0 + rg.normal(0, .05))); sail(nme, at(u) + nrm(u) * off + d * back, d, LV(u) * kl * (rg.uniform(.95, 1.05) if near else rg.uniform(.86, 1.14)), w * rg.uniform(.85, 1.15), tg(u), wb(u), bend=(.12, .95), up=rg.uniform(-.10, .10))
+            d = unit(DV(u) + tg(u) * (da0 + rg.normal(0, .05))); sail(nme, at(u) + nrm(u) * off + d * back, d, LV(u) * kl * ((1.12, .84, 1.0, .74, .94)[i % 5] if nme == 'deep' else rg.uniform(.95, 1.05) if near else rg.uniform(.86, 1.14)), w * rg.uniform(.85, 1.15), tg(u), wb(u), bend=(.12, .95), up=rg.uniform(-.10, .10))
     # the arm is dressed all round in short feathers that lie flat on it, row over row like a bird's: they start at the front edge and wrap round towards the wing
     rad_ = lambda u: float(np.interp(u, [0, .3, .7, 1], [.070, .046, .030, .006]))
     for k, bt in enumerate((165, -165, 128, -128, 92, -92, 56, -56, 22, -22, 0)):
@@ -149,7 +149,8 @@ for i in range(46):      # and then the veil is snow: it streams off the rim of 
     a = TAU * i / 46.; d = V(np.cos(a), np.sin(a), 0); z = -.04 - .05 * (i % 3); low = smooth(.3, -.8, d[1]); p = h(*(d * V(.222, .212, 0) + V(0, 0, z + .03))); sail(('white', 'white2', 'ultra')[i % 3], p, d * .9 + V(0, 0, -.45) + V(0, -.5, -.3) * low, lerp(.42, .75, smooth(-.4, .9, d @ WH)) * rg.uniform(.85, 1.2) * lerp(1, 1.25, low), .085, np.cross(d, V(0, 0, 1.)), 'head' if low < .5 else 'neck', bend=(.10, .8), wob=.06, wd=WH if low < .5 else WD)
 # ================================================================ coat and pose
 def m_veil(A, N, q, P): g = smooth(-.30, .55, (q[:, :2] @ V(-.35, -.9)) / .2 + .5 * (noise3(q * 9, 1., 3) - .5)); r_m = np.hypot(q[:, 0], q[:, 1]) / .215; return smooth(-.10, .05, q[:, 2]) * .95, mix(np.broadcast_to(hexc('#fbfaff'), (len(P), 3)), mix(np.broadcast_to(hexc('#bcd4fa'), (len(P), 3)), hexc('#a9c4f6'), g), smooth(1.08, .96, r_m)), .08 + .12 * smooth(1.08, .96, r_m)
-K.coat('#eef3ff', '#c9d4ff', '#8f9af4', 'fur', .03, .5, tone=.08, gap=.12, marks=[m_veil])
+def m_lit(A, N, q, P): return np.full(len(P), .5), '#dbe4ff', .20      # the ground under the feathers glows like snow in the shade
+K.coat('#eef3ff', '#c9d4ff', '#8f9af4', 'fur', .03, .5, tone=.08, gap=.12, marks=[m_lit, m_veil])
 K.lift = .25; K.pose = dict(root=[0, YAW, 0], head=[.05, .82, -.13], neck=[0, .12, 0])
 K.extra = dict(lid='#8f94e2')
 from wonder import wonder
@@ -163,4 +164,4 @@ for q_ in range(len(S.q)):
     big = max(W, key=lambda z: z[1].mean())[0]; ax = np.stack([0 * v[:, 0], np.clip(v[:, 1], 1.05, 1.62), np.interp(v[:, 1], [1.05, 1.4, 1.65], [-.35, .05, .2])], 1); o = unit3(v - ax); s_ = np.sign((nn * o).sum() or 1)
     if big[0] == 'w': up_ = Y_ * .8 + o * .4; s_ = np.sign((nn * up_).sum() or 1); o = unit3(up_)
     g = nn * s_ * (.45 if big[0] == 'w' else .40) + o * .75; S.q[q_] = (nme, v, unit3(g), uv, f if s_ > 0 else f[:, ::-1], W)
-K.save(tris=5600)
+K.save(tris=5200)

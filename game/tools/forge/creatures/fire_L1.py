@@ -52,7 +52,7 @@ pelt(K, V(0, 1.90, .0), V(.30, 2.72, .52), nm_, nd, lambda P, N: np.interp(npl(P
 # ================= four wings: own bones, three layers of flame feathers, the longest at two thirds
 def flamewing(nm, A_, E_, W_, T_, back, out, face, Ls, ages, arm=.050, n=(17, 14, 10), w=.080, side=-.16):
     A_, E_, W_, T_ = [V(*q) for q in (A_, E_, W_, T_)]; a, bb, cc = nm + 'a', nm + 'b', nm + 'c'; K.pair(a, 'chest', A_); K.pair(bb, a, E_); K.pair(cc, bb, W_); fc = unit(V(*face)); C = catmull([A_, E_, W_, T_], 60); u6 = np.linspace(0, 1, 60); tE, tW = u6[np.argmin(np.linalg.norm(C - E_, axis=1))], u6[np.argmin(np.linalg.norm(C - W_, axis=1))]
-    bn = lambda t: (a if t < tE else bb if t < tW else cc) + 'R'; bk, ot = unit(V(*back)), unit(V(*out))
+    bn = lambda t: (a if t < tE else bb if t < tW else cc) + 'R'; bk, ot = unit(V(*back)), unit(V(*out)); f9 = np.cross(bk, W_ - E_); fc = unit(f9 * np.sign(f9 @ fc)); print(nm, 'feathers turned into the plane of the arm by', round(float(np.degrees(np.arccos(abs(unit(V(*face)) @ fc)))), 1))      # else the game, which lays the wing by its arm, shows the feathers edge-on
     K.hard2([A_ - (E_ - A_) * .15, lerp(A_, E_, .5), E_], np.array([1.5, 1.3, 1.]) * arm, 'goldm', a + 'R', True, n=12, seg=10); K.hard2([E_, lerp(E_, W_, .5), W_], np.array([1., 1.05, .8]) * arm, 'goldm', bb + 'R', True, n=12, seg=10); K.hard2([W_, lerp(W_, T_, .5), T_], np.array([.8, .6, .15]) * arm, 'goldm', cc + 'R', True, n=10, seg=10)
     for r in range(6):      # small gold coverts lie over the arm like tiles, front and back
         for i in range(21):

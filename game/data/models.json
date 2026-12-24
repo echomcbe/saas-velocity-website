@@ -3245,7 +3245,7 @@
  "magic_07": {
   "file": "assets/creatures/magic_07.glb",
   "far": "assets/creatures/magic_07_far.glb",
-  "tris": 25996,
+  "tris": 74997,
   "head": [
    0,
    0.225,
@@ -3817,7 +3817,7 @@
  "magic_09": {
   "file": "assets/creatures/magic_09.glb",
   "far": "assets/creatures/magic_09_far.glb",
-  "tris": 25994,
+  "tris": 74925,
   "head": [
    0,
    1.195,
@@ -3863,7 +3863,7 @@
  "dark_10": {
   "file": "assets/creatures/dark_10.glb",
   "far": "assets/creatures/dark_10_far.glb",
-  "tris": 31581,
+  "tris": 74990,
   "head": [
    0,
    0.7,
@@ -4309,7 +4309,7 @@
  "sky_12": {
   "file": "assets/creatures/sky_12.glb",
   "far": "assets/creatures/sky_12_far.glb",
-  "tris": 25999,
+  "tris": 74998,
   "head": [
    0,
    1.56,
@@ -4365,7 +4365,7 @@
  "dark_11": {
   "file": "assets/creatures/dark_11.glb",
   "far": "assets/creatures/dark_11_far.glb",
-  "tris": 26832,
+  "tris": 74997,
   "head": [
    0,
    1.15,
@@ -5082,7 +5082,7 @@
  "fairy_10": {
   "file": "assets/creatures/fairy_10.glb",
   "far": "assets/creatures/fairy_10_far.glb",
-  "tris": 25990,
+  "tris": 74995,
   "head": [
    0,
    2.435,
@@ -5133,7 +5133,7 @@
  "light_08": {
   "file": "assets/creatures/light_08.glb",
   "far": "assets/creatures/light_08_far.glb",
-  "tris": 25995,
+  "tris": 73951,
   "head": [
    0,
    0.865,
@@ -5269,7 +5269,7 @@
  "sky_06": {
   "file": "assets/creatures/sky_06.glb",
   "far": "assets/creatures/sky_06_far.glb",
-  "tris": 26287,
+  "tris": 74998,
   "head": [
    0,
    1.51,

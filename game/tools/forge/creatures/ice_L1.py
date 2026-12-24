@@ -75,7 +75,9 @@ def moonp(t, x):
     for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))
     w = np.arccos(np.clip(N @ SPOT, -1, 1)); em = np.exp(-(w / .36) ** 2); c = mix(c, hexc('#ff8f86'), .9 * em); return c, np.ones(t.shape), c * (.16 + .75 * em)[..., None]
 SPOT = unit(BD + X_ * .75); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .56, 'orb0', n=33, m=64); S.tex('rose', 256, 256, halo('#ffb0a0', '#ff6f86', .55, .40)); S.card('rose', MC + SPOT * .60, .42, 'orb0', face=SPOT)
-S.tex('breath', 512, 256, snowstream(['#ffffff', '#e4eeff', '#c9d2ff'], 7.7, 1., .22, .60)); MO = h(0, -.10, .50)
+def mistp(t, x):      # breath: broad soft wisps, nothing finer than a pixel of the game; warm where it lands
+    ax = np.abs(x); th = nz(t, x, 2., 5., 7, 2); al = smooth(1., .15, ax + .5 * (nz(t, x, 2.5, 1.5, 12, 2) - .5)) * smooth(0, .10, t) * smooth(1., .60, t) * (.22 + .55 * smooth(.35, .68, th)); c = R3(['#ffffff', '#e4eeff', '#d9dcff', '#ffd3cf'], t); return c, al, c * (al * .25)[..., None]
+S.tex('breath', 512, 256, mistp); MO = h(0, -.10, .50)
 B('veil0', 'head', MO)
 for i in range(4): p1 = MC + unit(SPOT + V(*rg.normal(0, .25, 3))) * .60; S.ribbon('breath', line([MO, lerp(MO, p1, .5) + V(.10, .06, .08) * (i - 1.5), p1], 12), X_ if i % 2 else Y_, [.02, .09, .16], 'veil0', n=4, cup=.2)
 LK = cKDTree(L)

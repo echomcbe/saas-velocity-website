@@ -23,17 +23,17 @@ K.freeze()
 # the eyes: no ball. Two deep pools of night stand inside the clear head, soft at their edge from every side; in each floats a small star of real ice with a light behind it
 def pool(c0, c1, k):
     return lambda t, x: (lambda n_: (mix(np.broadcast_to(hexc(c1), (*t.shape, 3)), hexc(c0), n_), np.full(t.shape, k), np.zeros((*t.shape, 3)) + hexc(c1) * .04))(.5 + .5 * np.cos(PI * t))
-for i, (c0, c1, k, rr) in enumerate((('#0a0f3c', '#2a2f8c', .20, 1.0), ('#080c32', '#20267c', .30, .88), ('#060925', '#141a5c', .46, .74), ('#04061a', '#0a0e38', .80, .58))):
-    S.tex(f'pool{i}', 64, 64, pool(c0, c1, k), rough=.9)
-tn('star', ['#bfeaff', '#f2fdff', '#ffffff'], glow=(1.2, .9), rough=.4); S.tex('starl', 128, 128, halo('#c9f0ff', '#5a8cf4', 1.1, .46))
+for i, (c0, c1, k, rr) in enumerate((('#1a2a8c', '#4a5ae0', .30, 1.0), ('#101c70', '#2c3cc0', .45, .91), ('#0a1252', '#1a2690', .62, .82), ('#050a38', '#0c1668', 1., .72))):
+    S.tex(f'pool{i}', 64, 64, pool(c0, c1, k), rough=.9, blend=k < 1)
+tn('star', ['#bfeaff', '#f2fdff', '#ffffff'], glow=(1.2, .9), rough=.4); S.tex('starl', 128, 128, halo('#8fd4ff', '#2f6cf4', 1.3, .36))
 for sg in (1, -1):
     c_ = h(.112 * sg, .002, .062); D_ = unit(V(.34 * sg, .02, .94)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); RR = align(D_) if False else np.stack([e1, e2, D_], 1)
-    for i, rr in enumerate((1.0, .88, .74, .58)): S.shell(f'pool{i}', c_ - D_ * .004 * i, V(.066, .073, .050) * rr, 'head', n=13, m=22, R=RR)
-    p_ = c_ + D_ * .036; S.card('starl', c_ + D_ * .031, .050, 'head', face=D_)
+    for i, rr in enumerate((1.0, .88, .74, .58)): S.shell(f'pool{i}', c_ - D_ * .004 * i, V(.076, .084, .050) * rr, 'head', n=13, m=22, R=RR)
+    p_ = c_ + D_ * .040; S.card('starl', c_ + D_ * .0365, .062, 'head', face=D_)
     for k in range(6):
-        a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .036, .0026, 'star', 'head', mirror=False, sides=4)
+        a = TAU * k / 6 + PI / 2; d = e1 * np.cos(a) + e2 * np.sin(a); K.crystal(p_, d, .043, .0032, 'star', 'head', mirror=False, sides=4)
         for u in (.42, .68):
-            for z in (1, -1): d2 = e1 * np.cos(a + z * 1.0) + e2 * np.sin(a + z * 1.0); K.crystal(p_ + d * .036 * u, d2, .0125 * (1.25 - u * .6), .0017, 'star', 'head', mirror=False, sides=4)
+            for z in (1, -1): d2 = e1 * np.cos(a + z * 1.0) + e2 * np.sin(a + z * 1.0); K.crystal(p_ + d * .043 * u, d2, .015 * (1.25 - u * .6), .0021, 'star', 'head', mirror=False, sides=4)
 # the frost flower that grows behind the eyes
 tn('flo', ['#ff8f98', '#b9b2ff', '#8fd8ff', '#ffffff'], glow=(.10, .35), rough=.35); FL = h(0, .085, -.060)
 for ring, (n_, l_, w_, tilt, ph) in enumerate(((9, .205, .0380, .04, .0), (9, .160, .0330, .30, .35), (6, .090, .0250, .80, .2))):
@@ -60,9 +60,9 @@ for i, (j, a, q, l) in enumerate(((39, .6, .70, .040), (43, 2.6, .78, .030), (47
     for k in range(3): d = V(np.cos(PI * k / 3 + a), np.sin(PI * k / 3 + a), .25); [K.crystal(p, d * z, l, .0060, 'snowc', f'orb{i}', mirror=False, sides=4, twist=a) for z in (1, -1)]
 # ================================================================ glass: one skin from crown to tail
 def glass(t, x):
-    a = np.abs(x); th = nz(t, np.cos(x * PI), 2.4, 1.2, 3, 3) - .5; c = R3(['#f4fdff', '#eefaff', '#d6f1fd', '#bfe6fb', '#a9c4fa', '#9f8cf2', '#8468e6', '#b9a2ff'], np.clip(t * 1.05 + .10 * th, 0, 1)); hp = np.exp(-((t - .370) / .125) ** 2); c = mix(c, hexc('#ff7566'), .60 * hp); fr = np.abs(nz(t, np.cos(x * PI) + .3 * np.sin(x * PI), 9, 5, 21, 4) - .5) * 2; fern = smooth(.09, .0, fr) * (smooth(.30, .22, t) * smooth(.05, .12, t) * .0 + smooth(.62, .85, t) * .5)
+    a = np.abs(x); th = nz(t, np.cos(x * PI), 2.4, 1.2, 3, 3) - .5; c = R3(['#d8f6ff', '#bfeeff', '#a9e4fb', '#a4dcfa', '#97b6f8', '#8f7af0', '#7a5ce2', '#b9a2ff'], np.clip(t * 1.05 + .10 * th, 0, 1)); hp = np.exp(-((t - .370) / .125) ** 2); c = mix(c, hexc('#ff7566'), .60 * hp); fr = np.abs(nz(t, np.cos(x * PI) + .3 * np.sin(x * PI), 9, 5, 21, 4) - .5) * 2; fern = smooth(.09, .0, fr) * (smooth(.30, .22, t) * smooth(.05, .12, t) * .0 + smooth(.62, .85, t) * .5)
     rimh = (bump(np.abs(x + .42), .055) + bump(np.abs(x - .58), .055)) * smooth(.012, .05, t) * smooth(.21, .14, t); sh = .8 * rimh + bump(x + .20 + .10 * (t - .4), .030) * smooth(.17, .23, t) * smooth(.62, .46, t) + .8 * np.maximum(bump(x + .17 + .5 * (t - .10), .022), .55 * bump(x - .27 - .4 * (t - .10), .050)) * smooth(.035, .07, t) * smooth(.175, .11, t) + .55 * bump(x + .30 + .10 * (t - .4), .013) * smooth(.20, .26, t) * smooth(.58, .44, t) + .5 * bump(x - .42, .03) * smooth(.16, .26, t) * smooth(.66, .5, t); c = mix(c, V(1, 1, 1), np.clip(.9 * sh + fern, 0, 1))
-    al = .10 + .14 * smooth(.02, .09, t) * smooth(.34, .15, t) + .30 * smooth(.055, .0, t) + .14 * hp + .40 * smooth(.60, .90, t) + .62 * sh + .3 * fern + .06 * th; return c, np.clip(al, 0, .95), c * (.03 + .60 * hp + .05 * smooth(.6, .9, t))[..., None]
+    al = .12 + .20 * smooth(.02, .09, t) * smooth(.34, .15, t) + .30 * smooth(.055, .0, t) + .14 * hp + .40 * smooth(.60, .90, t) + .62 * sh + .3 * fern + .06 * th; return c, np.clip(al, 0, .95), c * (.03 + .60 * hp + .05 * smooth(.6, .9, t))[..., None]
 S.tex('glass', 1280, 512, glass, rough=.5); names = ['head', 'neck', 'chest', *TB]; ctr = np.array([11, 22, 45, *[j + 4 for j in TJ]]) / 120.; m = 81; jj = np.linspace(0, 1, m); C = np.stack([np.interp(jj, tq, L[:, k]) for k in range(3)], 1); R_ = np.interp(jj, tq, MR); T = unit3(np.gradient(C, axis=0)); F_ = unit3(np.cross(X_, T)); F_ = F_ * np.sign(F_[30] @ V(0, 0, 1)); a = np.linspace(-PI, PI, 37); tt, xx = np.meshgrid(jj, a / TAU + .5, indexing='ij'); N = F_[:, None] * np.cos(a)[None, :, None] + X_ * np.sin(a)[None, :, None]
 wt = [(q, np.tile(np.interp(jj, ctr, np.eye(len(ctr))[i])[:, None], (1, 37))) for i, q in enumerate(names)]; S.grid('glass', C[:, None] + N * R_[:, None, None], N, tt, xx, wt)
 def inner(t, x): c, al, e_ = glass(t, x); return c, np.clip(.05 + .22 * smooth(.26, .32, t) * smooth(.60, .52, t) + .35 * smooth(.55, .8, t), 0, 1), e_
@@ -70,8 +70,8 @@ S.tex('inner', 256, 64, inner, rough=.5); s0 = 20; S.grid('inner', C[s0:, None] 
 S.tex('glow', 128, 128, halo('#ff9a7c', '#ff5a50', .75, .48)); S.card('glow', HC + V(0, 0, -.08), .560, 'heart')
 # ================================================================ two broad wings in one slow stroke
 def petal(t, x):
-    w = pch([0, .05, .20, .42, .64, .84, .95, 1], [.84, .90, .96, .99, .92, .62, .30, .0])(np.clip(t, 0, 1)); d = w - np.abs(x); th = nz(t, x, 2.5, 3, 5, 3) - .5; hot = smooth(.52, .0, t + .20 * np.abs(x) + .10 * th); c = R3(['#ffd2c8', '#e4f6ff', '#bfe9fb', '#b4cdfb', '#b7a4f8'], t + .12 * th); c = mix(c, hexc('#ff7566'), .88 * hot); rb = np.max([bump(x / np.maximum(w, .05) - q0 * smooth(0, .45, t), .055) for q0 in (-.72, -.38, 0, .38, .72)], 0) * smooth(.95, .35, t); fr = np.abs(nz(t, x, 8, 8, 21, 4) - .5) * 2; fern = smooth(.12, .0, fr) * smooth(.34, .03, d); c = mix(c, V(1, 1, 1), np.clip(.38 * rb + .75 * fern, 0, 1)); e1 = smooth(.13, .02, d); c = mix(c, hexc('#9d86f2'), .75 * e1); fin = smooth(.032, .008, d); c = mix(c, V(1, 1, 1), .7 * fin)
-    al = smooth(-.004, .012, d) * np.clip(.48 + .30 * hot + .14 * rb + .30 * fern + .40 * e1 + .12 * th, 0, .97) * smooth(0, .05, t); return c, al, c * (.05 + .85 * hot + .10 * fern)[..., None]
+    w = pch([0, .05, .20, .42, .64, .84, .95, 1], [.84, .90, .96, .99, .92, .62, .30, .0])(np.clip(t, 0, 1)); d = w - np.abs(x); th = nz(t, x, 2.5, 3, 5, 3) - .5; hot = smooth(.52, .0, t + .20 * np.abs(x) + .10 * th); c = R3(['#ffc4b8', '#bfeaff', '#7fcdf8', '#6fa2f6', '#8a72ee'], t + .12 * th); c = mix(c, hexc('#ff7566'), .88 * hot); rb = np.max([bump(x / np.maximum(w, .05) - q0 * smooth(0, .45, t), .055) for q0 in (-.72, -.38, 0, .38, .72)], 0) * smooth(.95, .35, t); fr = np.abs(nz(t, x, 8, 8, 21, 4) - .5) * 2; fern = smooth(.12, .0, fr) * smooth(.34, .03, d); c = mix(c, V(1, 1, 1), np.clip(.38 * rb + .75 * fern, 0, 1)); e1 = smooth(.13, .02, d); c = mix(c, hexc('#9d86f2'), .75 * e1); fin = smooth(.032, .008, d); c = mix(c, V(1, 1, 1), .7 * fin)
+    al = smooth(-.004, .012, d) * np.clip(.56 + .24 * hot + .14 * rb + .30 * fern + .40 * e1 + .12 * th, 0, .97) * smooth(0, .05, t); return c, al, c * (.05 + .85 * hot + .10 * fern)[..., None]
 S.tex('petal', 1024, 640, petal, rough=.6)
 for sd, s_, pts in (('R', 1, [(.070, 1.415, .010), (.50, 1.620, -.120), (.84, 1.900, -.180), (1.20, 2.060, -.080), (1.46, 2.020, .160)]), ('L', -1, [(.050, 1.420, .010), (.50, 1.360, .040), (.80, 1.160, .180), (.98, .880, .360), (1.00, .600, .520)])):
     W_ = line([V(*p) * V(s_, 1, 1) for p in pts], 44); nm = [f'w{q}{sd}' for q in 'abc']; [B(q, 'chest' if i == 0 else nm[i - 1], W_[[0, 14, 28][i]]) for i, q in enumerate(nm)]; u = np.tile(np.linspace(0, 1, 44)[:, None], (1, 13)) + .06 * np.linspace(-1, 1, 13)[None] ** 2; ro_ = .40 if sd == 'L' else .24; hb = smooth(.02, .78, u); hc_ = .52 * smooth(.30, 1.05, u); ww = [('chest', smooth(ro_, .0, u)), (nm[0], (1 - hb) * (1 - smooth(ro_, .0, u))), (nm[1], hb * (1 - hc_) * (1 - smooth(ro_, .0, u))), (nm[2], hb * hc_ * (1 - smooth(ro_, .0, u)))]      # the bend runs through the whole wing

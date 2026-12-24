@@ -30,7 +30,7 @@ def moon(x, y):
     dx, dy = x, y + .04; r = np.hypot(dx, dy) / 1.10; q = nz(y * .5 + .5, x, 3., 3., 4) - .5; C = R3(['#ffe48a', '#ffc244', '#f59a1e', '#c8640f', '#6a2c14'], .08 + .44 * smooth(-.65, .45, y + .20 * q) + .45 * smooth(.80, 1., r)); C = C * (1 + .28 * q)[..., None]; C = mix(C, hexc('#fff3c0'), .7 * bump(r - .52, .035) * smooth(.3, -.3, y)); C = mix(C, hexc('#160d2c'), smooth(.365, .320, r)); E = C * (.42 * smooth(.37, .50, r) * smooth(.70, -.60, y))[..., None]
     return alive(C, E, x, y, iris=(.0, -.02, 1.22), pupil=(.30, .30), calm=.45, glow=.5, shadow=.5, top=.66, light=(-.24, .30), glint=.45)
 LID = [(-1.02, -.06), (-.72, .38), (-.20, .62), (.36, .68), (.84, .46), (1.05, .02), (.90, -.48), (.46, -.82), (-.10, -.90), (-.62, -.72), (-.95, -.42)]
-K.eyeball((.122, .012, .150), (.34, -.02, .94), 4, .1040, 1.24, LID, sink=.030, hollow=(1.45, 1.45, .75), lift=.30, rim=(.0040, .0060), paint=moon); K.freeze(); K.dec[-1]['z'] *= .72
+K.eyeball((.122, .012, .150), (.34, -.02, .94), 4, .1040, 1.24, LID, sink=.030, hollow=(1.45, 1.45, .75), lift=.08, rim=(.0040, .0060), paint=moon); K.freeze(); K.dec[-1]['z'] *= .72
 E_ = K.ball; K.lids(LID, 'lid', k=1.06, out=1.03)
 K.hard2([h(0, .040, .190), h(0, -.004, .244), h(0, -.066, .276), h(0, -.130, .256), h(0, -.176, .214)], np.array([.017, .026, .022, .012, .001]) * H, 'beak', 'head', mirror=False, n=26, seg=14, up=(1, 0, 0))
 def sprig(p, d, L, r, side, sd):
@@ -70,17 +70,13 @@ def wing(sd, pts, dirs, lens, near):
             u = lerp(.03, .99, (i + rg.uniform(.2, .8)) / n_)
             if near and nme == 'deep' and u > .62: continue
             d = unit(DV(u) + tg(u) * (da0 + rg.normal(0, .05))); sail(nme, at(u) + nrm(u) * off + d * back, d, LV(u) * kl * (rg.uniform(.95, 1.05) if near else rg.uniform(.86, 1.14)), w * rg.uniform(.85, 1.15), tg(u), wb(u), bend=(.12, .95), up=rg.uniform(-.10, .10))
-    if not near:      # the far arm wears the same coat, only coarser
-        for k, bt in enumerate((165, 120, 75, 30, -15, -60, -105, -150)):
-            for i in range(26):
-                u = lerp(.0, .985, (i + .5 * (k % 2)) / 25.5); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.114, .078, .053, .017])); d = -lead * .95 + tg(u) * .55; d = unit(unit(d - o * (d @ o)) + o * .14); l = lerp(.23, .13, u) * rg.uniform(.9, 1.12); K.quill(at(u) + o * ar, d, o, l, l * .32, ('cov2', 'cov')[(i + k) % 2], wb(u), 'cov', bend=-.05, camber=.35, m=5, nx=3, mirror=False)
-    if near:      # the arm is feathered all round: small rounded feathers, row under row, each with a rim of frost
-        for k, bt in enumerate((150, 118, 88, 60, 32, 6, -20, -48, -78, -110, -142)):
-            for i in range(46):
-                u = lerp(.0, .985, (i + .5 * (k % 2)) / 45.5); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.118, .080, .055, .018])); p = at(u) + o * ar; d = -lead * .95 + tg(u) * .55; d = unit(unit(d - o * (d @ o)) + o * .14); l = lerp(.165, .095, u) * rg.uniform(.9, 1.12); K.quill(p, d, o, l, l * .31, ('cov2', 'cov2', 'cov')[(i + k) % 3], wb(u), 'cov', bend=-.05, camber=.35, m=7, nx=3, mirror=False)
-                if (i + k) % 5 == 0:
-                    for sg in (-1, 0, 1): K.quill(p + d * l * .84 + o * .012, unit(d + np.cross(d, o) * sg * .5), o, .030, .0032, 'ice', wb(u), 'shard', camber=.4, m=4, nx=3, mirror=False)
-    else:
+    # the arm itself is dressed all round in the same driven snow as the wing: short soft strands, row over row, tip over root
+    for k, bt in enumerate((-160, 175, -125, 145, -90, 112, -55, 80, -22, 48, 14)):
+        n2 = 17 if near else 11
+        for i in range(n2):
+            u = np.clip((i + .5 * (k % 2) + rg.uniform(-.2, .2)) / (n2 - .5), 0, .99); n = nrm(u); lead = -unit(DV(u)); o = lead * np.cos(rad(bt)) + n * np.sin(rad(bt)); ar = float(np.interp(u, [0, .3, .7, 1], [.112, .076, .051, .015])); d = -lead * 1. + tg(u) * rg.uniform(.45, .8); d = unit(unit(d - o * (d @ o)) + o * .10); l = lerp(.34, .20, u) * rg.uniform(.85, 1.2); sail(('white', 'white2', 'white')[(i + k) % 3], at(u) + o * ar, d, l, lerp(.070, .040, u) * rg.uniform(.9, 1.15), np.cross(o, d), wb(u), cup=-.30, wave=.03, bend=(.05, .45), up=0.)
+            if near and (i + k) % 5 == 0: K.quill(at(u) + o * (ar + .02) + d * l * .5, d, o, .040, .0045, 'ice', wb(u), 'shard', camber=.4, m=4, nx=3, mirror=False)
+    if not near:
         for k, (n_, L, w, pl, off) in enumerate(((9, .30, .052, 'cov', .066), (9, .20, .044, 'cov2', .078))):
             for sg in (1, -1):
                 for i in range(n_): u = lerp(.0, .34, (i + .5 * (k % 2)) / (n_ - .5)); n = nrm(u) * sg; K.quill(at(u) + n * off * lerp(1., .5, u), unit(DV(u) + tg(u) * .12), n, L * rg.uniform(.9, 1.1) * lerp(1, .8, u), w, pl, wb(u), 'shard', bend=-.10, camber=.25, m=8, nx=3, mirror=False)
@@ -104,11 +100,11 @@ for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), 
 K.lay()
 for i in range(30): p = I(lerp(-.24, .35, i / 29.), lerp(1.46, .96, (i * .618) % 1), .46 + .05 * (i % 3)); sail(('white2', 'ultra', 'white')[i % 3], p, I(.6, -.5, .3), rg.uniform(.60, 1.0), .044, Y_, 'chest', bend=(.0, .6), wob=.14)      # its own snow blows across its breast
 # the face is a snowfield in the wind: fine drifts run out of both eyes in two spirals that turn against each other, meet on the ridge and pour down to the beak
-tn('d0', ['#f6d98c', '#fdf0c4', '#ffffff', '#d3e6ff', '#a9b9fb'], under=.06, glow=(.05, .05)); tn('d1', ['#ffe9b4', '#ffffff', '#e4f6ff', '#b7d3fd', '#8f93f2'], under=.06, glow=(.05, .05)); tn('d2', ['#f3e3ff', '#dcd4ff', '#bcdcfb', '#8fc4f2', '#7f86ec'], under=.06, glow=(.05, .05))
+tn('d0', ['#e8b45c', '#fbe6ae', '#ffffff', '#cfe6ff', '#8fb4f6'], under=.06, glow=(.05, .05)); tn('d1', ['#f3cd82', '#fff6dc', '#ffffff', '#bfe0fd', '#8a94f0'], under=.06, glow=(.05, .05)); tn('d2', ['#dca24e', '#f8e3b4', '#e9f4ff', '#9fcbf6', '#7f86ec'], under=.06, glow=(.05, .05))
 EC = E_['c'] + E_['d'] * E_['R'] * .8
-for lay, (n_, r0, r1, sw, w_, off) in enumerate(((58, .98, 2.35, 1.25, .0190, .007), (46, 1.05, 2.05, 1.05, .0130, .013), (30, 1.25, 2.75, 1.45, .0105, .019))):
+for lay, (n_, r0, r1, sw, w_, off) in enumerate(((46, .70, 2.45, 1.45, .0190, .010), (44, .74, 2.20, 1.35, .0135, .017), (44, 1.02, 2.90, 1.60, .0170, .014), (30, .95, 2.80, 1.70, .0110, .023))):
     for i in range(n_):
-        a0 = TAU * (i + .5 * (lay % 2)) / n_ + rg.normal(0, .03); t_ = np.linspace(0, 1, 13); rr = E_['z'] * lerp(r0, r1 * rg.uniform(.86, 1.12), t_ ** 1.05); an = a0 - sw * t_ ** .85; q = EC + (E_['u'] * np.cos(an)[:, None] + E_['v'] * np.sin(an)[:, None]) * rr[:, None]
+        a0 = TAU * (i + .5 * (lay % 2)) / n_ + rg.normal(0, .03); t_ = np.linspace(0, 1, 17); rr = E_['z'] * lerp(r0, r1 * rg.uniform(.86, 1.12), t_ ** 1.05); an = a0 - sw * t_ ** .85; q = EC + (E_['u'] * np.cos(an)[:, None] + E_['v'] * np.sin(an)[:, None]) * rr[:, None]
         q[:, 0] = np.where(q[:, 0] < .035, .010 + .025 * np.exp((q[:, 0] - .035) / .06), q[:, 0]); C, N_ = K.snug(q, 6)
         if np.linalg.norm(C - q, axis=1).max() > .20: continue
         for _ in range(2): C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4; N_ = unit3(N_ + np.r_[N_[:1], N_[:-1]] + np.r_[N_[1:], N_[-1:]])

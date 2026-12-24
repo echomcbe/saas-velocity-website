@@ -104,7 +104,7 @@ for j, (y0, n_, L0, w_, pal) in enumerate(((-.030, 6, .50, .050, 'sec'), (.020, 
     for i in range(n_):
         t = i / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.020 + .010 * j); K.leaf(q, d, nn, L0 * (.80 + .30 * t), w_, pal, 'chest', 'feather')
         if j == 0: K.shard(q + d * L0 * (.80 + .30 * t) * .86, d, .115, .032, sand, 'chest', True, sides=5, seed=10 + i, flat=.35)      # stone tips
-def slatep(P, N, x): w = noise3(P * V(1, 3.0, 1), 11., 3) - .5; g = noise3(P, 60., 2) - .5; c = ramp(['#141030', '#2c2660', '#4a4488', '#7e78b4'], np.clip(.46 + .30 * N[:, 1] + 1.7 * w + .9 * g + .9 * (x - .6), 0, 1)); return c, .006 * w + .003 * g, np.full(len(P), .72), c * .05
+def slatep(P, N, x): w = noise3(P * V(1, 3.0, 1), 11., 3) - .5; g = noise3(P, 60., 2) - .5; c = ramp(['#07051a', '#140f36', '#241c58', '#4a4490'], np.clip(.40 + .06 * N[:, 1] + 1.8 * w + 1.1 * g + .8 * (x - .55), 0, 1)); return c, .006 * w + .003 * g, np.full(len(P), .88), c * .03
 def goldp(P, N, x): g = noise3(P, 60., 2) - .5; c = ramp(['#a86a14', '#e8ac34', '#ffe08a'], np.clip(.55 + .5 * N[:, 1] + g, 0, 1)); return c, 0 * g, np.full(len(P), .3), c * .25
 OUT = ((0, 0), (.12, .66), (.34, .98), (.50, .72), (.54, .92), (.76, .60), (1., .02), (.82, -.30), (.70, -.66), (.64, -.48), (.44, -.92), (.16, -.68))
 def slate(q, d, n, L_, w, bone, mirror=True, glint=False):      # a feather of slate: long, pointed, chipped edge, a raised spine
@@ -117,8 +117,8 @@ def slate(q, d, n, L_, w, bone, mirror=True, glint=False):      # a feather of s
         E = O[[3, 4, 5, 6, 7]] + n * .006; I = E + (cen - E) * .07; vv = np.vstack([E, I]); ff = np.array([t for i in range(4) for t in ([i, i + 1, 5 + i], [i + 1, 6 + i, 5 + i])]); nn = np.cross(vv[ff[:, 1]] - vv[ff[:, 0]], vv[ff[:, 2]] - vv[ff[:, 0]]); fl = (nn @ n) < 0; ff[fl] = ff[fl][:, ::-1]; K.put(vv, ff, .5, goldp, bone, mirror)
 for j, (y0, n_, L0, w_, pal) in enumerate(((-.030, 6, .50, .050, 'sec'), (.020, 6, .36, .046, 'gloss'), (.065, 5, .22, .040, 'ink'))):      # the slate feathers: between the real ones, in every row
     for i in range(n_ - 1):
-        t = (i + .5) / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.078 + .018 * j) + d * (.11 - .02 * j)
-        slate(q, d, nn, L0 * (.80 + .30 * t), w_ * 1.12, 'chest', glint=(i + j) % 2 == 0)
+        t = (i + .5) / (n_ - 1); o, nn = K.hit(V(.02, .97 + .15 * (1 - t) + y0, .24 - .30 * t), V(1, .22, 0), .6); d = unit(WD + V(0, -.42 * (1 - t), 0)); q = o + nn * (.060 + .017 * j) + d * (.12 - .02 * j)
+        slate(q, d, nn, L0 * (.80 + .30 * t), w_ * .88, 'chest', glint=(i + j) % 2 == 0)
 for i, a in enumerate(np.linspace(-.375, .375, 4)): slate(K.tail[0] + K.bf * .02 + V(0, .022, 0), V(a * .9, -.55, -1), (0, 1, -.55), .48 - .10 * abs(a), .056, 'tail0', False, glint=i % 2 == 1)
 for i, a in enumerate(np.linspace(-.5, .5, 5)): K.leaf(K.tail[0] + K.bf * .02, V(a * .9, -.55, -1), (0, 1, -.4), .46 - .10 * abs(a), .060, 'prim' if i % 2 else 'sec', 'tail0', 'feather', mirror=False)
 for i in range(6): t = i / 5; K.tuft(h(.02 + .02 * (i % 2), .10 - .22 * t, -.20 - .03 * t), V(.15 * (i % 2), -.35 + .1 * t, -1), V(0, .5, -1), .20 - .05 * t, .022, 'head', 'ink', .25, .05)

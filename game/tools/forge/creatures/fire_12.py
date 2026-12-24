@@ -72,7 +72,7 @@ def fan(seg, F9, off, pal):
     x = np.array([c_[3] for c_ in cols]); sv = np.tile(rows * .99, m); K.parts.append(((v, np.vstack([f, f[:, ::-1] + m * k]), np.c_[np.r_[sv, sv] + 2 * K.T(pal), np.r_[np.repeat(x * .96, k), np.repeat(x * .60, k)]]), 8, bn, True))
 fan(2, [(t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .50 + .27 * np.sin(np.pi * (.15 + .62 * t))) for t in np.linspace(0, 1, 9)], .004, 'page')
 fan(1, [(t, lerp(-.80, -.45, t) + .7 * t ** 3, lerp(.66, .80, t), .47 + .05 * t) for t in (np.arange(8) + .4) / 8], -.006, 'page')
-fan(0, [(.25 + .23 * i, lerp(.40, -.20, i / 3), .80, .30) for i in range(4)], -.016, 'pageb')
+fan(0, [(.62 + .13 * i, lerp(.40, -.20, i / 3), .80, .30) for i in range(4)], -.008, 'pageb')
 for seg, n9 in ((0, 4), (1, 5), (2, 4)):      # one short row of small feathers over the roots, lifted clear of the sail so that it throws little baked shade
     for i in range(n9): t = (i + .4) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], .125 * (1 - .2 * t * (seg == 2)), .046, 'cov', .046, -.01)
 # ================= crest: the same fire as the tail, grown out of the crown

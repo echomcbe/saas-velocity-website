@@ -69,7 +69,7 @@ def paint_plumes():
             P = np.c_[u * w_ + va * .71, t * L_ + c * .13, 0 * t + va * .37]
             if name.startswith('mask'): P = h(0, .03, .143 - .084 * int(name[4])) + np.c_[u * w_, t * .02 + va * .004, 0 * t]
             col, hh, r_, e_ = FN[name](None, t, np.minimum(x, 1.), P, np.tile(V(0, 1, 0), (len(t), 1)))
-            saw = ((t * 17 - np.minimum(x, 1.) * 4.2 + va * .37 + .6 * noise3(P, 40., 2)) % 1.); lim = 1. - .20 * saw * smooth(.18, .55, t) - .10 * (noise3(P + 3, 70., 2) - .3) * smooth(.2, .5, t)
+            saw = ((t * 17 - np.minimum(x, 1.) * 4.2 + va * .37 + .6 * noise3(P, 40., 2)) % 1.); lim = 1. - .03 * saw * smooth(.18, .55, t) - .04 * (noise3(P + 3, 70., 2) - .3) * smooth(.2, .5, t)
             a = smooth(.04, -.04, x - lim); a[t < .02] = 1. * (x[t < .02] < .9)
             barb = np.abs(np.sin((t - .30 * np.minimum(x, 1.)) * 95 + va)); col = col * (1 - .065 * smooth(.45, 0, barb) * smooth(.05, .25, x))[:, None] * (1 + .03 * smooth(.8, 1., barb))[:, None]
             cx, cy = (c * NV + va) % NC, (c * NV + va) // NC; sl_ = (slice(cy * CH, cy * CH + CH), slice(cx * CW, cx * CW + CW)); Q = lambda z: z.reshape(CH, CW, *z.shape[1:])
@@ -192,7 +192,7 @@ def ages(A, N, q, P): t = ((BC + FW * .3 - P) @ FW) / .8; c = ramp(['#c87a24', '
 def underfur(A, N, q, P): d = cKDTree(NL).query(P)[0]; return smooth(.34, .27, d) * smooth(.14, .06, K.hp(P)[:, 2]) * smooth(-.22, -.32, K.hp(P)[:, 1]), '#eda63e', .45      # under the fur of the neck the skin has the colour of the fur and a little light of its own: the game darkens what lies under feathers to black
 def heartlight(A, N, q, P): d = np.linalg.norm(P - HEART, axis=1); return smooth(.17, .05, d), '#ffdc90', .6
 K.hard2([h(.019, .050, .222), h(.023, .049, .245), h(.022, .045, .264)], np.array([.006, .008, .003]) * H, 'nost', 'head', True, n=6, seg=8)
-K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, heartlight, velvet, underfur])
+K.coat('#c8741e', '#e89a34', '#ffc860', tex='feather', size=.024, relief=.9, rough=.85, tone=.20, gap=.42, mouthc='#6a1c3a', marks=[ages, velvet, underfur, heartlight])
 K.pose = dict(root=[0, -.05, 0], hips=[0, 0, .40], chest=[0, .06, .04], neck=[0, .10, -.14], neck1=[0, .10, 0], neck2=[0, .18, -.14], neck3=[0, .20, 0], head=[-.04, .46, -.06], waR=[0, -.05, .08], waL=[0, .10, -.02], wbR=[0, 0, .10], vaR=[0, 0, -.05], vaL=[0, .10, .10])
 from wonder import wonder
 wonder(K, flow=[('age1', .35), ('age2', .35), ('age3', .35)], into='embers', trace='light', power=tuple(HEART), reach=.34)

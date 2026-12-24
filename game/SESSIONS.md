@@ -26,6 +26,7 @@ The weekly limit of the plan is close (it starts again on Saturday 26 December, 
 4. A script costs nothing, a model that waits and looks costs much: put waiting, backups and queues into shell scripts, never wake a model every few minutes.
 5. Short messages, only when something is finished or decided. No reports in between, no thank-you messages. One picture sheet instead of five pictures, at most 1200 px wide.
 6. At most two rounds per creature before it comes to main; proportion in plain grey first, so that nothing expensive is built twice.
+8. **New (24 December, 02:56, the person to session map, for all its work): "Sonnet 5.6 for, all your work."** So from now on every NEW helper starts on Sonnet 5.6, builders too, in every session. Opus stays only for artists and builders who are already in the middle of a piece (a change of hands would cost more), and for a design that Sonnet has failed at once.
 7. Every session looks at its use every few hours (`get_session` without an id: `rate_limit_info`, `usage`) and does less at once if the warning stays.
 
 ### Who works now on the main machine (24 December, 01:30 UTC)

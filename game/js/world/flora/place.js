@@ -5,10 +5,11 @@ import { newSpot, Y } from './site.js';
 import { T, COAST, SCENES, GROUPS, RIM, FREE, GIANT_AT, TINT, FAMILY, OLD, BEDS } from './tables.js';
 import { WONDERS, SUNK } from './wonders.js';
 import { OPEN } from './giants.js';
+import { Woods } from './woods.js';
 
 export const BIG = 128, SMALL = 32;
 export const h32 = (a, b, c) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul(c + 0x165667b1, 0x27d4eb2f); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); return (h ^ (h >>> 13)) >>> 0; };
-const S = newSpot(), Q = newSpot();
+const S = newSpot(), Q = newSpot(), GIVE = new Set(['forest', 'orchard', 'shrine', 'crown', 'belt', 'shore', 'river']);
 const slope = (o) => Math.sqrt(Math.max(0, 1 - o.ny * o.ny)) / Math.max(0.3, o.ny); // metres down per metre
 const pack = (r, g, b) => Math.round(clamp(r, 0, 1.99) * 128) * 65536 + Math.round(clamp(g, 0, 1.99) * 128) * 256 + Math.round(clamp(b, 0, 1.99) * 128);
 /** Tint of one plant as one number (see material.js). Neighbours are related, the next grove is another colour, and here and there one tree has turned. */
@@ -39,6 +40,8 @@ export class Placer {
   constructor(site, quality) {
     this.site = site; this.q = quality; this.metas = []; this.byId = new Map(); this.keep = quality.trees ?? 0.8; this.small = quality.name === 'low' ? 0.5 : quality.name === 'high' ? 1 : 0.8; this.qn = quality.name === 'low' ? 0.68 : quality.name === 'high' ? 1.25 : 1; this.qf = Math.max(0.92, this.qn); /* small plants and whole tree shapes stay visible nearly as far on low */
     this.plantR = quality.name === 'low' ? 80 : quality.name === 'high' ? 140 : 95; this.rows = this.avenues();
+    this.woods = new Woods(this);
+    { const W = this.woods, make = W.make.bind(W); W.make = (w) => { if (!w.known) { w.known = 1; w.list = make(w).filter(([k]) => KINDS[k] || console.warn('woods: no plant called ' + k)); } return w.list; }; } // an unknown name leaves a gap, not an empty square
   }
   meta(id) { let m = this.byId.get(id); if (!m) { const k = KINDS[id]; if (!k) throw new Error('unknown plant ' + id); m = { id, k, n: this.metas.length, slot: -1, used: 0, want: 0, R: span(k) }; this.metas.push(m); this.byId.set(id, m); } return m; }
   /** Distances where the near mesh, the simple mesh and the picture end. */
@@ -92,6 +95,7 @@ export class Placer {
     for (const w of this.wonders(layer, x0, z0)) { taken.push([w.x, w.z, w.R]); if (w.x < x0 || w.x >= x0 + BIG || w.z < z0 || w.z >= z0 + BIG) continue; let id = 56000; w.set.forEach(([k, d, an, s, n], e) => { for (let i = 0; i < n; i++, id++) { const q = rng(h32(id, w.n, 5)), v = w.yaw + an + (n > 1 ? i / n * TAU + (q() - 0.5) * 0.4 : 0), D = d * (n > 1 ? 0.85 + 0.35 * q() : 1), K = KINDS[k], S0 = s * lerp(K.size[0], K.size[1], q()); let px = w.x + Math.sin(v) * D, pz = w.z + Math.cos(v) * D, y0 = 0; if (!look(px, pz, Q) || Q.st > 0.2 || (w.sunk ? Q.depth < 1.2 : Q.depth > -0.2) || (layer !== 'c' && Q.road < 0.6 + 0.3 * K.h * 0.3)) continue; y0 = Q.y; const sz = w.sunk ? Math.min(S0, (Q.depth - 0.2) / K.h) : layer === 'c' ? Math.min(S0, (Q.top - Q.y) * 0.8 / K.h) : S0; if (sz < 0.45) continue; this.put(c, k, px, y0, pz, sz, e ? Math.atan2(w.x - px, w.z - pz) + Math.PI + (q() - 0.5) * 1.6 : w.yaw, id, { n: Q, tilt: 0.55, sink: 0.03 + Q.st * 0.5 }); } }); }
     // avenue trees first, everything else keeps away from them
     if (layer === 'g') for (const [k, x, z, yaw, id] of this.rows.get(cx * 4096 + cz) || []) { look(x, z, S); if (S.st > 0.16 || S.depth > -0.3 || S.snow > 0.8 && k !== 'frost_pine') continue; const s = 0.88 + 0.24 * r(); this.put(c, k, x, S.y, z, s, yaw, id, { tilt: 0.2, sink: 0.05 + slope(S) * (0.032 * KINDS[k].h * s + 0.1) }); taken.push([x, z, span(KINDS[k])]); }
+    if (layer === 'g') this.woods.into(c, KINDS, S, look, clash, taken, span);
     // giants stand on their own wide grid
     const G = T.elderwood.giant; if (layer === 'g') for (let j = Math.floor((z0 - 16) / G[1]); j <= Math.floor((z0 + BIG + 16) / G[1]); j++) for (let i = Math.floor((x0 - 16) / G[1]); i <= Math.floor((x0 + BIG + 16) / G[1]); i++) {
       const q = rng(h32(i, j, 77)), x = (i + 0.2 + 0.6 * q()) * G[1], z = (j + 0.2 + 0.6 * q()) * G[1]; if (x < x0 - 16 || x > x0 + BIG + 16 || z < z0 - 16 || z > z0 + BIG + 16) continue; const g1 = q(), g2 = q(), g3 = q(); if (g1 > G[2]) continue; look(x, z, S); if (S.reg !== 'elderwood' || S.forest < 0.5 || onStage(x, z, 6) || S.free < 16 || S.road < 8 || S.st > 0.13 || S.depth > -1) continue; taken.push([x, z, 9]); if (x >= x0 && x < x0 + BIG && z >= z0 && z < z0 + BIG) this.put(c, G[0], x, S.y, z, 0.8 + 0.42 * g2, g3 * TAU, 50000 + (i & 63) * 64 + (j & 63), { sink: 0.3 + S.st * 5 });
@@ -112,15 +116,15 @@ export class Placer {
       for (const [k, d, an, s] of L[Math.floor(a * L.length)]) { const w = yaw + an, px = x + Math.sin(w) * d * sz, pz = z + Math.cos(w) * d * sz, face = rg() * TAU; id++; st.at(px, pz, Q); if (Q.st > 0.32 || Q.depth > -0.2 || Q.road < 1.5) continue; const K = KINDS[k], big = K.type !== 'plant'; this.put(c, k, px, Q.y, pz, s * sz, face, id, { n: Q, tilt: big ? 0.35 : 0.8, sink: big ? Q.st * span(K) * s + 0.1 * Math.min(1, K.h * s * 0.3) : 0 }); if (big) taken.push([px, pz, span(K) * s]); } taken.push([x, z, 5]); } }
     // landmarks on their own
     for (let t = 0; t < 4; t++) { const x = x0 + r() * BIG, z = z0 + r() * BIG, a = r(), b = r(), yaw = r() * TAU, go = r(); if (go > 0.55 || !look(x, z, S)) continue; const E = tab(S, 0.5), L = E.lone; if (!L) continue; let sum = 0; for (const q of L) sum += q[1]; let v = a * Math.max(sum, 1.8), k = null; for (const q of L) { v -= q[1]; if (v <= 0) { k = q[0]; break; } } if (!k) continue; const K = KINDS[k], R = span(K); if (S.free < R + 4 || S.road < R + 3 || S.st > 0.14 || S.depth > (k === 'driftwood' ? 0.1 : -0.5) || S.heat > 0.7 || clash(x, z, R)) continue; if (k === 'driftwood' && S.y > 3.2) continue; const s = lerp(K.size[0], K.size[1], b); this.put(c, k, x, S.y, z, s, yaw, 53000 + t, { tilt: 0.6, sink: 0.1 + S.st * R }); taken.push([x, z, R * s]); }
-    // trees
-    const g = 8, N = BIG / g; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    // trees; where a wood with a name stands (woods.js), the wild ones give way
+    const named = layer === 'g' ? (this.woods.grid.get(cx * 4096 + cz) || []).filter((w) => GIVE.has(w.type)) : [], g = 8, N = BIG / g; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = x0 + (i + 0.06 + 0.88 * r()) * g, z = z0 + (j + 0.06 + 0.88 * r()) * g, a = r(), b = r(), d = r(), yaw = r() * TAU, e = r(); if (!look(x, z, S)) continue; const E = tab(S, d), sea = E.sea, id = j * N + i;
       if (S.depth > 1.4) { // under water
         if (E.wade && S.depth < 2) continue; const cl = smooth(-0.25, 0.35, noise(x / 34 + 9, z / 34)); let k = null; if (sea) { if (a > sea.n * (0.25 + 1.2 * cl)) continue; const L = sea.big, off = Math.floor((noise(x / 60, z / 60 + 3) * 0.5 + 0.5) * L.length * 1.5 + e); for (let q = 0; q < L.length; q++) { const l = L[(q + off) % L.length]; if (S.depth >= l[2] && S.depth <= l[3]) { k = l[0]; break; } } } else if (S.depth > 11 && S.depth < 32 && S.water < 0.5 && a < 0.26 * smooth(0.1, 0.4, noise(x / 70, z / 70 + 8))) k = 'deep_kelp';
         if (!k || S.st > 0.3 || S.free < 2) continue; const K = KINDS[k]; let s = lerp(K.size[0], K.size[1], b); s = Math.min(s, (S.depth - 0.4) / K.h); if (s < K.size[0] * 0.42 || clash(x, z, span(K) * s)) continue; this.put(c, k, x, S.y, z, s, yaw, id, { sink: 0.1 + S.st * 0.8 }); taken.push([x, z, span(K) * s]); continue;
       }
-      const f = S.forest, gap = smooth(-0.62, -0.3, noise(x / 46 + 60, z / 46)), lone = E.base * (0.2 + 3.2 * smooth(0.1, 0.4, noise(x / 36 + 5, z / 36))) * (0.7 + 0.6 * smooth(-0.3, 0.3, noise(x / 150, z / 150 + 9))); let p = lone + E.dens * smooth(0.28, 0.72, f) * gap; if (E.trees.some((q) => q[2] === 'w')) p += 0.34 * smooth(0.25, 0.6, S.wet) * smooth(-4, -0.8, S.depth); if (S.heat > 0.3 && E.hot) p += 0.05;
-      if (a > p) continue; if (layer === 'g' && e > this.keep * (f < 0.3 ? 1.35 : 1)) continue; if (S.free < 2.5 || S.road < 2.6 || S.st > 0.42) continue; if (S.depth > (E.wade || -0.35) || (S.y < (E.beach ? 1.1 : 2.2) && layer === 'g' && !E.wade)) continue;
+      const f = S.forest, gap = smooth(-0.62, -0.3, noise(x / 46 + 60, z / 46)), lone = E.base * (0.25 + 3.5 * smooth(0.0, 0.34, noise(x / 36 + 5, z / 36))) * (0.7 + 0.6 * smooth(-0.3, 0.3, noise(x / 150, z / 150 + 9))); let p = lone + E.dens * smooth(0.28, 0.72, f) * gap; if (E.trees.some((q) => q[2] === 'w')) p += 0.34 * smooth(0.25, 0.6, S.wet) * smooth(-4, -0.8, S.depth); if (S.heat > 0.3 && E.hot) p += 0.05;
+      if (a > p) continue; if (named.length && named.some((w) => (w.x - x) ** 2 + (w.z - z) ** 2 < w.R * w.R * 1.15)) continue; if (layer === 'g' && e > this.keep * (f < 0.3 ? 1.35 : 1)) continue; if (S.free < 2.5 || S.road < 2.6 || S.st > 0.42) continue; if (S.depth > (E.wade || -0.35) || (S.y < (E.beach ? 1.1 : 2.2) && layer === 'g' && !E.wade)) continue;
       const k = this.choose(E.trees, S, b, x, z); if (!k) continue; const K = KINDS[k]; if (S.depth > -0.35 && !/^mire_[mc]/.test(k)) continue; let s = lerp(K.size[0], K.size[1], clamp(0.62 * smooth(0.3, 0.9, f) + 0.5 * d)); if (layer === 'c') { const room = S.top - S.y; if (k === 'hollow_root') { s = (room + 1.5) / K.h; if (s < 0.7 || s > 1.6) continue; } else if (K.h * s > room * 0.8) continue; }
       const R = span(K) * s; if (S.free < R * 0.8 || S.road < R * 0.3 + 1.6 || clash(x, z, R)) continue; this.put(c, k, x, S.y, z, s, yaw, id, { tilt: 0.24, sink: 0.08 + slope(S) * (0.032 * K.h * s + 0.12) }); taken.push([x, z, R]);
     }

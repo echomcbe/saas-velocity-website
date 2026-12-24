@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { U, bakeMaterial, farMaterial } from './material.js';
 import { TAU } from '../../util.js';
 
-const SLOTS = 32;
+const SLOTS = 48; // two kinds in every row of the sheet
 export class Far {
   constructor(renderer, q) {
     const px = (this.px = q.name === 'low' ? 128 : q.name === 'high' ? 192 : 160), o = { count: 2, depthBuffer: true, samples: 4, generateMipmaps: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter }; this.r = renderer; this.slots = new Array(SLOTS).fill(null);
-    this.row = new THREE.WebGLRenderTarget(px * 8, px, o); this.sheet = new THREE.WebGLRenderTarget(px * 16, px * 16, { ...o, depthBuffer: false, samples: 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); U.uFar.value = this.sheet.textures[0]; U.uFarN.value = this.sheet.textures[1]; U.uFarG.value.set(16, px);
+    this.row = new THREE.WebGLRenderTarget(px * 8, px, o); this.sheet = new THREE.WebGLRenderTarget(px * 16, px * SLOTS / 2, { ...o, depthBuffer: false, samples: 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); U.uFar.value = this.sheet.textures[0]; U.uFarN.value = this.sheet.textures[1]; U.uFarG.value.set(16, px, SLOTS / 2);
     this.bakeMat = bakeMaterial(); this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(0, 1, 1, 0, 0.1, 4000); this.cam.position.set(0, 0, 2000);
     this.copy = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { a: { value: this.row.textures[0] }, b: { value: this.row.textures[1] } }, vertexShader: 'out vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; in vec2 v; uniform sampler2D a,b; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; void main(){ o0=texture(a,v); o1=texture(b,v); }' });
     const t = new THREE.BufferGeometry(); t.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.tri = new THREE.Mesh(t, this.copy); this.tri.frustumCulled = false; this.cs = new THREE.Scene(); this.cs.add(this.tri);

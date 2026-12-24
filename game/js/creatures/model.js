@@ -1,7 +1,7 @@
 // Creature models: loads each GLB once, hands out cheap copies, near and far versions, and the look controls every copy has.
 //   const { root, info } = await loadCreature('fire_01', { stage: 3, risen: false, far: false })   which file: <id>_s1, <id>_s2, <id>, risen legendaries <id>_r; without a young model the grown one is rebuilt with the shape of a child (anim/child.js)
 //        perch: true keeps the branch or stump of the studio picture (bones named perch or prop); the game leaves it out
-// root is a Group in metres as built (feet at y 0, looking along +z). info: id, stage, far, placeholder, box, height, length, radius, headHeight, lift, plan, rig, bones, motion,
+// root is a Group in metres as built (feet at y 0, looking along +z). fine: true loads the near model (ID_near.glb) when there is one. info: id, stage, far, fine, placeholder, box, height, length, radius, headHeight, lift, plan, rig, bones, motion,
 //   setTint(color, amount), setGlow(amount, color), flash(color, seconds), setLight(0..1, color) body turns to light, setDissolve(0..1, color), setBlink(0..1), update(dt) only for flash, dispose().
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -11,8 +11,9 @@ import { reseat } from './anim/seat.js';
 import { childOf } from './anim/child.js';
 import { applyVariant } from '../rings/variant.js';
 import { attachWonder } from '../combat/fx/wonder.js';
+import { finish } from './look.js';
 
-const ROOT = new URL('../../', import.meta.url), KEEP = 10, cache = new Map(); let loader = null, tables = null, clock = 0;
+const ROOT = new URL('../../', import.meta.url), KEEP = 10, KEEP_NEAR = 3, cache = new Map(); let loader = null, tables = null, clock = 0;
 const getLoader = () => loader || ((loader = new GLTFLoader()), loader.setMeshoptDecoder(MeshoptDecoder), loader);
 const json = async (p, fallback) => { try { const r = await fetch(new URL(p, ROOT)); return r.ok ? await r.json() : fallback; } catch (e) { return fallback; } };
 /** Model list, creature facts and motion data, read once. */
@@ -35,11 +36,15 @@ function standIn(rec, models) { const an = String(rec?.animal || '').toLowerCase
 function fetchModel(file) {
   let e = cache.get(file); if (!e) { e = { file, users: 0, used: 0, tpl: null }; e.ready = getLoader().loadAsync(new URL(file, ROOT).href).then((g) => { e.tpl = prepare(g); return e.tpl; }); e.ready.catch(() => cache.delete(file)); cache.set(file, e); } e.used = ++clock; return e;
 }
+/** The near model: only a finer shape. It wears the pictures of the middle model, which therefore stays in memory as long as it lives. */
+function fetchNear(line) {
+  const id = line.near; let e = cache.get(id); if (!e) { const from = fetchModel(line.file); from.users++; e = { file: id, users: 0, used: 0, tpl: null, from }; e.ready = Promise.all([getLoader().loadAsync(new URL(id, ROOT).href), from.ready]).then(([g, mid]) => { const by = new Map(mid.meshes.map((m) => [m.material.name, m.material])); g.scene.traverse((o) => { if (!o.isMesh) return; const t = by.get(o.material.name); if (!t) throw new Error('the middle model has no part ' + o.material.name); o.material.dispose(); o.material = t; }); const y = prepare(g); y.lid = mid.lid || y.lid; e.tpl = y; return y; }); e.ready.catch(() => { cache.delete(id); from.users--; }); cache.set(id, e); } e.used = ++clock; return e;
+}
 /** A young body made out of a grown one. It keeps the grown file in memory as long as it lives (they share the pictures). */
 function fetchYoung(file, line, stage, key, animal) {
   const id = `${file}@${stage}`; let e = cache.get(id); if (!e) { const from = fetchModel(file); from.users++; e = { file: id, users: 0, used: 0, tpl: null, from, rec: null }; e.ready = from.ready.then((tpl) => { const y = childOf(tpl, line, stage, rigs.get(key), animal); e.rec = y.rec; e.tpl = y.tpl; return e.tpl; }); e.ready.catch(() => { cache.delete(id); from.users--; }); cache.set(id, e); } e.used = ++clock; return e;
 }
-function tidy() { const idle = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used); while (idle.length > KEEP) { const e = idle.shift(); cache.delete(e.file); if (e.from) { for (const m of e.tpl.meshes) m.geometry.dispose(); e.from.users--; continue; } for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
+function tidy() { const all = [...cache.values()].filter((e) => e.users <= 0 && e.tpl).sort((a, b) => a.used - b.used), big = all.filter((e) => /_near\.glb$/.test(e.file)), idle = all.filter((e) => !big.includes(e)), out = big.slice(0, Math.max(0, big.length - KEEP_NEAR)); /* near models are large */ while (out.length || idle.length > KEEP) { const e = out.shift() || idle.shift(); cache.delete(e.file); if (e.from) { for (const m of e.tpl.meshes) m.geometry.dispose(); e.from.users--; continue; } for (const m of e.tpl.meshes) { m.geometry.dispose(); const t = m.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (t[k]) { t[k].dispose(); t[k].source?.data?.close?.(); } t.dispose(); } } }
 /** Thin blades whose front and back share their points can have a normal of length zero; the shader divides by it and draws black and white blocks. Such a point takes the normal of a neighbour. */
 function mendNormals(meshes) {
   for (const m of meshes) {
@@ -80,7 +85,7 @@ const DEEP = `vec2 eyO=vec2(0.); { vec2 e0=dFdx(vMapUv),e1=dFdy(vMapUv); vec3 q0
  vec3 a1=cross(q1,eN),a0=cross(eN,q0); vec3 eT=a1*e0.x+a0*e1.x,eB=a1*e0.y+a0*e1.y; float dt=dot(q0,a1); float sg=dt<0.?-1.:1.; eT=normalize(eT+1e-12)*sg; eB=normalize(eB+1e-12)*sg; float eF=max(.45,dot(eN,eV));
  vec2 eC=vec2((vMapUv.x-.5)*3.,(.5-fract(vMapUv.y*uRows))*2.2); float eM=1.-smoothstep(.45,1.,length(eC/vec2(1.25,.72))); float hand=dot(cross(eT,eB),eN)<0.?1.:-1.;
  eyO=-vec2(dot(eT,eV),dot(eB,eV)*1.364/uRows)/eF*.045; eyO-=vec2(uGaze.x*hand,-uGaze.y*1.364/uRows)*.022; eyO*=eM; }`;
-function dress(src, u, eye) {
+function dress(src, u, eye, ao) {
   const m = src.clone(); m.userData = { ...src.userData }; if (m.isMeshStandardMaterial) { m.envMapIntensity = eye ? 0.45 : 0.9; if (eye) m.roughness = Math.max(m.roughness, 0.85); } // the light in the eye is painted; a glossy surface on top looks like plastic
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCr;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvCr=transformed;');
@@ -91,7 +96,7 @@ function dress(src, u, eye) {
     f = f.replace('#include <emissivemap_fragment>', `${eye ? '#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance*=texture2D(emissiveMap,vEmissiveMapUv+eyO).rgb;\n#endif\n totalEmissiveRadiance*=1.-crLid;' : '#include <emissivemap_fragment>'}\n { float crF=pow(1.-saturate(abs(dot(normalize(vViewPosition),normal))),2.2); totalEmissiveRadiance*=1.+uGlow.a*1.6; totalEmissiveRadiance+=uGlow.rgb*uGlow.a*(.05+.75*crF); totalEmissiveRadiance+=uGone.rgb*crE*3.2; }`);
     f = f.replace('#include <opaque_fragment>', `{ float crF=pow(1.-saturate(abs(dot(normalize(vViewPosition),normal))),1.6); float crS=.5+.5*sin(vCr.y*uFade.y*9.-uFade.z*7.+crN(vCr*uFade.x*.8+uFade.z)*5.); vec3 crL=mix(uLit.rgb,vec3(1.),.45+.4*crF)*(1.15+1.1*crF+.35*crS); outgoingLight=mix(outgoingLight,crL,uLit.a); outgoingLight=mix(outgoingLight,uFlash.rgb*1.25,uFlash.a*(.55+.45*crF)); }\n#include <opaque_fragment>`); s.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'creature' + (eye ? 'E' : 'S'); return m;
+  m.customProgramCacheKey = () => 'creature' + (eye ? 'E' : 'S'); return finish(m, { eye, ao });
 }
 
 function copy(tpl) { // own bones, shared geometry and textures; all meshes hang on one skeleton
@@ -102,18 +107,18 @@ function copy(tpl) { // own bones, shared geometry and textures; all meshes hang
 
 const rigs = new Map();
 /** Loads one creature. Never throws for a missing model: a relative stands in, tinted in the class colour (info.placeholder). Returns null root only when there is no model at all. */
-export async function loadCreature(id, { stage = 3, risen = false, far = false, perch = false } = {}) {
+export async function loadCreature(id, { stage = 3, risen = false, far = false, fine = false, perch = false } = {}) {
   const T = await creatureTables(), rec = T.byId[id] || { id }; let key = id, grown = true; const headScale = 1; if (stage < 3) { if (T.models[`${id}_s${stage}`]) key = `${id}_s${stage}`; else grown = false; } else if (risen && T.models[`${id}_r`]) key = `${id}_r`;
   let line = T.models[key], placeholder = false; if (!line) { const alt = standIn(rec, T.models); if (!alt) return { root: null, info: { id, placeholder: true } }; key = alt; line = T.models[alt]; placeholder = true; }
-  const file = far && line.far ? line.far : line.file; let e = grown ? fetchModel(file) : fetchYoung(file, line, Math.max(1, Math.round(stage)), key, T.byId[key]?.animal || ''), tpl; e.users++; try { tpl = await e.ready; } catch (err) { e.users--; if (grown) throw err; console.warn('young body of ' + key + ': ' + (err?.message || err)); e = fetchModel(file); e.users++; grown = true; try { tpl = await e.ready; } catch (er2) { e.users--; throw er2; } } /* an unusual skeleton simply stays as it is */ if (!grown) { line = e.rec; key = `${key}@${stage}`; }
+  fine = fine && !far && grown && !!line.near; const file = far && line.far ? line.far : line.file; let e = fine ? fetchNear(line) : grown ? fetchModel(file) : fetchYoung(file, line, Math.max(1, Math.round(stage)), key, T.byId[key]?.animal || ''), tpl; e.users++; try { tpl = await e.ready; } catch (err) { e.users--; if (fine) { console.warn('near model ' + key + ': ' + (err?.message || err)); return loadCreature(id, { stage, risen, far, perch }); } if (grown) throw err; console.warn('young body of ' + key + ': ' + (err?.message || err)); e = fetchModel(file); e.users++; grown = true; try { tpl = await e.ready; } catch (er2) { e.users--; throw er2; } } /* an unusual skeleton simply stays as it is */ if (!grown) { line = e.rec; key = `${key}@${stage}`; }
   let rig = rigs.get(key); if (!rig || (rig.rough && !far)) { rig = new RigDef(tpl.scene, line); rig.rough = far; rigs.set(key, rig); }
   const { root, meshes, skeletons } = copy(tpl); root.name = 'creature-' + id; if (!perch) root.traverse((o) => { if (o.isBone && PROP.test(o.name)) o.scale.setScalar(1e-4); }); const cls = T.classes[rec.cls || id.split('_')[0]] || {}, base = new THREE.Color(cls.color || '#ffffff'), size = Math.max(rig.H, rig.length);
   const u = { uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uGlow: { value: new THREE.Vector4(base.r, base.g, base.b, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uLit: { value: new THREE.Vector4(1, 1, 1, 0) }, uGone: { value: new THREE.Vector4(1, 1, 1, 0) }, uFade: { value: new THREE.Vector3(9 / size, 1 / size, 0) } }, ue = { ...u, uGaze: { value: new THREE.Vector2() }, uLid: { value: 0 }, uLidC: { value: (line.lid && new THREE.Color(line.lid)) || tpl.lid || new THREE.Color('#2a2024') }, uRows: { value: 1 } };
   const mats = [], own = new Map(); const reach = size * 1.1, ball = new THREE.Sphere(new THREE.Vector3(0, rig.H * 0.5, 0), reach);
-  for (const m of meshes) { const s = m.material; if (!own.has(s)) { if (s.userData.eye) ue.uRows.value = s.userData.rows || 1; const n = dress(s, s.userData.eye ? ue : u, s.userData.eye); own.set(s, n); mats.push(n); } m.material = own.get(s); m.boundingSphere = ball; m.boundingBox = new THREE.Box3(new THREE.Vector3(-reach, -reach, -reach), new THREE.Vector3(reach, reach + rig.H, reach)); m.castShadow = !m.userData.eye; m.receiveShadow = !m.userData.eye; m.frustumCulled = false; }
+  for (const m of meshes) { const s = m.material; if (!own.has(s)) { if (s.userData.eye) ue.uRows.value = s.userData.rows || 1; const n = dress(s, s.userData.eye ? ue : u, s.userData.eye, meshes.every((q) => q.material !== s || q.geometry.attributes._ao)); own.set(s, n); mats.push(n); } m.material = own.get(s); m.boundingSphere = ball; m.boundingBox = new THREE.Box3(new THREE.Vector3(-reach, -reach, -reach), new THREE.Vector3(reach, reach + rig.H, reach)); m.castShadow = !m.userData.eye; m.receiveShadow = !m.userData.eye; m.frustumCulled = false; }
   const box = new THREE.Box3(new THREE.Vector3(rig.lo.x, 0, rig.lo.z), new THREE.Vector3(rig.hi.x, Math.max(rig.top + rig.restY * 0, rig.hi.y + rig.neutY), rig.hi.z)), col = new THREE.Color(), set = (v, c, a) => { if (c !== undefined && c !== null) { col.set(c); v.x = col.r; v.y = col.g; v.z = col.b; } v.w = a; }; let gone = false, flashT = 0, flashD = 1, glow = 0, act = 0; const bright = () => (u.uGlow.value.w = Math.max(0, glow + Math.max(0, act) * 0.8));
   const info = {
-    id, stage, risen: !!risen, far, placeholder, key, grown, rig, rec: line, motion: placeholder ? T.motion[key.split('@')[0]] || {} : key !== id && T.motion[key] ? { ...T.motion[id], ...T.motion[key] } : T.motion[id] || {}, /* a young or risen body may have an entry of its own (leaf_01_s1): it lies over the grown one's */ headScale, box, height: box.max.y, length: rig.length, width: rig.width, radius: Math.max(rig.half, 0.22 * rig.length), headHeight: rig.head >= 0 ? rig.nP[rig.head].y : rig.H * 0.7, lift: rig.lift, plan: rig.plan, bones: rig.names, meshes, materials: mats, tris: line.tris,
+    id, stage, risen: !!risen, far, fine, placeholder, key, grown, rig, rec: line, motion: placeholder ? T.motion[key.split('@')[0]] || {} : key !== id && T.motion[key] ? { ...T.motion[id], ...T.motion[key] } : T.motion[id] || {}, /* a young or risen body may have an entry of its own (leaf_01_s1): it lies over the grown one's */ headScale, box, height: box.max.y, length: rig.length, width: rig.width, radius: Math.max(rig.half, 0.22 * rig.length), headHeight: rig.head >= 0 ? rig.nP[rig.head].y : rig.H * 0.7, lift: rig.lift, plan: rig.plan, bones: rig.names, meshes, materials: mats, tris: fine ? line.nearTris : line.tris,
     /** Colours the skin; amount 0 brings the painted skin back. */ setTint(c, a = 0.5) { set(u.uTint.value, c, a); },
     /** Lights the glowing parts and the outline. */ setGlow(a, c) { if (c !== undefined) set(u.uGlow.value, c, 0); glow = a; bright(); }, setAct(a) { act = a; bright(); },
     /** Short blink of colour when hit. */ flash(c = '#ffffff', t = 0.12) { set(u.uFlash.value, c, 0.85); flashT = flashD = t; clearTimeout(info._f); const step = () => { if (gone) return; flashT -= 0.016; u.uFlash.value.w = Math.max(0, flashT / flashD) * 0.85; if (flashT > 0) info._f = setTimeout(step, 16); }; info._f = setTimeout(step, 16); },

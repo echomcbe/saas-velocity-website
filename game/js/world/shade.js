@@ -30,10 +30,10 @@ class Cards {
     const g = (this.geo = new THREE.InstancedBufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.max = max; this.n = 0; g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
     this.at = [['iPos', 3], ['iSize', 4], ['iTurn', 2]].map(([k, n]) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); this.uL = { value: new THREE.Vector3(0, 1, 0) };
     this.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uL: this.uL, uFar: P.uFar, uFarG: P.uFarG },
-      vertexShader: `attribute vec3 iPos; attribute vec4 iSize; attribute vec2 iTurn; uniform vec3 uL; uniform vec2 uFarG; varying vec2 vU; varying vec2 vQ; varying float vS;
+      vertexShader: `attribute vec3 iPos; attribute vec4 iSize; attribute vec2 iTurn; uniform vec3 uL; uniform vec3 uFarG; varying vec2 vU; varying vec2 vQ; varying float vS;
         void main(){ float e=clamp(uL.y,0.,1.); vec2 f=normalize(uL.xz+vec2(1e-5,0.)); vec3 rt=vec3(f.y,0.,-f.x),up=e>.999?vec3(-f.x,0.,-f.y):normalize(vec3(0.,1.,0.)-uL*uL.y); float s=iTurn.y; vQ=vec2(position.x,position.y*2.-1.);
           vec3 w=iPos+rt*position.x*iSize.x*s+vec3(0.,(position.y*iSize.y+iSize.z)*s,0.)+up*vQ.y*iSize.x*s*.72*e; float v0=mod(floor(fract((atan(f.x,f.y)-iTurn.x)/6.2831853+1.)*8.+.5),8.);
-          vS=e>.999?1.:0.; vU=(vec2(mod(iSize.w,2.)*8.+v0,floor(iSize.w/2.))+vec2(position.x*.49+.5,position.y*.98+.01))/uFarG.x; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+          vS=e>.999?1.:0.; vU=(vec2(mod(iSize.w,2.)*8.+v0,floor(iSize.w/2.))+vec2(position.x*.49+.5,position.y*.98+.01))/uFarG.xz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `#include <packing>
         uniform sampler2D uFar; varying vec2 vU; varying vec2 vQ; varying float vS; void main(){ if(vS>.5?dot(vQ,vQ)>.72:texture2D(uFar,vU).a<.38) discard; gl_FragColor=packDepthToRGBA(gl_FragCoord.z); }` });
     this.mesh = new THREE.Mesh(g, this.depth); this.mesh.customDepthMaterial = this.depth; this.mesh.castShadow = true; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.eye = new THREE.Vector3(1e9, 0, 0); this.age = 1e9; this.cells = 0;

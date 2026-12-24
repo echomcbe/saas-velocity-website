@@ -4210,7 +4210,7 @@
  "leaf_10": {
   "file": "assets/creatures/leaf_10.glb",
   "far": "assets/creatures/leaf_10_far.glb",
-  "tris": 25998,
+  "tris": 25880,
   "head": [
    0,
    0.8,
@@ -5042,7 +5042,7 @@
  "earth_07": {
   "file": "assets/creatures/earth_07.glb",
   "far": "assets/creatures/earth_07_far.glb",
-  "tris": 26837,
+  "tris": 27530,
   "head": [
    0,
    0.6,
@@ -5117,7 +5117,7 @@
  "ice_11": {
   "file": "assets/creatures/ice_11.glb",
   "far": "assets/creatures/ice_11_far.glb",
-  "tris": 33999,
+  "tris": 33793,
   "head": [
    0,
    0.86,
@@ -6719,7 +6719,7 @@
  "ice_L1": {
   "file": "assets/creatures/ice_L1.glb",
   "far": "assets/creatures/ice_L1_far.glb",
-  "tris": 93011,
+  "tris": 41950,
   "head": [
    0,
    2.3473274649597453,
@@ -7115,7 +7115,7 @@
  "leaf_L1": {
   "file": "assets/creatures/leaf_L1.glb",
   "far": "assets/creatures/leaf_L1_far.glb",
-  "tris": 42000,
+  "tris": 41745,
   "head": [
    0,
    9,
@@ -7201,7 +7201,7 @@
  "leaf_06": {
   "file": "assets/creatures/leaf_06.glb",
   "far": "assets/creatures/leaf_06_far.glb",
-  "tris": 33725,
+  "tris": 33857,
   "head": [
    0,
    1.78,

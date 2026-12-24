@@ -292,7 +292,8 @@ R1 = np.random.default_rng(31)
 def bodyw(v, bn, bi):   # ring on neck base and chest, the rest on spine and hips, softly blended
     w = np.zeros((len(v), len(bn)), np.float32); f = smooth(-.16, .08, v[:, 2]); h_ = smooth(-.14, -.40, v[:, 2])
     w[:, bi['chest']] = f; w[:, bi['hips']] = h_ * (1 - f); w[:, bi['spine']] = 1 - f - h_ * (1 - f); return w
-TILT = np.radians(58); RC = V(0, .635, .285)
+TILT = np.radians(75); RC = V(0, .640, .468)   # THE CURVE: middle of the neck right behind the ears, axis forward and 15 degrees up
+WH = .84   # width of the head with its ears
 RN = V(0, np.cos(TILT), np.sin(TILT)); RGU, RGW = V(1, 0, 0), V(0, np.sin(TILT), -np.cos(TILT))
 def ring(th, r, n=0.): a = np.radians(th); return RC + (RGU * np.cos(a) + RGW * np.sin(a)) * r + RN * n
 LOCKS, TIPS = [], []   # (path, side, face, half widths, colour column)
@@ -305,40 +306,41 @@ def strands(C, side, F, w, n_, to, bone, lift=.008, wd=.0085):   # hairs lying o
         x = R1.uniform(-.85, .85); i0 = int(R1.integers(0, len(C) // 3)); i1 = int(R1.integers(2 * len(C) // 3, len(C))); idx = np.linspace(i0, i1, 7).astype(int)
         Q = C[idx] + side[idx] * (w[idx] * x * np.linspace(1., 1.35, 7))[:, None] + F[idx] * lift * np.linspace(.3, 1.6, 7)[:, None]
         stroke(Q, wd * J(.3), F[idx[3]], bone, False, prof=([0, .2, .55, 1], [.5, 1., .6, .03]), cross=0., kind=int(R1.integers(4)), along=True, cup=.1, nc=2); to.extend(ST[-1:]); del ST[-1:]
-# rings: count, root radius, tip radius, turn, half width, depth, colour, hook
-for k_, (num, r0, r1, turn, wd, dn, col, hook) in enumerate(((22, .335, .455, 40, .044, -.015, 0, 0.), (20, .385, .545, 50, .050, -.060, 1, .20), (11, .420, .780, 50, .070, -.110, 2, 1.))):
+# three rings of standing vanes, each over the whole circle; lock k: R(s) = .42 W + s L, b = a + 55 s (+25 on the last fifth), a cone of .30 L s^2 backwards
+def reach(a):   # length factor by the root angle (0 = one side, 90 = top, 270 = under the chin)
+    a = a % 360
+    if 220 < a < 320: return 0.
+    return 1. if a <= 180 else 1. - .65 * min(1., (a - 180) / 40.) if a <= 220 else 1. - .65 * min(1., (360 - a) / 40.)
+for k_, (num, Lw, back) in enumerate(((26, .22, 0.), (24, .40, .05), (20, .55, .11))):
     for j in range(num):
-        th = 360. * (j + .5 * k_) / num + R1.uniform(-3, 3)
-        if (232, 224, 218)[k_] < th % 360 < (306, 312, 318)[k_]: continue
-        thin = 1. - .34 * max(0., -np.sin(np.radians(th - turn * .6))) ** 1.5   # thin under the chin
-        ll = R1.uniform(.92, 1.08) * thin; ra = r0 + (r1 - r0) * ll; tu = turn * R1.uniform(.92, 1.08)
-        sw = lambda a_, f_: -(.04 + .27 * max(0., np.sin(np.radians(a_)))) * f_ ** 1.4   # swept back, most at the top: the whirl is a cone, not a plate
-        a1, a2, a3 = th - tu * .22, th - tu * .62, th - tu * (1.0 + .22 * hook); fq = lambda r_: float(np.clip((r_ - .33) / .37, 0, 1.1))
-        low = lambda a_: 1. - .24 * max(0., np.sin(np.radians(a_))) ** 2   # the top stays under the ears
-        r_1, r_2, r_3 = lerp(r0, ra, .50) * low(a1), ra * (1.0 - .06 * hook) * low(a2), ra * (1.0 + .02 * hook) * low(a3)
-        a3 = th - tu * (1.0 + .10 * hook)
-        C = bez([ring(th, r0, dn + .02), ring(a1, r_1, dn + sw(a1, fq(r_1))), ring(a2, r_2, dn + sw(a2, fq(r_2))), ring(a3, r_3, dn - .02 + sw(a3, fq(r_3)))], 13); face = unit(RN + unit(np.cross(RN, C[6] - RC)) * .28)
-        lock(C, face, wd * R1.uniform(.88, 1.12), col, *((([0, .15, .35, .55, .75, .9, 1], [.6, 1., .78, .46, .24, .10, .01]),) if hook > .5 else ()))
-        if hook > .5: TIPS.append((C, face, th - tu * 1.2, ra, sw(th - tu * 1.2, 1.)))
+        a0 = 360. * (j + .5 * k_) / num + R1.uniform(-4, 4); f_ = reach(a0) * (1. - .55 * min(1., max(0., (a0 % 360 - 135.) / 45.)) * (a0 % 360 <= 220))   # those on his left end under the chin: shorter
+        if not f_: continue
+        L = .93 * Lw * WH * f_ * R1.uniform(.88, 1.12); t_ = np.linspace(0, 1, 17); bb = a0 + 55 * t_ + 25 * np.clip((t_ - .8) / .2, 0, 1); zz = -back * WH - .30 * L * t_ ** 2
+        C = np.array([ring(180 - b_, .42 * WH + q * L, z_) for b_, q, z_ in zip(bb, t_, zz)])
+        lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01]))
+        if k_ == 2 and f_ > .9: TIPS.append((C, RN, 180 - bb[-1], .42 * WH + L, zz[-1]))
 # behind the ring the whirl flows out: a coat blown backwards, longest at the withers, short at the rump
-for z, a_list, L_, wd, rise in ((.12, (-100, -72, -44, -15, 15, 44, 72, 100), .42, .060, .0), (-.02, (-112, -86, -58, -29, 0, 29, 58, 86, 112), .40, .058, .0), (-.15, (-96, -68, -40, -12, 16, 44, 72, 98), .34, .052, .0),
-                             (-.28, (-80, -48, -16, 16, 48, 80), .27, .046, .0), (-.40, (-58, -20, 18, 54), .19, .040, .0)):
+for z, a_list, L_, wd, rise in ((.24, (-72, -44, -15, 15, 44, 72), .42, .062, .0), (.08, (-86, -58, -29, 0, 29, 58, 86), .40, .058, .0), (-.07, (-84, -56, -28, 0, 28, 56, 84), .38, .058, .0), (-.19, (-82, -54, -27, 0, 27, 54, 82), .32, .052, .0),
+                             (-.30, (-70, -42, -14, 14, 42, 70), .27, .046, .0), (-.40, (-52, -17, 18, 50), .19, .040, .0)):
     for a in a_list:
         a = np.radians(a + R1.uniform(-9, 9)); d = V(np.sin(a), np.cos(a), 0); o = V(0, .42, z + R1.uniform(-.03, .03)); s_ = np.linspace(.60, 0, 300); P_ = o + d * s_[:, None]; i = int(np.argmax(field_(K.base, P_) < 0))
         if not i: continue
         p = P_[i]; n_ = forge_.grads(A0, p[None])[0]; l = L_ * R1.uniform(.85, 1.15); tw = V(np.cos(a), -np.sin(a), 0)   # tw: the way of the turning, round the body
-        C = bez([p - n_ * .012, p + n_ * .030 + V(0, 0, -.30) * l + tw * .05 * l, p + n_ * .032 + V(0, -.01, -.68 * l) + tw * .16 * l, p + n_ * .028 + V(0, -.07, -1.0 * l) + tw * .32 * l], 11)
-        face = unit(n_ + V(0, .2, 0)); lock(C, face, wd * R1.uniform(.85, 1.15), 2 if (z > -.2 and n_[1] > .55 and R1.random() < .55) else 1)
+        C = bez([p - n_ * .012, p + n_ * .022 + V(0, 0, -.30) * l + tw * .04 * l, p + n_ * .022 + V(0, 0, -.68 * l) + tw * .12 * l, p + n_ * .018 + V(0, -.03, -1.0 * l) + tw * .22 * l], 11)
+        face = unit(n_ + V(0, .2, 0))
+        if C[:, 1].min() < .36: continue
+        lock(C, face, wd * R1.uniform(.85, 1.15), 2 if (z > -.2 and n_[1] > .55 and R1.random() < .55) else 1)
 for x, l in ((0, .24), (.04, .17), (-.04, .18)):   # the last wisp on the tail
     p = V(x, .34, -.84); lock(bez([p + V(0, -.02, .08), p + V(x, .03, -.03), p + V(x * 2.2, .02, -l * .65), p + V(x * .5 - .05, .07, -l)], 10), V(0, 1, .2), .030, 1)
 # lightning deep between the middle and the outer ring
 BOLTS = []
+zb = lambda r: -.05 * WH - .30 * .40 * WH * np.clip((r - .42 * WH) / (.40 * WH), 0, 1) ** 2 - .025
 for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (36, .650)), .0062), (((52, .565), (64, .600), (62, .655)), .0034), (((172, .435), (158, .470), (160, .515), (142, .550), (140, .610), (126, .655)), .0058),
                  (((142, .550), (158, .590), (158, .640)), .0032), (((6, .430), (-10, .480), (-6, .520), (-24, .560), (-26, .610)), .0052)):
     p = []
     for i in range(len(path) - 1):
-        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], q[1], -.052 - .27 * max(0., np.sin(np.radians(q[0]))) * np.clip((q[1] - .33) / .37, 0, 1) ** 1.4))
-    BOLTS.append((np.array(p + [ring(*path[-1], -.052 - .27 * max(0., np.sin(np.radians(path[-1][0]))) * np.clip((path[-1][1] - .33) / .37, 0, 1) ** 1.4)]), w0))
+        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], q[1] + .08, zb(q[1] + .08)))
+    BOLTS.append((np.array(p + [ring(path[-1][0], path[-1][1] + .08, zb(path[-1][1] + .08))]), w0))
 BT_ = cKDTree(np.vstack([b_[0] for b_ in BOLTS]))
 for k, (C, side, F, w, col) in enumerate(LOCKS):
     lit_ = BT_.query(C[len(C) // 2])[0] < .075
@@ -374,9 +376,9 @@ def bolt_part(bn, bi, one, S):
 def veil_part(bn, bi, one, S, Z=512):   # the outer tips dissolve into torn vapour, and loose shreds fly on round the same circle
     vv, nn, uv, ff = [], [], [], []; o = 0; g = np.random.default_rng(8); paths = []
     for C, face, th, ra, sb in TIPS:
-        paths.append((bez([C[8], C[11], ring(th - 4, ra * .965, sb - .12), ring(th - 17, ra * .95, sb - .13)], 8), face, g.uniform(.026, .040)))
-    for th in (18, 66, 112, 158, 196, -14):
-        r = g.uniform(.72, .77); sb = -.12 - .27 * max(0., np.sin(np.radians(th - 10))); paths.append((bez([ring(th, r, sb), ring(th - 6, r * 1.02, sb), ring(th - 12, r, sb - .01), ring(th - 19, r * .96, sb - .02)], 8), RN, g.uniform(.030, .046)))
+        paths.append((bez([C[-4], C[-1], ring(th - 7, ra * 1.0, sb - .02), ring(th - 17, ra * .97, sb - .04)], 8), face, g.uniform(.026, .040)))
+    for th in (20, 74, 128, 160, 194, -12):
+        r = g.uniform(.80, .86) * (.82 if th < 0 or th > 185 else 1.); paths.append((bez([ring(th, r, -.20), ring(th - 6, r * 1.02, -.21), ring(th - 12, r, -.22), ring(th - 19, r * .96, -.23)], 8), RN, g.uniform(.030, .046)))
     for p, face, w0 in paths:
         m = len(p); t = np.linspace(0, 1, m); T = unit3(np.gradient(p, axis=0)); side = unit3(np.cross(np.tile(face, (m, 1)), T)); wd = w0 * np.sin(np.pi * (t * .86 + .10)); v = np.stack([p - side * wd[:, None], p + side * wd[:, None]], 1).reshape(-1, 3); j = int(g.integers(4))
         vv.append(v); nn.append(np.tile(face, (2 * m, 1))); uv.append(np.stack([np.tile((j + .03, j + .97), m) / 4, np.repeat(t * .99 + .005, 2)], 1)); ff.append(np.array([z for q in range(m - 1) for b_ in [2 * q] for z in ([b_, b_ + 2, b_ + 1], [b_ + 1, b_ + 2, b_ + 3])]) + o); o += 2 * m
@@ -389,7 +391,7 @@ def sign_part(bn, bi, one, S):   # a signpost board he has bitten off: one point
     bite = lambda b0, r, d: d * np.sqrt(np.maximum(0, 1 - ((bb - b0) / r) ** 2))
     left = -L_ + bite(.45, .55, .080) + bite(-.45, .50, .055) + .012 * (np.arange(nb) % 2); right = L_ - .072 * np.abs(bb)
     a = left[None] + (right - left)[None] * np.linspace(0, 1, na)[:, None]; b_ = np.tile(bb * Hh, (na, 1)); b_[:, -1] -= .030 * np.sqrt(np.maximum(0, 1 - ((a[:, -1] + .02) / .045) ** 2))
-    ex = unit(ring(-20, 1.) - RC); ez = unit(RN - ex * (RN @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = ring(30, .72, -.22)
+    ex = unit(ring(-60, 1.) - RC); ez = unit(RN - ex * (RN @ ex)); ey = np.cross(ez, ex); ey = ey * np.sign(ey[1]); O_ = ring(30, .80, -.21)
     vv, nn, uv, ff = [], [], [], []; o = 0
     def add(P, uvw, out):
         nonlocal o; n_, m_ = P.shape[:2]; f = np.array([t for i in range(n_ - 1) for j in range(m_ - 1) for p in [i * m_ + j] for t in ([p, p + 1, p + m_], [p + 1, p + m_ + 1, p + m_])]); v = P.reshape(-1, 3); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0)
@@ -406,8 +408,8 @@ def sign_part(bn, bi, one, S):   # a signpost board he has bitten off: one point
 LEAVES = []   # (middle, long axis, normal, size, colour, bone)
 def on_swirl(k, t, lift, sd):
     C, out, side, r, share, S_ = EDGE[k]; i = int(t * (len(C) - 1)); return C[i] + out[i] * r[i] * lift + side * r[i] * sd, out[i], side, S_['bone']
-for th, r in ((98, .72), (122, .74), (74, .70), (146, .71), (172, .75), (16, .73), (-8, .70), (200, .69), (132, .66), (60, .76), (-26, .72)):
-    r = r * (1. - .18 * max(0., np.sin(np.radians(th))) ** 2); T_ = unit(ring(th - 8, r) - ring(th, r)); p = ring(th, r, -.07 - .27 * max(0., np.sin(np.radians(th))) + R1.uniform(-.02, .03)); LEAVES.append((p, unit(T_ + R1.normal(size=3) * .25), unit(RN + R1.normal(size=3) * .45), R1.uniform(.040, .056), int(R1.integers(4)), 'orbA' if 45 < th < 135 else 'orbB' if th >= 135 else 'orbC'))
+for th, r in ((92, .83), (118, .82), (66, .80), (146, .84), (178, .80), (204, .66), (6, .81), (-20, .66), (222, .62), (44, .86), (162, .76)):
+    T_ = unit(ring(th - 8, r) - ring(th, r)); p = ring(th, r, -.21 + R1.uniform(-.02, .03)); LEAVES.append((p, unit(T_ + R1.normal(size=3) * .25), unit(RN + R1.normal(size=3) * .45), R1.uniform(.040, .056), int(R1.integers(4)), 'orbA' if 45 < th < 135 else 'orbB' if th >= 135 else 'orbC'))
 def leaf_part(bn, bi, one, S):
     vv, nn, uv, ff, ww = [], [], [], [], []; o = 0; s_ = np.linspace(0, 1, 9); wd = np.sin(np.pi * s_ ** .75) * (1 - .15 * (np.arange(9) % 2))
     for p, a, n, L_, col, b_ in LEAVES:
@@ -419,8 +421,8 @@ def leaf_part(bn, bi, one, S):
     u = (x * 4 % 1) * 2 - 1; c = c * (1 - .45 * smooth(.10, .0, np.abs(u)) - .25 * smooth(.14, .0, np.abs(((y * 6 - np.abs(u) * 1.3) % 1) - .5)))[..., None]
     return dict(name='leaves', v=np.vstack(vv), n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=np.vstack(ww), color=dk.img_(c), emit=dk.img_(c * .18), rough=.85, double=True)
 K.pal('twig', ['#2a1b18', '#5a4030', '#8a6a48'], rough=.95)
-for th, r, bone in ((108, .70, 'orbA'), (160, .72, 'orbB'), (4, .70, 'orbC')):
-    T_ = unit(ring(th - 10, r) - ring(th, r)); p = ring(th, r, -.075 - .27 * max(0., np.sin(np.radians(th)))); o_ = unit(p - RC); m_ = p + T_ * .085 + o_ * .012
+for th, r, bone in ((106, .79, 'orbA'), (164, .80, 'orbB'), (-4, .78, 'orbC')):
+    T_ = unit(ring(th - 10, r) - ring(th, r)); p = ring(th, r, -.21); o_ = unit(p - RC); m_ = p + T_ * .085 + o_ * .012
     K.hard2([p - T_ * .03, p + T_ * .03, m_, p + T_ * .15 + o_ * .02], [.012, .011, .008, .0022], 'twig', bone, False, n=10, seg=6)
     for q_, dd in ((m_, unit(T_ + o_ * 1.2)), (lerp(p, m_, .5), unit(T_ - o_ * .9 + RN * .4))): K.hard2([q_, q_ + dd * .038, q_ + dd * .070], [.0060, .0042, .0014], 'twig', bone, False, n=8, seg=5)
 # the fur between the ears and the shoulders grows into long dark strands that run up into the cloud
@@ -428,16 +430,11 @@ def strand(p, tgt, l, w, bone, to):
     n = forge_.grads(A0, p[None])[0]; d = unit(tgt - p); stroke([p - n * .012, p + unit(d * .4 + n * .5 + V(0, 0, -.7)) * l * .4, p + unit(d + n * .15 + V(0, 0, -.6)) * l * .75, p + unit(d + V(0, .25, -.6)) * l], w, n, bone, False, prof=([0, .2, .5, 1], [.7, 1., .7, .03]), cross=0., kind=int(R1.integers(4)), m=8, nc=2)
     to.extend(ST[-1:]); del ST[-1:]
 under = lambda p: 'chest' if p[2] > -.04 else 'spine' if p[2] > -.24 else 'hips'
-for k in range(190):
-    th = R1.uniform(-30, 215); d = unit(ring(th, 1.) - RC); s_ = np.linspace(.55, .0, 300); P_ = RC + V(0, -.03, -.07) + d * s_[:, None]; i = int(np.argmax(field_(K.base, P_) < 0))
-    if not i: continue
-    p = P_[i]; n = forge_.grads(A0, p[None])[0]; e = ring(th + R1.uniform(8, 30), R1.uniform(.37, .50), R1.uniform(-.03, .03))
-    stroke([p - n * .012, lerp(p, e, .35) + n * .03, lerp(p, e, .72) - RN * .02, e], .0120 * J(.3), RN, 'chest', False, prof=([0, .2, .5, 1], [.7, 1., .65, .03]), cross=0., kind=int(R1.integers(4)), m=7, nc=2); (HR if k % 4 == 0 else HA).extend(ST[-1:]); del ST[-1:]
 for lst in (HA, HR, CREST):
     mid = np.array([e[0].mean(0) for e in lst]); keep_ = ~((mid[:, 1] < .34) & (np.abs(mid[:, 0]) < .12) & (mid[:, 2] > -.34) & (mid[:, 2] < .18)); lst[:] = [e for e, k_ in zip(lst, keep_) if k_]
 for C, face, th, ra, sb in TIPS:   # thin threads off the hooks
     for k in range(2):
-        a_ = R1.uniform(-6, 6); stroke([C[9], C[11] + RN * .008, ring(th - 3 + a_, ra * R1.uniform(.95, 1.02), sb - .12), ring(th - 17 + a_, ra * R1.uniform(.90, .98), sb - .13)], .0042 * J(.3), RN, 'chest', False, prof=([0, .2, .55, 1], [.4, 1., .6, .03]), cross=0., kind=int(R1.integers(4)), m=8, nc=2); WSP.extend(ST[-1:]); del ST[-1:]
+        a_ = R1.uniform(-4, 4); stroke([C[-3], C[-1] + RN * .006, ring(th - 6 + a_, ra * R1.uniform(.97, 1.04), sb - .02), ring(th - 18 + a_, ra * R1.uniform(.92, 1.0), sb - .04)], .0042 * J(.3), RN, 'chest', False, prof=([0, .2, .55, 1], [.4, 1., .6, .03]), cross=0., kind=int(R1.integers(4)), m=8, nc=2); WSP.extend(ST[-1:]); del ST[-1:]
 print('strands', len(HA), len(HR))
 dk.ready()
 # ============================================================ stance: four feet planted wide, front paws a little inwards, the head pushed forward and tilted

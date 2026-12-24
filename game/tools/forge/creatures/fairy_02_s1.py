@@ -21,13 +21,11 @@ b.ell('chest', TC, [.158, .148, .148], .05); b.ell('chest', TC + V(0, .030, .050
 AB = catmull([V(0, .270, -.004), V(0, .195, -.012), V(0, .122, .010), V(0, .072, .066), V(0, .068, .140), V(0, .100, .196)], 41); AT = unit3(np.gradient(AB, axis=0)); AI = np.cross(V(1, 0, 0) * np.ones((41, 1)), AT); AI = AI * np.sign(AI[0, 2]); par = 'chest'; BD = ((6, .146), (15, .134), (24, .114), (32, .088), (39, .058))      # five beads
 for i in range(4): B(f'tail{i}', par, AB[(0, 11, 20, 29)[i]]); par = f'tail{i}'
 for k, (j, r) in enumerate(BD): b.ell('chest' if k == 0 else f'tail{k - 1}', AB[j], [r * 1.04, r * .80, r], .014, align(AT[j]))
-for k, (j, r) in enumerate(BD[1:4]):      # small soft feet on the inside of the curl
-    p = AB[j] + V(r * .42, 0, 0) + AI[j] * r * .86; q = p + V(.008, 0, 0) + AI[j] * .026; K.pair(f'p{k}', f'tail{k}', p); b.cap(f'p{k}R', p - AI[j] * .02, q, .0215, .0150, .010)
 LG = [[V(.108, .362, .080), V(.160, .322, .150), V(.124, .336, .214), V(.096, .356, .238)], [V(.116, .290, .070), V(.166, .240, .126), V(.136, .234, .184), V(.112, .244, .206)]]; ARM = ('hold', 'b')
 for i, l in enumerate(LG):
     pr = 'chest'
     for q, p in zip('abc', l): K.pair(f'{ARM[i]}{q}', pr, p); pr = f'{ARM[i]}{q}'
-    a, k_, w_, t_ = l; n_ = ARM[i]; b.cap(n_ + 'aR', a, k_, .034, .027, .03); b.cap(n_ + 'bR', k_, w_, .027, .0200, .016); b.cap(n_ + 'cR', w_, t_, .0190, .0125, .010)
+    a, k_, w_, t_ = l; n_ = ARM[i]; b.cap(n_ + 'aR', a, k_, .034, .027, .03); b.cap(n_ + 'bR', k_, w_, .027, .0200, .016); b.cap(n_ + 'cR', w_, t_, .0195, .0160, .010)
 K.claws = []; K.nos = []; K.nz = .26
 # ================================================================ the head: bigger than all the rest, eyes that have just opened wide
 c_, e_ = K._c, K._e
@@ -51,15 +49,15 @@ KU, KV, KZ = K.dec[0]['u'], K.dec[0]['v'], K.dec[0]['z']; eyexy = lambda A: (((n
 LQ = [cKDTree(np.vstack([lerp(l[k], l[k + 1], np.linspace(0, 1, 20)[:, None]) for k in range(3)])) for l in LG]; AQ = cKDTree(AB); BJ, BR = np.array([q[0] for q in BD]), np.array([q[1] for q in BD])
 def zone(P):
     """1 body, 2 head, 3 arm; which arm; place on it; place on the string of beads."""
-    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = (P - K.hc) / H; ld = np.array([z.query(A)[0] for z in LQ]); lj = np.array([z.query(A)[1] for z in LQ]); wh = ld.argmin(0); j = np.choose(wh, list(lj)); hd = np.linalg.norm(q / V(1.04, .95, 1.), axis=1) < .222; return np.where((ld.min(0) < .038) & (j > 8), 3, np.where(hd, 2, 1)), wh, j, AQ.query(P)[1]
+    A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; q = (P - K.hc) / H; ld = np.array([z.query(A)[0] for z in LQ]); lj = np.array([z.query(A)[1] for z in LQ]); wh = ld.argmin(0); j = np.choose(wh, list(lj)); hd = np.linalg.norm(q / V(1.04, .95, 1.), axis=1) < .222; return np.where((ld.min(0) < np.where(j > 34, .026, .038)) & (j > 8), 3, np.where(hd, 2, 1)), wh, j, AQ.query(P)[1]
 def tone(P):
     z, wh, j, u = zone(P); q = (P - K.hc) / H; f = np.abs(u[:, None] - BJ[None]).min(1) / 5.; back = np.clip(-((P - AB[u]) * AI[u]).sum(1) / .12, -1, 1); n1 = noise3(P, 14., 3) - .5
-    return np.clip(np.where(z == 2, .04 + 2.2 * np.clip(-.02 - q[:, 2], 0, 1) + .35 * smooth(-.030, -.120, q[:, 1]), np.where(z == 3, .42, .18 + .34 * back + .42 * f ** 2 * (P[:, 1] < .27) + .30 * smooth(.0, -.12, P[:, 2]))) + .26 * n1, 0, 1)
+    return np.clip(np.where(z == 2, .04 + 2.2 * np.clip(-.02 - q[:, 2], 0, 1) + .35 * smooth(-.030, -.120, q[:, 1]), np.where(z == 3, .42, .18 + .34 * back + .80 * f ** 2 * (P[:, 1] < .27) + .30 * smooth(.0, -.12, P[:, 2]) + .75 * smooth(33, 40, u))) + .26 * n1, 0, 1)
 stretch(G_, 'fairy_02', 'QO_ = catmull', 'def pelt(')
 def fur():
     HT = h(0, -.045, .175); ht = lambda P: np.linalg.norm(P - HT, axis=1) / H; z_ = lambda P: zone(P)[0]
     def keep(P, N):
-        z, wh, j, u = zone(P); q = (P - K.hc) / H; x, y = eyexy(P); inner = ((P - AB[u]) * AI[u]).sum(1) / np.interp(u, BJ, BR); return ~((z == 2) & ((rimd(x, y) < .055) | (ht(P) < .034))) & ~((z == 3) & (j > 42)) & ~((z == 1) & (P[:, 1] < .24) & (inner > .62) & (np.abs(P[:, 0]) < .085))
+        z, wh, j, u = zone(P); q = (P - K.hc) / H; x, y = eyexy(P); inner = ((P - AB[u]) * AI[u]).sum(1) / np.interp(u, BJ, BR); return ~((z == 2) & ((rimd(x, y) < .055) | (ht(P) < .034))) & ~((z == 3) & (j > 50))
     def flow(P, N):
         z, wh, j, u = zone(P); q = (P - K.hc) / H; f = q - V(0, -.045, .20); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .20, -.2) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None]
         lg = np.where((j < 20)[:, None], np.array([unit(l[1] - l[0]) for l in LG])[wh], np.array([unit(l[2] - l[1]) for l in LG])[wh]); return np.where((z == 2)[:, None], f, np.where((z == 3)[:, None], lg + V(0, -.3, 0), AT[u]))
@@ -79,7 +77,7 @@ stretch(G_, 'fairy_02', '# =====================================================
 # ================================================================ the coat
 def m_velvet(A, N, q, P): return np.ones(len(A)), ramp(['#fff0e2', '#ffdbe0', '#f2bfe0', '#c698e0', '#9a6cc4'], tone(P)), .08
 def m_tummy(A, N, q, P): u = AQ.query(P)[1]; f = np.abs(u[:, None] - BJ[None]).min(1) / 5.; inner = ((P - AB[u]) * AI[u]).sum(1) / np.interp(u, BJ, BR); return smooth(.50, .72, inner) * (P[:, 1] < .27) * smooth(.120, .080, np.abs(P[:, 0])), ramp(['#fff4e4', '#ffe0d2', '#f6b8cc'], f), .06
-def m_toes(A, N, q, P): z, wh, j, u = zone(P); return ((z == 3) * smooth(38, 44, j)), '#4a2470', .02
+def m_toes(A, N, q, P): z, wh, j, u = zone(P); return ((z == 3) * smooth(46, 51, j)), '#5a3080', .02
 def m_glow(A, N, q, P): d = HP + HN * .04 - P; r = np.linalg.norm(d, axis=1); return smooth(.13, .02, r) ** 1.3 * np.clip((N * d).sum(1) / r + .35, 0, 1) * .6, '#ffc890', .45
 borrow(G_, 'fairy_02', 'm_eye', 'eq')
 def m_rim(A, N, q, P): return smooth(.30, -.25, N @ V(.10, .10, .98)) * .7, '#ffd2f0', .6

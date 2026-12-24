@@ -256,7 +256,7 @@ prof = [(r_o(s), y_o(s), .02 + .50 * s, s ** 2) for s in s_] + [(r_o(1.) * .985,
 lathe(prof, TIP, Rt, 'bell', 'trunk5', 6, .15); THR = TIP + tx * .085
 def ball(c, r, bone, pal, n=9, m=12, sq=1., mirror=False, t=None):
     a, q = np.linspace(-pi / 2, pi / 2, n), np.arange(m) / m * 2 * pi; v = np.stack([np.outer(np.cos(a), np.cos(q)), np.outer(np.sin(a), np.ones(m)) * sq, np.outer(np.cos(a), np.sin(q))], 2).reshape(-1, 3) * r + V(*c); f = [[i * m + j, (i + 1) * m + j, i * m + (j + 1) % m] for i in range(n - 1) for j in range(m)] + [[i * m + (j + 1) % m, (i + 1) * m + j, (i + 1) * m + (j + 1) % m] for i in range(n - 1) for j in range(m)]; mesh(v, f, np.repeat(np.linspace(0, 1, n), m) if t is None else t, np.tile(q / (2 * pi), n), pal, bone, mirror)
-for i in range(6): a = (i + .5) * pi / 3; q = Rt @ V(np.cos(a) * .030, np.sin(a) * .030, .098); p0 = TIP + Rt @ V(np.cos(a) * .008, np.sin(a) * .008, .030); tube(catmull([p0, lerp(p0, TIP + q, .6), TIP + q], 7), .0026, V(1, .1, 0), 'dewl', 'trunk5', seg=5); ball(TIP + q, .0085, 'trunk5', 'glim', 6, 8)
+for i in range(6): a = (i + .5) * pi / 3; q = Rt @ V(np.cos(a) * .030, np.sin(a) * .030, .098); p0 = TIP + Rt @ V(np.cos(a) * .008, np.sin(a) * .008, .030); tube(catmull([p0, lerp(p0, TIP + q, .6), TIP + q], 7), .0058, V(1, .1, 0), 'dewl', 'trunk5', seg=5); ball(TIP + q, .0120, 'trunk5', 'glim', 6, 8)
 # ------------------------------------------------------------------ dream rings: small at the flower, large enough to walk through at the end
 def dreamring(c, n_, R, rc, bone, par_, m=110, seed=0., turns=2, winds=5):
     """A ring of breath: one satin band that turns round itself while it goes round, and two threads of light that wind about it. Nothing open, nothing torn."""
@@ -265,14 +265,14 @@ def dreamring(c, n_, R, rc, bone, par_, m=110, seed=0., turns=2, winds=5):
     v = (M[:, None] + e1[:, None] * (W[:, None] * np.cos(th))[..., None] + e2[:, None] * (rc * .24 * np.sin(th))[None, :, None]).reshape(-1, 3); f = np.array([q for i in range(m) for j in range(10) for q in ([i * 10 + j, (i + 1) % m * 10 + j, i * 10 + (j + 1) % 10], [i * 10 + (j + 1) % 10, (i + 1) % m * 10 + j, (i + 1) % m * 10 + (j + 1) % 10])]); e = v[f[0]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ (e.mean(0) - M[0]) > 0 else f[:, ::-1]
     mesh(v, f, np.repeat(a / (2 * pi), 10), np.tile(.5 + .5 * np.cos(th), m), 'dream', bone)
     m2 = int(m * 1.25); a = np.linspace(0, 2 * pi, m2, endpoint=False); rd = np.cos(a)[:, None] * u + np.sin(a)[:, None] * w
-    for k in range(2): p_ = winds * a + k * pi + seed; o = rc * (1.55 + .30 * np.sin(3 * a + seed + k)); tube(V(*c) + rd * (R + o * np.cos(p_))[:, None] + n_ * (o * np.sin(p_))[:, None], rc * .080 * (1 + .35 * np.sin(2 * a + k * 2.)), n_, 'thrd', bone, seg=4, closed=True)
+    for k in range(2): p_ = winds * a + k * pi + seed; o = rc * (1.55 + .30 * np.sin(3 * a + seed + k)); tube(V(*c) + rd * (R + o * np.cos(p_))[:, None] + n_ * (o * np.sin(p_))[:, None], max(rc * .080, .0062) * (1 + .25 * np.sin(2 * a + k * 2.)), n_, 'thrd', bone, seg=4, closed=True)
     return lambda q, r=R: V(*c) + (u * np.cos(q) + w * np.sin(q)) * r, n_
 RC0 = V(0, 1.00, -.05); RN = unit(V(0, .14, 1)); at0, n0 = dreamring(RC0, RN, .755, .056, 'ring0', 'spine', 150, 0., 3, 7)
 for i in range(8):  # eight moons from new to full and back, set into the great ring like beads
     c = at0(i * pi / 4 + pi / 2, .755); ou = unit(c - RC0); si = np.cross(n0, ou); r_ = .076; lim = (0, 1, 1, 1, 1, -1, -1, -1)[(i + 4) % 8]; k = (0, .55, .0, -.55, -1., -.55, .0, .55)[(i + 4) % 8]; f_ = np.linspace(-pi / 2, pi / 2, 15)
     Rm = np.stack([si, n0, ou], 1); a_, q_ = np.linspace(-pi / 2, pi / 2, 9), np.arange(26) / 26 * 2 * pi; v = c + np.stack([np.outer(np.cos(a_), np.cos(q_)), np.outer(np.sin(a_), np.ones(26)) * .30, np.outer(np.cos(a_), np.sin(q_))], 2).reshape(-1, 3) * r_ @ Rm.T
     mesh(v, [q for x in range(8) for j in range(26) for q in ([x * 26 + j, (x + 1) * 26 + j, x * 26 + (j + 1) % 26], [x * 26 + (j + 1) % 26, (x + 1) * 26 + j, (x + 1) * 26 + (j + 1) % 26])], np.repeat((a_ / pi + .5), 26), .5, 'nmoon', 'ring0', out=lambda m_, c=c: m_ - c)
-    tube([c + (ou * np.sin(q) + si * np.cos(q)) * r_ for q in np.linspace(0, 2 * pi, 30, endpoint=False)], .0042, n0, 'glim', 'ring0', seg=5, closed=True)
+    tube([c + (ou * np.sin(q) + si * np.cos(q)) * r_ for q in np.linspace(0, 2 * pi, 30, endpoint=False)], .0076, n0, 'glim', 'ring0', seg=5, closed=True)
     if lim:
         for sd in (1, -1): g9 = [(np.cos(q) * lim * w_, np.sin(q)) for q in f_ for w_ in np.linspace(1., k, 5)]; v = np.array([c + (si * x + ou * y) * r_ * .97 + n0 * sd * r_ * (.30 * np.sqrt(max(0., 1 - min(1., (x * x + y * y) * .94))) + .035) for x, y in g9]); mesh(v, [q for x in range(14) for j in range(4) for q in ([x * 5 + j, (x + 1) * 5 + j, x * 5 + j + 1], [x * 5 + j + 1, (x + 1) * 5 + j, (x + 1) * 5 + j + 1])], .75, .5, 'glim', 'ring0', out=lambda m_, sd=sd: n0 * sd)
 PTH = catmull([THR, THR + tx * .14, V(0, 2.02, 1.70), V(0, 2.15, 1.36), V(0, 2.13, .96)], 60); PTg = unit3(np.gradient(PTH, axis=0))

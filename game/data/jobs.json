@@ -25,7 +25,7 @@
 "creatures":{
 "fire_01":{"jobs":[["fire",3],["forge",2],["guard",2]],"how":"Keeps every flame in the house exactly as hot as you ask."},
 "fire_02":{"jobs":[["cook",2],["heal",2],["water",1]],"how":"Runs the bath house. Tests the water with one finger."},
-"fire_03":{"jobs":[["fire",3],["gather",1],["wind",1]],"how":"Carries burning twigs to the oven and never drops one."},
+"fire_03":{"jobs":[["fire",3],["gather",1],["wind",1]],"how":"Carries fire to the oven on one long feather and never drops it."},
 "fire_04":{"jobs":[["forge",3],["mine",2]],"how":"Eats iron, gives back better iron."},
 "fire_05":{"jobs":[["fire",2],["cook",2]],"how":"Sleeps in the oven, so it is always warm."},
 "fire_06":{"jobs":[["dig",3],["farm",2]],"how":"Ploughs a field with its tusks and calls it a game."},

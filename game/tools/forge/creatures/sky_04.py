@@ -112,7 +112,7 @@ def eyepaint(x, y):
     S = x.shape; dx, dy = x + .03, y + .01; r = np.hypot(dx, dy) / .93; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
     C = ramp(['#ff8f4a', '#ffbf5a', '#ffe9a0', '#ffc24a', '#ff8a5a', '#e07ab0', '#6a78e8', '#2a3cb0', '#1a2480'], np.clip((dy.ravel() + .92) / 1.62 + .07 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st * smooth(.36, .50, r))[..., None]
     fr_ = np.maximum(0, np.cos(an - PI)) ** 5; rp_ = r / (1 + .62 * fr_); C = mix(C, hexc('#0a0c2c'), smooth(.255, .218, rp_));   # a fish's pupil, drawn to a point towards where it swims
-    C = mix(C, hexc('#0b1040'), smooth(.88, 1.02, r)); E = C * ((.10 + .55 * smooth(.45, -.5, dy)) * smooth(.30, .46, r) * smooth(.98, .80, r))[..., None]
+    C = mix(C, hexc('#0b1040'), smooth(.80, .965, r)); E = C * ((.10 + .55 * smooth(.45, -.5, dy)) * smooth(.30, .46, r) * smooth(.90, .70, r))[..., None]
     return gleam(*alive(C, C * .04 + E, x, y, iris=(-.03, -.01, .93), pupil=(.240, .240), calm=.85, glow=.65, top=1.0, light=(-.28, .26), glint=0.), x, y, at=(-.25, .17), size=(.085, .115), k=.60)
 K.eyeball((.226, .046, .128), (.88, .10, .46), 0, .104, 1.50, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.032, hollow=(1.03, 1.03, .36), lift=.15, rim=(.0135, .0155), paint=eyepaint)
 WP = K.drop(b.arrays(), h(.090, -.105, .330)[None], unit(V(.9, -.1, .2)))[0]; b.cap('head', WP - V(.012, 0, 0), WP + V(.006, -.005, -.008), .0060, .0036, .012)   # a small cone of skin for the whisker
@@ -156,7 +156,7 @@ K.lay()
 # ---- wind whiskers
 p0, n = K.hit(h(.090, -.105, .330), unit(V(.9, -.1, .2)), .3); [B('veilw1' + q, 'head', p0 * V(m, 1, 1)) for q, m in (('L', -1), ('R', 1))]
 P_ = catmull([p0 - n * .012, p0 + n * .016 + V(0, -.010, -.012), p0 + V(.066, -.048, -.10), p0 + V(.130, -.050, -.28), p0 + V(.190, .010, -.52), p0 + V(.27, .030, -.80), p0 + V(.33, -.005, -1.02)], 60)[:54]   # one clean line on each side: it begins as a fold of skin and is air before it ends
-K.hard2(list(P_[::3]), np.interp(np.linspace(0, 1, 18), [0, .06, .25, .6, 1], [.0060, .0044, .0032, .0024, .0008]), 'whisk', 'veilw1R', n=60, seg=7)
+K.hard2(list(P_[::3]), np.interp(np.linspace(0, 1, 18), [0, .05, .20, .6, 1], [.0050, .0032, .0024, .0018, .0006]), 'whisk', 'veilw1R', n=60, seg=7)
 # ---- his breath: thin cloud runs out of every groove, back over the shoulder
 for i, (GP, N_, S_, w_) in enumerate(GILL):
     BG = [AIR.bone(f'veilg{i + 1}{c_}', 'head', GP[7] * V(m, 1, 1)) for c_, m in (('R', 1), ('L', -1))][0]

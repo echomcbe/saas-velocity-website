@@ -18,7 +18,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', [0, .69, -.04]); B('spine', 'hips'
 b.ell('hips', [0, .715, -.045], [.200, .168, .215], .08); b.ell('spine', [0, .765, .000], [.212, .190, .222], .08); b.ell('chest', [0, .865, .025], [.172, .150, .172], .09); b.ell('neck', [0, .955, .035], [.140, .110, .140], .08)
 e, cc = K._e, K._c; K.nz = .45
 e('head', (0, .008, -.018), (.132, .124, .138), .05); e('head', (.048, -.034, .036), (.084, .074, .090), .05); cc('head', (0, -.004, .098), (0, -.012, .156), .050, .028, .035); e('jaw', (0, -.034, .100), (.034, .020, .050), .025)
-K.eyeball((.100, .004, .084), (.76, .02, .64), 4, .0620, 1.38, [(-1.02, -.14), (-.80, .34), (-.32, .62), (.24, .66), (.76, .46), (1.05, .04), (.86, -.46), (.38, -.79), (-.20, -.83), (-.74, -.58)], sink=.0, hollow=(1.52, 1.42, .74), lift=.40, rim=(.0046, .0080), paint=iris(['#fff0b0', '#ffc24a', '#ff8a5a', '#c86aa8', '#5a62d0', '#23267e'], rim='#141650', dark='#0b0c2c', pupil=.50, top=.44))
+K.eyeball((.100, .004, .084), (.76, .02, .64), 4, .0620, 1.38, [(-1.02, -.14), (-.80, .34), (-.32, .62), (.24, .66), (.76, .46), (1.05, .04), (.86, -.46), (.38, -.79), (-.20, -.83), (-.74, -.58)], sink=.0, hollow=(1.52, 1.42, .74), lift=.40, rim=(.0046, .0080), deep=1., paint=iris(['#fff0b0', '#ffc24a', '#ff8a5a', '#c86aa8', '#5a62d0', '#23267e'], rim='#141650', dark='#0b0c2c', pupil=.50, top=.44, window=.62))
 # ---- stalks, with knees like knots
 SH = V(.165, .880, .010); [B('wa' + s_, 'chest', SH * V(q, 1, 1)) for q, s_ in ((-1, 'L'), (1, 'R'))]
 b.cap('waR', SH - X_ * .03, SH + V(.075, -.120, -.010), .062, .046, .05)
@@ -33,8 +33,8 @@ K.kite(WR0 - WD * .03, WD, WN, PL, .080, 'sky', 'waR', cam=.022, wide=.60, root=
 EB = SH + V(.080, -.135, -.012)
 for i, a in enumerate((-24, 6, 36)): d = unit(V(.30 + .3 * np.sin(rad(a)), -1, -.35 + .5 * np.sin(rad(a)))); K.quill(EB + d * .01, d, (1, .2, .3), (.100, .120, .100)[i], .024, 'fz_b', 'waR', 'petal', bend=-.05, camber=.30, m=8, nx=5)
 for i, a in enumerate((-30, 0, 30)): d = unit(V(np.sin(rad(a)), .30, -np.cos(rad(a)))); K.quill(V(0, .755, -.235), d, (0, 1, .4), (.090, .115, .090)[i], .027, 'fz_b', 'tail0', 'petal', bend=.10, camber=.30, mirror=False, m=8, nx=5)
-SK = catmull([K.hit(h(0, y, z), X_, .5)[0] for y, z in ((.002, .040), (.012, -.010), (.036, -.060), (.072, -.105))], 60); ST = cKDTree(SK)
-for i in range(9): p = SK[int(6 + i * 5.6)]; q, n = K.hit(p - X_ * .10, X_, .4); K.hug(q, SK[min(59, int(12 + i * 5.6))] - p, n, .070, .0125 * (1 - .05 * i), 'inkf', 'head', 'lance', .016, .010, .10, m=6, nx=3)
+SK = catmull([K.hit(h(0, y, z), X_, .5)[0] for y, z in ((-.040, .022), (-.058, .008), (-.078, -.010), (-.100, -.034))], 60); ST = cKDTree(SK)
+for i in range(9): p = SK[int(6 + i * 5.6)]; q, n = K.hit(p - X_ * .10, X_, .4); K.hug(q, SK[min(59, int(12 + i * 5.6))] - p, n, .046, .0135 * (1 - .05 * i), 'inkf', 'head', 'lance', .010, .006, .10, m=6, nx=3)
 K.lay()
 # ---- a breath of wind off its tip, and the first crane in it, a little crooked
 borrow(G_, 'sky_03', 'crane'); TP = WR0 + WD * (PL - .05); P_ = catmull([TP + V(-.02, -.20, .05), TP + V(.03, .0, .05), TP + V(.02, .13, .0), TP + V(-.12, .20, -.05), TP + V(-.30, .15, -.04), TP + V(-.42, .04, .03), TP + V(-.40, -.09, .10), TP + V(-.28, -.12, .13)], 80)
@@ -51,7 +51,7 @@ down(K, keep, lambda P, N: np.where(hd(P), lerp(.024, .060, smooth(.01, .16, nea
 def lamp(A, N, q, P): d = np.linalg.norm((A - V(0, .845, .20)) / V(1.1, 1, 1), axis=1); return smooth(.17, .03, d) * .9, '#ffb070', .55
 def shanks(A, N, q, P): y = A[:, 1]; return smooth(.585, .52, y), ramp(['#141650', '#232a86', '#4a68d0', '#b48ac0', '#e8a47c'], np.clip(y / .52, 0, 1)), 0.
 def stroke(A, N, q, P): d, j = ST.query(np.c_[np.abs(P[:, 0]), P[:, 1:]]); return smooth(1.2, .8, d / (.022 * np.sin(PI * np.clip(j / 59. * .9 + .08, 0, 1)) + .004)), '#2b3288', 0.
-K.coat('#c98a58', '#e8b47c', '#f6dcb8', 'slick', .05, marks=[lamp, shanks, stroke, K.m_lid('#141650', .0035, .0095, .6)], tone=.10, gap=.2)
+K.coat('#c98a58', '#e8b47c', '#f6dcb8', 'slick', .05, marks=[lamp, shanks, stroke, K.m_lid('#141650', .0015, .0036, .6)], tone=.10, gap=.2)
 K.shade = (.80, .74, .92); K.lift = .0; K.pose = dict(spine=[-.05, 0, .0], neck=[-.05, .05, .02], head=[-.03, .14, .07], waR=[0, 0, .02], waL=[0, 0, -.06], baL=[-.06, 0, .05], bbL=[.05, 0, 0]); K.alive = .05
 from wonder import wonder
 wonder(K, ends=[AIR.fade], into='mist', trace='mist', colors=['#2c62b0', '#c2d8fb', '#ffffff'], power=(0, .86, .20), reach=.30)

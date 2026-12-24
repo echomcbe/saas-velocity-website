@@ -133,7 +133,7 @@ else:   # the last of the chick: grey-violet down that still sticks out between 
 
 # ------------------------------------------------------------------ colour
 if AGE == 1: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.112, .100, A[:, 1])'))
-else: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.345, .315, A[:, 1]) * (A[:, 0] < .30)'), ("mix(hexc('#3a3548'), hexc('#1a1724')", "mix(mix(hexc('#3a3548'), hexc('#3a20a8'), smooth(.17, .08, A[:, 1])[:, None]), hexc('#1a1724')"))
+else: borrow('# ------------------------------------------------------------------ colour', 'def signsdf', ('smooth(.475, .435, A[:, 1]) * (A[:, 0] < .40)', 'smooth(.345, .315, A[:, 1]) * (A[:, 0] < .30)'), ("mix(hexc('#3a3548'), hexc('#1a1724')", "mix(mix(hexc('#3a3548'), hexc('#3a20a8'), smooth(.17, .08, A[:, 1])), hexc('#1a1724')"))
 borrow('def signsdf', 'def script('); borrow('def script(', 'def hard(', ('ln = .0270', 'ln = .0160'), ('.0030 - 1.) * .30', '.0024 - 1.) * .30'), ('if no % 2 == 0: U, V_ = x / .062, (y - .290) / .062; k = (0, 0, 1, 1)[no]', 'sg9 = 1 - 2 * (no % 2); U, V_ = sg9 * x / .034, sg9 * (y - .122) / .034; k = (4, 4, 6, 6)[no]'))   # the odd pages are upside down
 borrow('def hard(k, P, sv, N, ed_)', 'K._hard, K._skin = hard', ('L_, W_ = .80, .084', 'L_, W_ = .30, .051')); hard0 = hard
 def hard(k, P, sv, N, ed_):

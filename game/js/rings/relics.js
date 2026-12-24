@@ -1,4 +1,4 @@
-// The 72 relics of the legendaries: three for each, in places that belong to its story. With all three the ring can rise at the Ring Forge (rise.js).
+// The 72 relics of the legendaries, three for each, in places that belong to its story, and nine for the three mythical beings (deeds.js). With all three the ring can rise at the Ring Forge (rise.js).
 // They show themselves only when you own that legendary or have met it. Names, regions and hints are in data/dex.json (risen.relics), places, words and rules in data/relics.json, models in designs/relics.js and designs/props.js.
 //   relics.has(id)   relics.of(creatureId) -> [{id, name, region, hint, have}]   relics.open(creatureId)   relics.talk(npcId) -> [[question, fn]] for the talk menu of the story
 //   relics.find(spot) plays the moment: the camera leans in, two seconds of quiet, its line, then it flies into the ring and the ring answers.   event: relic {id, creature, name, n, of}
@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { clamp, lerp } from '../util.js';
 import { loadJSON, report } from '../core/core.js';
 import { Finder, hash } from './ground.js';
+import { DEEDS } from './deeds.js';
 
 const { sin, cos, min, max, hypot, abs, floor, PI } = Math, TAU = PI * 2, SHOW = 130, HIDE = 155;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), T1 = V(), ease = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
@@ -31,7 +32,7 @@ export class Relics {
     const g = this.g, w = g.world; let D = null; try { D = (g.data.relics = await loadJSON('data/relics.json')).relics; } catch (e) { report(e, 'relics'); return; }
     this.F = new Finder(g); for (const c of Object.values(g.data.byId || {})) for (const q of c.risen?.relics || []) { const d = D[q.id]; if (!d) continue; const s = { id: q.id, q, c: c.id, cls: c.cls, D: d, H: HOW[d.how] || HOW.lie, near: [], home: V(), pos: V() }; this.list.push(s); this.byId[q.id] = s; }
     if (w?.land) for (let i = 0; i < this.list.length; i++) { const s = this.list[i], d = s.D; if (d.at) { s.p = null; for (let k = 0; k < 6 && !s.p; k++) s.p = this.F.place({ ...d, a: (d.a ?? 0) + k * 25 }, s.id + k); if (!s.p) (this.lost ||= []).push(s.id); else { const c = this.F.where(d.at); if (c) s.p.yaw = Math.atan2(c.x - s.p.x, c.z - s.p.z) + (d.turn || 0); } } if (s.H.lay) s.H.lay(this, s); if (i % 12 === 11) await new Promise((r) => setTimeout(r, 0)); if (this.gone) return; }
-    const on = (n, f) => this.off.push(g.bus.on(n, f)); on('faint', (e) => { for (const s of this.list) if (s.H.faint && this.live(s)) s.H.faint(this, s, e); });
+    const on = (n, f) => this.off.push(g.bus.on(n, f)); for (const n of ['faint', 'care']) on(n, (e) => { for (const s of this.list) if (s.H[n] && this.live(s)) s.H[n](this, s, e); });
     const off = g.player?.addInteract?.({ r: 9, high: 60, human: false, first: 0.3, pos: () => this.ask && T1.copy(this.ask.pos), when: () => !!this.ask && !this.busy, text: () => this.ask?.text || 'Look closer', fn: () => { const a = this.ask; this.ask = null; a?.fn(); } }); if (off) this.off.push(off); this.here = true;
   }
   /** Still to be found, and the player knows whom it belongs to. */
@@ -227,4 +228,5 @@ const HOW = {
   /** It has been knocking for a long time. */
   knock: { ask: (S, s) => s.O && take(S, s, { r: 3, high: 3.4 }), tick(S, s, dt, T) { if (!s.O) return; s.O.position.y = s.pos.y - 0.12 + 0.06 * sin(T * 1.4); s.m.rotation.z = 0.12 * sin(T * 0.9); if ((s.kn = (s.kn ?? 2) - dt) < 0) { s.kn = 4.6; if (s.d < 40) for (let i = 0; i < 3; i++) setTimeout(() => { if (s.O) S.sound('knock', { pos: s.pos, gain: 0.8, rate: 1.15 }); }, i * 240); s.jolt = 0.5; } if (s.jolt > 0) { s.jolt -= dt; s.m.rotation.x = 0.14 * sin(s.jolt * 40) * s.jolt; } } },
 };
+Object.assign(HOW, DEEDS); // the nine of the mythical beings
 const T3 = V();

@@ -9,6 +9,8 @@ import { secondCut, readyGlow } from './designs/risen.js';
 import { FINDS } from './designs/finds.js';
 import { RELICS, soft } from './designs/relics.js';
 import { PROPS } from './designs/props.js';
+import { DEED_RELICS, DEED_PROPS } from './designs/deeds.js';
+Object.assign(RELICS, DEED_RELICS); Object.assign(PROPS, DEED_PROPS); // what the mythical beings wait for
 
 const SPECIAL = { first: firstRing, aeonyx: firstRing, blank: blankRing, blank_ring: blankRing };
 

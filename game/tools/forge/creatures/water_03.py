@@ -101,13 +101,18 @@ for n, a in ARM.items(): cups(n, a)
 def cup(t, u, P, N): c = mix(mix(ROSE, PEACH, smooth(.0, .22, t)), CREAM, smooth(.18, .34, t) * .7); c = mix(c, CORAL * .8, smooth(.52, .74, t)); c = mix(c, WINE * .6, smooth(.80, .97, t)); return c, np.zeros(len(t)), np.full(len(t), .40), c * .02
 K.pals['sucker']['fn'] = cup
 # ------------------------------------------------ the rings: marks that see
-RING = [(K.drop(K.base, np.array([[0, 1.175, .33]]), V(0, .1, 1))[0], .036)]
+RING = []      # both sides; never one in the middle of the brow, never a pair on the breast
 for y, a, r in ((1.62, 54, .066), (1.36, 88, .040), (1.66, 112, .044), (1.92, 72, .032), (1.42, 132, .040), (1.92, 128, .028), (1.66, 158, .034), (2.06, 95, .018)): j = int(np.argmin(np.abs(MP[:, 1] - y))); d = V(np.sin(np.radians(a)), 0, np.cos(np.radians(a))); RING.append((K.hit(MP[j], d, .7)[0], r))
 for n, a in ARM.items():
-    s, i = .20 * a.len, 0; fr = np.linspace(0, 1, 57)
+    s, i = dict(ta=.42, tb=.29, tc=.27, td=.24)[n] * a.len, 0; fr = np.linspace(0, 1, 57)
     while s < .90 * a.len: f = s / a.len; r = float(np.interp(f, fr, a.R)); P, T, U = [np.array([np.interp(f, fr, Q[:, i_]) for i_ in range(3)]) for Q in (a.P, a.T, a.U)]; S = np.cross(T, U); g = .55 * (1 if i % 2 else -1); RING.append((P + unit(-U * np.cos(g) + S * np.sin(g)) * r, .44 * r)); s += r * 2.35; i += 1
 for q, r in (((.330, .925, .30), .0125), ((.365, .955, .25), .0100), ((.385, .990, .20), .0080)): RING.append((K.drop(K.base, np.array([q]), unit(V(.75, -.05, .65)))[0], r))
-RC, RR = np.array([q[0] for q in RING]), np.array([q[1] for q in RING]); RT = KD(RC); SW = RING[1][0]
+RC, RR = np.array([q[0] for q in RING]), np.array([q[1] for q in RING]); RT = KD(RC); SW = RING[0][0]
+# marks that only one side has: three uneven ones climb the front of the hood, a few sit on the shoulders of the arms
+SOLO = []
+for y, a, r in ((1.55, -15, .040), (1.76, 10, .027), (1.94, -4, .018)): j = int(np.argmin(np.abs(MP[:, 1] - y))); SOLO.append((K.hit(MP[j], V(np.sin(np.radians(a)), 0, np.cos(np.radians(a))), .7)[0], r))
+for n, f, g, k, sd in (('tb', .150, -.35, .34, 1), ('tb', .195, .30, .22, -1), ('tb', .125, -.15, .14, -1), ('tc', .150, .20, .26, -1)): a = ARM[n]; j = int(round(f * 56)); P, T, U, r = a.P[j], unit(a.T[j]), a.U[j], a.R[j]; U = unit(U - T * (T @ U)); S = np.cross(T, U); q = P + unit(-U * np.cos(g) + S * np.sin(g)) * r; SOLO.append((q * V(sd, 1, 1), k * r))
+SO, SR = np.array([q[0] for q in SOLO]), np.array([q[1] for q in SOLO]); SK = KD(SO)
 AP = np.concatenate([a.P for a in ARM.values()]); AU = np.concatenate([a.U for a in ARM.values()]); AR = np.concatenate([a.R for a in ARM.values()]); AF = np.tile(np.linspace(0, 1, 57), 4); AK = KD(AP); AT = np.concatenate([a.T for a in ARM.values()]); AL = np.repeat([a.len for a in ARM.values()], 57); AN = np.concatenate([np.gradient(a.U, axis=0) / (a.len / 56) for a in ARM.values()])
 def coat(A, N, q, P):
     n = len(P); x, y, z = A.T; Na = N * np.where(P[:, :1] < 0, V(-1, 1, 1), V(1, 1, 1)); d, j = AK.query(A); r = A - AP[j]; go = np.clip((r * AT[j]).sum(1), -AL[j] / 104, AL[j] / 104); u_ = unit3(r - AT[j] * go[:, None]); under = (u_ * unit3(AU[j] + AN[j] * go[:, None])).sum(1); f = np.clip(AF[j] + go / AL[j], 0, 1); arm = smooth(1.75, 1.15, d / AR[j]) * smooth(.06, .20, f); body = 1 - arm
@@ -126,7 +131,7 @@ def coat(A, N, q, P):
     # coral: deep red at the root, pale where it grows
     cd, cj = CK.query(A); md, mj = KD(MP).query(A); cm = np.maximum(smooth(1.6, 1.3, cd / COR[cj, 3]), smooth(2.6, 2.1, cd / COR[cj, 3]) * smooth(1.03, 1.07, md / MR[mj])) * smooth(.0, .10, COR[cj, 4]); cc = ramp([X('#a52a48'), CORAL, X('#ff8f72'), X('#ffc3a8'), X('#ffe6d6')], np.clip(COR[cj, 4] + .16 * w3, 0, 1)); pol = cracks(P + 7, .0135, 4, .6); cc = cc * (1 - .28 * smooth(.45, .15, pol[0] / .0135) * smooth(1., .8, COR[cj, 4]))[:, None]; c = mix(c, cc, cm)
     # the rings
-    dd, jj = RT.query(A, k=4); q_ = dd / RR[jj]; i_ = np.argmin(q_, 1); q_ = q_[np.arange(n), i_]; R_ = RR[jj[np.arange(n), i_]]; wob = 1 + .10 * w2; q_ = q_ * wob; halo = smooth(1.62, 1.18, q_); ring = smooth(.30, .16, np.abs(q_ - .86)); core = smooth(.62, .50, q_); c = mix(c, DUSK, halo * .85); c = mix(c, mix(TURQ, X('#b8fff4'), np.exp(-((q_ - .86) / .12) ** 2) * .5), ring); c = mix(c, mix(DEEP, X('#2aa7a8'), smooth(.45, .0, q_)), core * .9); lit = (ring * .62 + core * .10)[:, None] * TURQ + cc * (cm * .16 * smooth(.3, 1., COR[cj, 4]))[:, None]
+    dd, jj = RT.query(A, k=4); q_ = dd / RR[jj]; i_ = np.argmin(q_, 1); q_ = q_[np.arange(n), i_]; R_ = RR[jj[np.arange(n), i_]]; ds, js = SK.query(P); q_ = np.minimum(q_, ds / SR[js]); wob = 1 + .10 * w2; q_ = q_ * wob; halo = smooth(1.62, 1.18, q_); ring = smooth(.30, .16, np.abs(q_ - .86)); core = smooth(.62, .50, q_); c = mix(c, DUSK, halo * .85); c = mix(c, mix(TURQ, X('#b8fff4'), np.exp(-((q_ - .86) / .12) ** 2) * .5), ring); c = mix(c, mix(DEEP, X('#2aa7a8'), smooth(.45, .0, q_)), core * .9); lit = (ring * .62 + core * .10)[:, None] * TURQ + cc * (cm * .16 * smooth(.3, 1., COR[cj, 4]))[:, None]
     K.rel = .0002 * (cell - .5) * (1 - ring) * (1 - un * .8) + .0030 * ring - .0020 * halo * (1 - ring) + .003 * w1 * body * smooth(1.2, 1.5, y); K.cut = np.ones(n); K.lit = lit; return np.ones(n), c, 0.
 # ------------------------------------------------ the eyes: warm gold, a level bar, half asleep and missing nothing
 def iris(x, y, shape, **k):

@@ -38,7 +38,7 @@ export class Label {
   }
   gone(n) { this.on = false; this.el.classList.remove('on', 'off', 'signed'); if (!this.before && this.ui.current === 'label') this.ui.setOpen(null); if (this.back?.isConnected) this.back.focus?.({ preventScroll: true }); this.end?.(n); }
   /** Escape or B: in the story there is no way round a name, from the settings it just goes away. */
-  leave() { if (!this.on || this.ending) return; if (this.again && this.was) { this.ending = true; this.el.classList.add('off'); setTimeout(() => this.gone(this.was), 300); } else { const f = this.ok; if (document.activeElement !== f) this.ui.keys.focus(f, true); else this.done(); } }
+  leave() { if (!this.on || this.ending) return; if (this.again) { this.ending = true; this.el.classList.add('off'); setTimeout(() => this.gone(this.was), 300); } else { const f = this.ok; if (document.activeElement !== f) this.ui.keys.focus(f, true); else this.done(); } }
   update() {}
 }
 export { esc };

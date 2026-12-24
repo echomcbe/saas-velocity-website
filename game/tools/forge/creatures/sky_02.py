@@ -116,12 +116,13 @@ b.ell('spine', c - fw * .02, [.178, .178, .310], .08, R_); b.ell('chest', c + fw
 e, cc = K._e, K._c; h = K.h
 e('head', (0, .010, -.025), (.140, .126, .160), .05); e('head', (.046, -.038, .032), (.084, .080, .108), .05); K.nz = .4
 from eyes import alive
+from fairykit import gleam
 def eyepaint(x, y):
     """A flower that opens while you look: petals of gold round the dark, coral, then violet, and a ring of light."""
     S = x.shape; dx, dy = x + .05, y + .02; r = np.hypot(dx, dy) / .95; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 12., 3) - .5).reshape(S)
     pet = .70 + .200 * np.abs(np.cos(an * 4.)) ** .6; q = np.clip((r - .45) / (pet - .45), 0, 1.6); C = ramp(['#ffe9a0', '#ffc244', '#ff7a48', '#ea3a8a', '#8a35cc', '#3f2aa4', '#241a70'], np.clip(q.ravel() / 1.5 + .06 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .5 * st)[..., None]; C = mix(C, hexc('#ffe9b0'), .55 * smooth(.05, .0, np.abs(r - pet)) * smooth(.9, .3, y))
     C = mix(C, hexc('#0b0a26'), smooth(.475, .435, r + .008 * st)); C = mix(C, hexc('#120d34'), smooth(.94, 1.0, r)); E = C * (.34 * smooth(.40, .48, r) * smooth(.98, .8, r) * smooth(.5, -.5, y))[..., None]; C = C * (1 - .15 * smooth(-.05, .75, y))[..., None]
-    return alive(C, C * .04 + E, x, y, iris=(-.05, -.02, .95), pupil=(.455, .455), calm=.6, glow=.6, top=.62, light=(-.28, .33))
+    return gleam(*alive(C, C * .04 + E, x, y, iris=(-.05, -.02, .95), pupil=(.455, .455), calm=.6, glow=.6, top=.62, light=(-.28, .33), glint=0.), x, y, at=(-.28, .29), size=(.095, .125), k=.62)
 K.eyeball((.118, .006, .066), (.90, .04, .43), 6, .076, 1.42, [(-1.02, -.10), (-.80, .34), (-.32, .60), (.24, .63), (.76, .42), (1.05, .02), (.84, -.48), (.36, -.78), (-.22, -.80), (-.76, -.54)], sink=-.004, hollow=(1.6, 1.45, .75), lift=.40, rim=(.0060, .0105), paint=eyepaint)
 b.cap('head', h(.048, .074, .125), h(.128, .084, .030), .010 * H, .009 * H, .065 * H); cc('head', (0, .006, .080), (0, -.010, .200), .078, .030, .05); cc('head', (0, -.010, .200), (0, -.013, .300), .030, .0165, .03); K.freeze()
 # ---- the needle: a long soft curve, night at the face and first light at the tip
@@ -191,15 +192,15 @@ for i, (an, L_, cnt, sp, gap) in enumerate(((21, 1.30, 5, 15, .12), (-5, 1.18, 5
 rw = np.random.default_rng(6); WT, WB = V(0, 1.20, -.30), V(-.02, .07, .02)
 for i, q in enumerate((('#ffeec2', '#ffdc92'), ('#ffe0bd', '#ffc798'), ('#ffd3c8', '#ffb2a6'), ('#ffcbdc', '#f9a5c6'), ('#f0c9f0', '#d9a2ea'), ('#dccbf8', '#b9a2f0'), ('#ccd3fb', '#9fadf3'), ('#c4dcfc', '#93bbf4'))): pal(f'air{i}', ['#ffffff', *q], vane=0, glow=.20, rough=.8)
 for i in range(7):
-    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.074, .046, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=.19 + .03 * q, e1=.40 + .04 * q, edge=.30, streaks=1.4, nx=7, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
+    q = i / 7; R = lerp(.80, .17, q ** .80); o = lerp(WT, WB, q ** .92) + V(.07 * np.sin(q * 5.), 0, .05 * np.cos(q * 4.) - .05); n_ = unit(V(.16 * np.sin(i * 2.4) * (1 - .5 * q), 1, lerp(.42, .04, q) + .10 * np.cos(i * 2.1))); air.ring(o, n_, R, lerp(.090, .052, q), f'ring{i + 1}', 'hips' if i < 4 else 'root', flare=.30 - .15 * q, e0=lerp(.52, .30, q), e1=lerp(.70, .56, q), edge=.12, streaks=1.4, nx=9, m=int(lerp(110, 44, q)), seed=.23 * i, pal=f'air{i}')
     a0 = unit(np.cross(n_, V(0, 0, 1))); a1 = np.cross(n_, a0)
-    for j in range((5, 0, 5, 0, 4, 0, 3)[i]):   # gold drops and small feathers that the current carries
-        a = 2 * PI * (j + rw.uniform(-.2, .2)) / (5, 1, 5, 1, 4, 1, 3)[i] + i; rd = a0 * np.cos(a) + a1 * np.sin(a); T_ = a1 * np.cos(a) - a0 * np.sin(a); p = o + rd * (R + rw.uniform(.03, .09)) + n_ * rw.uniform(-.06, .08)
+    for j in range((4, 0, 5, 0, 4, 0, 3)[i]):   # gold drops and small feathers that the current carries
+        a = 2 * PI * (j + rw.uniform(-.2, .2)) / (4, 1, 5, 1, 4, 1, 3)[i] + i; rd = a0 * np.cos(a) + a1 * np.sin(a); T_ = a1 * np.cos(a) - a0 * np.sin(a); p = o + rd * (R + rw.uniform(.03, .09)) + n_ * rw.uniform(-.06, .08)
         if j % 2: K.quill(p, T_ + n_ * rw.uniform(-.3, .3), n_ + rd * rw.uniform(-.5, .5), .150, .030, ('hour0', 'wcov', 'hour2', 'wcov')[(i + j) % 4], f'ring{i + 1}', 'petal', bend=.25, side=.12, camber=.24, mirror=False, m=9)
         else: drop(p, rw.uniform(.013, .022), f'ring{i + 1}', T_, 1.6, m=8, k=9)
 # the eighth ring is the tip: it winds down to nothing before it reaches the ground
 t_ = np.linspace(0, 1, 90); a_ = 2 * PI * 2.6 * t_; Rr = .205 * (1 - t_) ** .9 + .006; AIR0 = lerp(WT, WB, .84) + V(-.05, .02, -.02)
-air.bone('ring8', 'root', AIR0 - V(0, .09, 0)); air.band(AIR0 + np.stack([np.cos(a_) * Rr, -.40 * t_ ** 1.05, np.sin(a_) * Rr], 1), (0, 1., 0), [.012, .050, .052, .042, .030, .004], 'ring8', e0=.02, e1=.22, edge=.62, streaks=2., nx=9, m=80, ends=(.06, .16), pal='air7')
+air.bone('ring8', 'root', AIR0 - V(0, .09, 0)); air.band(AIR0 + np.stack([np.cos(a_) * Rr, -.40 * t_ ** 1.05, np.sin(a_) * Rr], 1), (0, 1., 0), [.012, .050, .052, .042, .030, .004], 'ring8', e0=.24, e1=.50, edge=.20, streaks=2., nx=9, m=80, ends=(.10, .20), pal='air7')
 # ---- the tail: two very long ribbons of evening light, each ends in a slow curl
 def ribbon(i, P, cc, u, r0, turns, w, turn, m=110):
     """P: the way down; then one clean spiral round cc, in the plane of u and up."""
@@ -227,4 +228,4 @@ from wonder import wonder
 wonder(K, ends=[('even', .84), air.fade], into='light', flow=['even'], trace='light', colors=['#5a3fd0', '#dcebff', '#fffaf0'], power='ring3', reach=.36)
 from solid import solid
 solid(K)
-K.save(tris=46000)
+K.save(tris=38000)

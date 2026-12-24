@@ -55,8 +55,8 @@ def mouthy(P):   # an animal's mouth: split under the nose, down over the edge o
     a, z = np.abs(P[:, 0]) / H, (P[:, 2] - K.hc[2]) / H; return K.hc[1] + H * (MY0 - .013 * smooth(.0, .030, a) + .010 * smooth(MZ1 - .05, MZ0, z))
 K.my = lambda P: K.hc[1] + H * (MY0 - .012) + 0 * P[:, 0]   # level; the painted line is short and lies in the beard
 b.cut('head', h(.128, .010, .256), V(.066, .056, .040) * H, .032 * H, rot(0, 28)); b.ell('head', h(.122, .008, .164), V(.070, .064, .050) * H, .012 * H)
-EY_ = [(-1.00, -.12), (-.66, .24), (-.06, .37), (.56, .27), (1.00, -.12), (.80, -.50), (.30, -.72), (-.26, -.72), (-.78, -.48)]
-K.decal((.124, .008, .218), (.55, -.02, .83), .063, EY_, -8, .015, dict(top='#2f5a2a', low='#ffc24a', pupil='#06140f', lash='#1b3a22', slit=.48, tall=.48, iris=(.0, -.16, .86), edge=.022, glow=.20)); LIFT = True
+EY_ = [(-.90, -.10), (-.66, .32), (-.06, .54), (.56, .40), (.90, -.06), (.78, -.50), (.32, -.80), (-.28, -.82), (-.74, -.54)]
+K.decal((.124, .008, .218), (.55, -.02, .83), .067, EY_, -5, .015, dict(top='#2f5a2a', low='#ffc24a', pupil='#06140f', lash='#1b3a22', slit=.48, tall=.48, iris=(.0, -.16, .86), edge=.022, glow=.20)); LIFT = True
 def old_eye(x, y, shape, base=hero.eye_paint, **k):
     """Amber that runs into the green of deep moss: one great round pupil, no white anywhere, and very much time."""
     c_, e_ = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot((x - ix) / ir, (y - iy) / ir); an = np.arctan2(y - iy, x - ix); q = (y - iy) / ir
@@ -199,14 +199,21 @@ for i in range(150):
 flats(its, 'hood', 'head', True); flats(lea, 'crown', 'head', True)
 # the lids are moss: short tufts hang over the upper rim of the eye and run back into the hood along the temple
 its = []; E0 = K.dec[0]; eyep = lambda x, y: K.hit(E0['o'] + E0['z'] * (E0['u'] * x + E0['v'] * y) - E0['d'] * .14, E0['d'], .34)
-for r_, (y0, L_) in enumerate(((.10, .024), (.30, .030), (.54, .036), (.80, .042))):
-    for i in range(22): x = lerp(-.92, 1.06, (i + .5 * (r_ % 2)) / 21.5) * (1 + .10 * r_); p, n = eyep(x, np.interp(x, [q[0] for q in EY_[:5]], [q[1] for q in EY_[:5]]) + y0 + rr.uniform(-.03, .03)); sd_ = np.sign(p[0]) * V(1, 0, -.35); d = unit(sd_ * (.55 + .45 * abs(x)) - E0['v'] * (.62 - .10 * r_) + n * .30 + rr.normal(size=3) * .12); its.append((p - n * .003, d, n, L_ * rr.uniform(.8, 1.2), rr.uniform(.0042, .0062)))
+for r_, (y0, L_) in enumerate(((.17, .019), (.32, .026), (.54, .034), (.80, .042))):
+    for i in range(22):
+        x = lerp(-.92, 1.06, (i + .5 * (r_ % 2)) / 21.5) * (1 + .10 * r_); p, n = eyep(x, np.interp(x, [q[0] for q in EY_[:5]], [q[1] for q in EY_[:5]]) + y0 + rr.uniform(-.03, .03))
+        if abs(p[0]) / H < (.074, .090, .104, .116)[r_]: continue
+        sd_ = np.sign(p[0]) * V(1, 0, -.35); d = unit(sd_ * (.55 + .45 * abs(x)) - E0['v'] * (.42 - .04 * r_) + n * .30 + rr.normal(size=3) * .12); its.append((p - n * .003, d, n, L_ * rr.uniform(.8, 1.2), rr.uniform(.0042, .0062)))
 MB = catmull([V(.176, .012, 0), V(.196, .030, 0), V(.214, .050, 0), V(.226, .066, 0)], 40)
 for i in range(70): m_ = MB[int(rr.integers(0, 40))] + V(rr.uniform(-.012, .012), rr.uniform(-.040, .040), 0); p, n = onface(m_[0], m_[1]); its.append((p - n * .003, unit(V(.7, -.35, -.5) + n * .30 + rr.normal(size=3) * .16), n, rr.uniform(.028, .048), rr.uniform(.0045, .0070)))
 flats(its, 'hood', 'head', True)
 for x, y, L_, W in ((.060, -.132, .20, .012), (.076, -.122, .25, .015), (.092, -.112, .21, .012), (.108, -.104, .28, .016), (.124, -.092, .22, .013), (.140, -.080, .27, .015), (.156, -.062, .22, .012)):   # the beard begins beside the mouth and hides its ends
-    p, n = onface(x, y); w = rr.uniform(-.012, .012); lock([p - n * .012, p + n * .012 + V(x * .10, -L_ * .22, .004), p + n * .014 + V(x * .22 + w, -L_ * .60, -.004), p + n * .004 + V(x * .20 - w, -L_, -.022)], n, W, 'beard', 'head', True, .50, 8, 5, ([0, .15, .4, .7, .9, 1], [.7, 1., .92, .56, .24, .06]))
-for d, L_, w, y0 in ((V(.86, .52, .06), .36, .086, .090), (V(.95, .16, -.10), .27, .068, .060), (V(.62, .80, .02), .22, .056, .105)): p, n = K.hit(h(.085, y0, .06), V(.25, .1, 1), .4); frond(p + V(0, .004, .008), d, V(-.10, -.15, 1), L_, w, 'head', True, -.16, 11, 'fern', -.22)   # the brows
+    p, n = onface(x, y); w = rr.uniform(-.012, .012); lock([p - n * .020 + V(0, .012, 0), p + n * .010 + V(x * .10, -L_ * .20, .004), p + n * .014 + V(x * .22 + w, -L_ * .60, -.004), p + n * .004 + V(x * .20 - w, -L_, -.022)], n, W, 'beard', 'head', True, .50, 10, 6, ([0, .08, .22, .45, .7, .9, 1], [.10, .50, .95, 1., .58, .24, .05]))
+its = []   # moss covers the roots of the beard and of the two ferns
+for i in range(110): t = rr.uniform(0, 1); x, y = lerp(.052, .172, t) + rr.uniform(-.008, .008), np.interp(t, [0, .5, 1], [-.126, -.092, -.046]) + rr.uniform(-.016, .010); p, n = onface(x, y); its.append((p - n * .003, unit(V(.25 + .3 * t, -1., -.05) + n * .34 + rr.normal(size=3) * .14), n, rr.uniform(.026, .046), rr.uniform(.0050, .0075)))
+for i in range(64): f = rr.uniform(0, 6.28); r_ = .030 * rr.uniform(.2, 1) ** .5; p, n = onface(.108 + r_ * np.cos(f), .086 + 1.3 * r_ * np.sin(f)); its.append((p - n * .003, unit(V(.8, .25 + .5 * np.sin(f), -.1) + n * .55 + rr.normal(size=3) * .16), n, rr.uniform(.026, .044), rr.uniform(.0050, .0075)))
+flats(its, 'hood', 'head', True)
+for d, L_, w, y0 in ((V(.86, .52, .06), .36, .086, .090), (V(.95, .16, -.10), .27, .068, .060), (V(.62, .80, .02), .22, .056, .105)): p, n = K.hit(h(.100, y0, .06), V(.25, .1, 1), .4); frond(p - n * .010, d, V(-.10, -.15, 1), L_, w, 'head', True, -.16, 11, 'fern', -.22)   # the brows
 # ------------------------------------------------------------------ the forgotten wreath
 RC, RR, RA = h(0, .245, -.030), .235 * H, unit(V(0, .85, .53)); RU = unit(V(0, 0, 1.) - RA * RA[2]); ringp = lambda a, r=1.: RC + (V(1, 0, 0) * np.sin(a) + RU * np.cos(a)) * RR * r
 for k in range(3): tube([ringp(a) + (unit(ringp(a) - RC) * np.cos(a * 7 + k * 2.094) + RA * np.sin(a * 7 + k * 2.094)) * .019 for a in np.linspace(0, 2 * pi, 60)], [.016] * 4, 'root', 'head', 60, 6, False, .3, .7)
@@ -326,7 +333,7 @@ def sapm(A, N, q, P): v1 = np.abs(noise3(P * V(1, 1, .25) + 3, 15., 2) - .5); v2
 def grain(P):   # driftwood: the grain runs down the face and parts round the eyes as it does round a knot
     q = (P - K.hc) / H; x, y, z = q.T; ex, ey, R2 = .124, .006, .076 ** 2; psi = x + .010 * (noise3(np.c_[0 * x + 2, y * 9, x * 3], 1., 2) - .5)
     for sg in (1, -1): dx, dy = x - sg * ex, (y - ey) * 1.05; psi = psi - dx * R2 / np.maximum(dx * dx + dy * dy, R2 * .5)
-    g = noise3(np.c_[psi * 46, y * 5, z * 5], 1., 3); fi = noise3(np.c_[psi * 135, y * 11, z * 9 + 3], 1., 2); ring = smooth(.34, .48, np.abs(((psi * 34 + 1.6 * noise3(np.c_[psi * 7, y * 3, 0 * z], 1., 2)) % 1) - .5)); w_ = noise3(np.c_[psi * 5, y * 7, 0 * z + 7], 1., 2); cr = smooth(.030, .006, np.abs(noise3(np.c_[psi * 17, y * 2.1, 0 * z + 5], 1., 2) - .5)) * smooth(.52, .64, w_); return .6 * g + .4 * fi, ring, cr
+    g = noise3(np.c_[psi * 46, y * 5, z * 5], 1., 3); fi = noise3(np.c_[psi * 135, y * 11, z * 9 + 3], 1., 2); ring = smooth(.34, .48, np.abs(((psi * 34 + 1.6 * noise3(np.c_[psi * 7, y * 3, 0 * z], 1., 2)) % 1) - .5)); w_ = noise3(np.c_[psi * 5, y * 7, 0 * z + 7], 1., 2); cr = smooth(.030, .006, np.abs(noise3(np.c_[psi * 17, y * 2.1, 0 * z + 5], 1., 2) - .5)) * smooth(.52, .64, w_); calm = np.exp(-((np.abs(x) - .150) / .055) ** 2 - ((y + .072) / .036) ** 2) * .85 + np.exp(-(x / .060) ** 2 - ((y + .122) / .032) ** 2) * .75; return .5 + (.6 * g + .4 * fi - .5) * (1 - .6 * calm), ring * (1 - calm), cr * (1 - calm)   # quiet wood under the eyes and round the mouth
 def plate(q, P): a = hq(q); d = np.linalg.norm((a - V(0, -.030, .150)) / V(.226, .190, .300), axis=1) + .16 * (noise3(P, 22., 3) - .5); return smooth(1.05, .95, d) * smooth(-.04, .03, q[:, 2]), d
 def wood(A, N, q, P):
     m, d = plate(q, P); g, ring, cr = grain(P); c_ = ramp(['#7d6348', '#b3966e', '#dcc9a2', '#f3e8cc'], np.clip(.66 + .95 * (g - .5) - .16 * ring, 0, 1)); c_ = mix(c_, X('#cbc6b4'), .45 * smooth(.40, .70, noise3(P, 9., 2))); c_ = mix(c_, X('#4a382a'), cr * .80); c_ = mix(c_, X('#6d5a3c'), smooth(.72, 1.0, d) * .55); c_ = mix(c_, X('#7d9a4a'), smooth(.70, 1.02, d + .5 * (noise3(P, 34., 3) - .5)) * .55); return m, c_, .02
@@ -334,7 +341,7 @@ K._mb = cKDTree(MB[:, :2])
 def mosslid(A, N, q, P):   # moss grows down to the rim of the eye; one thin dark green line holds the eye
     e_ = K.dec[0]; r = (A - e_['o']) / e_['z']; x, y = r @ e_['u'], r @ e_['v']; near = np.linalg.norm(r, axis=1) < 2.6; d = np.full(len(A), 9.); sh = catmull(np.c_[np.vstack([e_['shape'], e_['shape'][:1]]), np.zeros(len(e_['shape']) + 1)], 90)[:-1, :2]
     if near.any(): d[near] = poly(x[near], y[near], sh)
-    n_ = noise3(P, 48., 3) - .5; up = smooth(-.10, .12, y) * smooth(1.05, .80, d + .8 * n_); a = hq(q); td, ti = K._mb.query(a[:, :2], workers=-1); te = smooth(1.15, .85, td / np.interp(ti, [0, 39], [.034, .060]) + 1.1 * n_) * (q[:, 2] > -.02); rim = smooth(.02, -.02, d - .020); g = noise3(P, 64., 3); return np.maximum(rim, np.maximum(up, te)), mix(mossc(P, N, hgt(P) + .10 + .42 * (g - .5) + .10 * N[:, 1]), X('#16341f'), rim), 0.
+    n_ = noise3(P, 48., 3) - .5; a = hq(q); up = smooth(-.10, .12, y) * smooth(1.05, .80, d + .8 * n_) * smooth(.078, .118, a[:, 0] + .05 * n_); td, ti = K._mb.query(a[:, :2], workers=-1); te = smooth(1.15, .85, td / np.interp(ti, [0, 39], [.034, .060]) + 1.1 * n_) * (q[:, 2] > -.02); rim = smooth(.02, -.02, d - .020); g = noise3(P, 64., 3); return np.maximum(rim, np.maximum(up, te)), mix(mossc(P, N, hgt(P) + .10 + .42 * (g - .5) + .10 * N[:, 1]), X('#16341f'), rim), 0.
 def softmouth(A, N, q, P): a, z = np.abs(q[:, 0]), q[:, 2]; y = (P[:, 1] - K.my(P)) / H; return smooth(1.4, .5, np.abs(y) / (.0034 * np.interp(a, [0, .028, .046], [1., .8, .3]))) * smooth(.050, .034, a) * (z > .26) * .72, '#4a3a2a', 0.
 r9 = np.random.default_rng(9); K._ck = [(c0, cKDTree(r9.uniform(-1, 1, (n_, 3)) * hw)) for c0, hw, n_ in ((at_h, V(.36, .36, .46), 1500), (at_f, V(.34, .30, .36), 1000))]
 def cracks(A, N, q, P):   # the light sits in the cracks of the old roots, sharp and branching, never in spots

@@ -74,15 +74,22 @@ class Hill(Beast):
         return c, h, r, e
     def _skin(s, P, N):
         """The storm: rolling golden cloud, lit from behind. Only the head is stone, hewn in planes, with the light in its cracks."""
-        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.36, -.18, q[:, 2] + .25 * (noise3(A, 6., 2) - .5)); w = swirl(P, 2.6); w2 = swirl(P + 5, 6.5); v = np.clip(.72 * w + .28 * w2 + .10 * N[:, 1], 0, 1); cs = ramp(['#4d1a2c', '#b8430f', '#ff9417', '#ffc84a', '#fff3bf'], v); rim = np.exp(-((v - .40) / .035) ** 2); cs = mix(cs, X('#ffe9a0'), rim * .6); es = cs * (.16 + .85 * smooth(.30, .85, v) + .4 * rim)[:, None]; cu = crust(P); g6 = noise3(P, 34., 3) - .5; ck_ = ramp(['#1b0b18', '#3a1420', '#6e2616'], np.clip(.30 + 1.1 * g6 + .25 * N[:, 1] + .5 * smooth(.25, .5, cu), 0, 1)); fl_ = smooth(.62, .36, cu); cs = mix(cs, ck_, fl_); es = mix(es, X('#ff7a14') * (.75 * smooth(.16, .44, cu))[:, None], fl_)
+        c, h, r, e = super()._skin(P, N); A = abx(P); q = hq(P); hd = smooth(-.36, -.18, q[:, 2] + .25 * (noise3(A, 6., 2) - .5)); w = swirl(P, 2.6); w2 = swirl(P + 5, 6.5); v = np.clip(.72 * w + .28 * w2 + .10 * N[:, 1], 0, 1); cs = ramp(['#4d1a2c', '#b8430f', '#ff9417', '#ffc84a', '#fff3bf'], v); rim = np.exp(-((v - .40) / .035) ** 2); cs = mix(cs, X('#ffe9a0'), rim * .6); es = cs * (.16 + .85 * smooth(.30, .85, v) + .4 * rim)[:, None]; cu = crust(P); g6 = noise3(P, 34., 3) - .5; ck_ = ramp(['#1b0b18', '#3a1420', '#6e2616'], np.clip(.30 + 1.1 * g6 + .25 * N[:, 1] + .5 * smooth(.25, .5, cu), 0, 1)); fl_ = smooth(.70, .46, cu); cs = mix(cs, ck_, fl_); es = mix(es, X('#ff7a14') * (.75 * smooth(.26, .54, cu))[:, None], fl_)
         g, gh = granite(P, N, 3); f1 = facet(A, 9., 21); f2 = facet(A, 22., 23); g = g * (1 + .30 * f1 + .16 * f2)[:, None]; c0 = mix(g, c, np.clip(s.keep(A, N, q, P), 0, 1)); c = mix(cs, c0, hd); e = es * (1 - hd)[:, None] + e * hd[:, None]
         no = np.linalg.norm((q - NO_) / V(.036, .024, .036), axis=1); gn = smooth(1.05, .80, no); c = mix(c, X('#0b0920'), gn); gi = smooth(.62, .15, no); c = mix(c, X('#ff9a24'), gi); e = e + X('#ff8a1c') * (gi * .8)[:, None]; dy = (P[:, 1] - s.my(P)) / s.H; on = smooth(MZ[0] - .030, MZ[0] + .02, q[:, 2]) * hd; ln = np.exp(-(dy / .0075) ** 2) * on; c = mix(c, X('#0c0a20'), ln * .8)
         h = h * hd * .3 + (.010 * f1 + .004 * f2 + gh) * hd + (.010 * (v - .5) + .014 * fl_ + .006 * g6 * fl_) * (1 - hd) - .006 * ln; r = lerp(.45 + .45 * fl_, .84, hd); c, h, r = ek.eyeskin(c, h, r, A, N, q, EO, ED, hd, .021, ('#141637', '#2c3270'), ('#3d468c', '#7480c0'), '#0b0a22', size=(.122, .094, .122), u0=(.103, .090), folds=(1.10, 1.36), reach=(1.45, 1.05))
         c, h, r, e2 = ek.lichen(c, h, r, e, A, LICH, ['#3c5a3a', '#7f9a58', '#cfd79a']); e = mix(e2, e, 1 - hd); c, h, r, e = ek.seat(c, h, r, e, A, N, SEAT, .030, cols=MOS); c3, h3, e3 = ek.hair_paint(c, h, e, A, N, HAIR); on = hd > .5; return np.where(on[:, None], c3, c), np.where(on, h3, h), r, np.where(on[:, None], e3, e)
-GRN = ['#171931', '#30375f', '#566394', '#98a4cc']; MOS = ['#2c4a1e', '#5d842a', '#96b83c', '#d2e27c']
+GRN = ['#1a1b2d', '#343850', '#62688a', '#a6aac4']; MOS = ['#1c2e12', '#3f5c1f', '#718f30', '#b0bd5e']
 def granite(P, N, seed, tone=0.):
-    A = abx(P); f1 = facet(A, 4.2, seed); w = noise3(P, 3.5, 3) - .5; sp = noise3(P, 62., 2) - .5; s2 = noise3(P + 4, 27., 3) - .5; mc = smooth(.74, .80, noise3(P + 9, 58., 2)); mi = smooth(.70, .77, noise3(P + 21, 48., 2)); bl = noise3(P + 30, 11., 3) - .5
-    vn = smooth(.955, .990, 1 - np.abs(2 * noise3(P * V(1, .55, 1) + seed, 3.4, 3) - 1)); v = np.clip(.47 + .42 * f1 + .42 * w + .16 * N[:, 1] + tone + .30 * bl, 0, 1); c = ramp(GRN, v); c = mix(c, X('#7d6f8e'), .42 * smooth(.02, .16, bl)); c = c * (1 + .55 * sp + .62 * s2)[:, None]; c = mix(c, X('#0f1024'), mi * .60); c = mix(c, X('#aab6dc') * (.8 + .8 * noise3(P, 90., 1))[:, None], mc * .55); c = mix(c, X('#8d98c4'), vn * .40); return c, .0044 * sp + .0050 * s2 - .002 * mi + .0016 * vn
+    """Real granite is a mosaic: crystals that grew into each other, black mica, smoky quartz, grey-blue and pale feldspar, and now and then a straight vein of quartz."""
+    A = abx(P); f1 = facet(A, 4.2, seed); w = noise3(P, 3.5, 3) - .5; bl = noise3(P + 30, 11., 3) - .5; l1, i1, d1 = cracks(P, .036, 3, .28, .10); l2, i2, d2 = cracks(P + 3.3, .015, 5, .28, .12); fi = noise3(P, 95., 2) - .5
+    v = np.clip(.45 + .44 * f1 + .36 * w + .16 * N[:, 1] + tone + .24 * bl, 0, 1); c = ramp(GRN, v)
+    k = lambda i, a, b: ((i >= a) & (i < b)).astype(float)
+    big = smooth(.03, .16, d1); c = c * (1 + (.30 * (i2 - .5) + .30 * fi))[:, None]                                                     # the fine grain
+    c = mix(c, c * V(.56, .58, .74), k(i1, .0, .20) * big * .80); c = mix(c, c * V(1.22, 1.16, 1.30) + V(.010, .008, .016), k(i1, .56, .80) * big * .75); pale = k(i1, .90, 1.01) * big; c = mix(c, X('#b3b4cf') * (.66 + .40 * v)[:, None], pale * .72); c = mix(c, X('#0e0e18'), k(i2, .0, .11) * smooth(.04, .20, d2) * .85)
+    vn = np.zeros(len(P))
+    for j, (dr, of) in enumerate(((V(.42, .86, .28), .37), (V(-.80, .35, .48), .11))): q = (P @ unit(dr) + .045 * w + .012 * bl + of + seed * .173) % .62 - .31; vn = np.maximum(vn, smooth(.0075 - .003 * j, .0025, np.abs(q)) * smooth(.36, .50, noise3(P + 8 + j, 2.6, 2)))
+    c = mix(c, X('#c3c3dc') * (.72 + .5 * (fi + .5))[:, None], vn * .70); return c, .0026 * pale + .0022 * (i1 - .5) * big + .0030 * fi - .0030 * k(i2, .0, .11) + .0022 * vn
 def hewnpaint(seed, gap=None, base=None, moss=1., seat=False):
     """Indigo granite with a lit underside; moss where rain would lie."""
     def fn(P, N):
@@ -205,6 +212,6 @@ from wonder import wonder
 def amberlight(A, N, q, P):      # the light body between the stones: only the skin itself, never the stones that hang over it, and not the head
     m = np.zeros(len(P)); i = np.nonzero(q[:, 2] < -.10)[0]
     for a in range(0, len(i), 200000): j = i[a:a + 200000]; m[j] = smooth(.020, .008, np.abs(field(CORE, P[j]))) * smooth(-.12, -.34, q[j, 2])
-    k = m > 0; m[k] *= smooth(.40, .52, crust(P[k])); return m, 0
-wonder(K, sky='amber', window=[amberlight], colors=['#4a1016', '#d8620e', '#ffb63a'], zoom=1.0, trace='dust', power=tuple(lerp(HC[1], HC[2], .3)), reach=.42)
+    k = m > 0; m[k] *= smooth(.50, .66, crust(P[k])); return m, 0
+wonder(K, sky='amber', window=[amberlight], colors=['#3a0a14', '#b8420c', '#f79a24'], zoom=1.0, trace='dust', power=tuple(lerp(HC[1], HC[2], .3)), reach=.42)
 K.save(res=.0085, tris=34000)

@@ -77,12 +77,12 @@ def vein(k, az, ys):      # points: the peg, the drum's neck at the peg's angle,
     for i, y in enumerate(ys):
         c = AX[np.argmin(np.abs(AX[:, 1] - y))]; w_ = np.radians(az + 8 * np.sin(i * 2.1) + 3 * np.sin(i * 5.3)); p, _ = K.hit(V(0, y, c[2]), V(np.sin(w_), 0, np.cos(w_)), .35); pts.append(V(abs(p[0]), p[1], p[2]))
     C = catmull([V(abs(q_[0]), q_[1], q_[2]) for q_ in pts], 500); return C, cKDTree(C)
-VN = [vein(0, 82, np.linspace(1.52, 1.20, 9)), vein(1, 112, np.linspace(1.52, 1.14, 10)), vein(2, 150, np.linspace(1.54, 1.14, 10))]
+VN = [vein(0, 82, np.linspace(1.52, 1.27, 8)), vein(1, 112, np.linspace(1.52, 1.27, 8)), vein(2, 150, np.linspace(1.54, 1.30, 8))]
 def veins(A, wd=.0132):
     m = np.zeros(len(A))
     for C, T in VN:
-        d, j = T.query(A); tt = j / 499.; w_ = wd * (1 - .68 * tt ** 1.3) * (.88 + .24 * noise3(A, 26., 2)); r_ = d / w_; m = np.maximum(m, np.maximum(smooth(1.15, .65, r_), .50 * smooth(2.6, .8, r_) ** 1.5) * smooth(1.0, .9, tt))
-    return m
+        d, j = T.query(A); tt = j / 499.; w_ = wd * (1 - .68 * tt ** 1.3) * (.88 + .24 * noise3(A, 26., 2)); r_ = d / w_; m = np.maximum(m, np.maximum(smooth(1.15, .65, r_), .50 * smooth(2.6, .8, r_) ** 1.5) * smooth(1.0, .72, tt))
+    return m * smooth(1.22, 1.34, A[:, 1])
 def stalk(P, N, x):      # the drum's own neck: the blue of the head, soft small feather grain
     g = noise3(P, 55., 3) - .5; w = noise3(P, 12., 2) - .5; t = np.clip(x / .38, 0, 1); sc = np.abs((P[:, 1] / .020 + 1.5 * noise3(P, 30., 2)) % 1 - .5) * 2
     c = ramp(['#0c2a6a', '#1f6ab8', '#4fc0dc'], np.clip(.50 + .9 * w + .7 * g - .25 * smooth(.6, 1., sc) - .25 * t, 0, 1)); m = veins(np.c_[np.abs(P[:, 0]), P[:, 1:]])

@@ -8,7 +8,7 @@ from earth_a_kit import *
 from scipy.spatial import HalfspaceIntersection, ConvexHull
 GLOW = '#ffc060'; H = .66
 K = Rock('earth_12'); K.shade = (.60, .40, .52); b = K.b; B = b.bone
-eyes_with(iris=(.02, -.04, .80), pupil=(.48, .54), edge=.065, glint=.75, wet=.2)
+eyes_with(iris=(.02, -.04, .80), pupil=(.48, .54), edge=.065, glint=.70, wet=.08)
 # ================================================================ body: low and long, deep small chest, heavy haunches, thick tail
 K.S, K.L, K.H = 1.3, .5, H; K.hc = V(0, 1.565, .625); hc = K.hc; h = K.h; N_ = [V(0, 1.27, .39), V(0, 1.43, .49)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, .86, -.22]); B('spine', 'hips', [0, .97, -.02]); B('chest', 'spine', [0, 1.10, .20]); B('neck', 'chest', N_[0]); B('head', 'neck', h(0, -.08, -.12)); B('jaw', 'head', h(0, -.11, .02))
@@ -25,15 +25,15 @@ for x, z, r in ((-.024, .450, .043), (.058, .385, .034)): b.cap('bcR', L_[3] + V
 b.ell('faR', A_[0] + V(.018, -.03, 0), [.108, .140, .128], .06); b.cap('faR', A_[0], A_[1], .112, .078, .06); b.cap('fbR', A_[1], lerp(A_[1], A_[2], .75), .082, .078, .03)
 # ---------------------------------------------------------------- head: broad soft muzzle
 c_, e_ = K._c, K._e
-e_('head', (0, .025, -.035), (.166, .160, .180), .06); e_('head', (.086, -.048, .030), (.084, .100, .120), .06); c_('head', (0, .005, .08), (0, -.040, .35), .126, .108, .06); e_('head', (0, -.048, .370), (.134, .092, .082), .03); e_('head', (.066, -.084, .336), (.076, .058, .082), .03)
-c_('head', (.085, .092, -.02), (.052, .068, .17), .034, .022, .035); c_('head', (0, .10, .02), (0, .040, .31), .050, .046, .05)
-e_('jaw', (0, -.128, .060), (.098, .058, .140), .05); c_('jaw', (0, -.134, .14), (0, -.130, .305), .066, .052, .03)
-K.nz = .45; K.nos = []; K.mouth(-.108, .13, .46, .0034, .105, 0., bow=-.014)
-b.cut('head', h(.036, -.008, .450), V(.017, .011, .020) * H, .008 * H, rot(-10, 35, 30))
-K.freeze(); ED = unit(V(.72, .10, .69)); p, n = K.hit(h(0, .035, .070), ED, .5); EO = (p - hc) / H
+e_('head', (0, .025, -.035), (.166, .160, .180), .06); e_('head', (.086, -.048, .030), (.084, .100, .120), .06); c_('head', (0, .005, .07), (0, -.040, .27), .130, .106, .07); e_('head', (0, -.048, .285), (.130, .094, .086), .05); e_('head', (.058, -.082, .262), (.078, .062, .078), .045)
+c_('head', (.085, .092, -.02), (.052, .068, .17), .034, .022, .035); c_('head', (0, .10, .02), (0, .040, .24), .050, .046, .06)
+e_('jaw', (0, -.128, .060), (.098, .058, .140), .05); c_('jaw', (0, -.134, .12), (0, -.128, .228), .068, .052, .04)
+K.nz = .45; K.nos = []; K.mouth(-.108, .22, .36, .0009, .066, 0., bow=-.004)
+b.cut('head', h(.032, -.010, .366), V(.014, .009, .018) * H, .008 * H, rot(-10, 35, 30)); b.cut('head', h(0, -.082, .372), V(.0045, .026, .016) * H, .008 * H)
+K.freeze(); ED = unit(V(.52, .08, .85)); p, n = K.hit(h(0, .042, .060), ED, .5); EO = (p - hc) / H
 RE = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .012)), V(.082, .068, .028) * H, .012 * H, RE); b.ell('head', h(*(EO - ED * .040)), V(.078, .066, .048) * H, .008 * H, RE)
-EYES['champ'] = [(-1.02, -.20), (-.70, .34), (-.16, .62), (.42, .66), (.90, .46), (1.10, .14), (.76, -.24), (.24, -.44), (-.30, -.48), (-.78, -.40)]
-K.look('champ', at=tuple(EO - ED * .001), look=tuple(ED), size=.108, top='#3a1608', low='#f0a040', tilt=4, lid=.016, glow=.22, lash='#2a0f1c', pupil='#0c0508')
+EYES['champ'] = [(-1.02, -.06), (-.76, .36), (-.30, .58), (.24, .60), (.74, .42), (1.04, .02), (.80, -.36), (.28, -.56), (-.32, -.56), (-.80, -.38)]
+K.look('champ', at=tuple(EO - ED * .001), look=tuple(ED), size=.104, top='#2a0e04', low='#ffb040', tilt=0, lid=.024, glow=.22, lash='#2a0f1c', pupil='#0c0508')
 ET = (.300, .660, -.200)
 K.ear((.092, .140, -.060), ET, .128, face=(.35, .05, 1), mid=.055)
 K.freeze()
@@ -45,21 +45,25 @@ def zone(P):
     v = smooth(.22, .40, z + .12 * w) * smooth(.24, .12, y) + .55 * smooth(-1.45, -1.95, z + .35 * w) + .6 * smooth(1.90, 2.06, y + .1 * w) * (z < .55)
     head = (y > hc[1] - .14) & (z > hc[2] - .14)
     body = ~head & (x + .05 * w < .075 + .045 * smooth(1.2, .9, y)) & (z > .10 + .25 * smooth(.95, .75, y) - .1) & (y > .66) & (y < 1.46)
-    muz = head & (((q[:, 1] + .05 * w < -.060) & (q[:, 2] > -.02)) | ((q[:, 2] > .30 + .06 * w) & (q[:, 1] < -.040)))
+    muz = head & (((q[:, 1] + .05 * w < -.060) & (q[:, 2] > -.02)) | ((q[:, 2] > .23 + .05 * w) & (q[:, 1] < -.040)))
     return np.clip(v, 0, 1), body | muz
+def deep(P, N):      # where the fur is dark: along the spine and over the thighs
+    sp = smooth(.25, .85, N[:, 1]) * smooth(.22, .08, np.abs(P[:, 0])) * smooth(.34, .10, P[:, 2]); th = smooth(.34, .20, np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - lerp(L_[0], L_[1], .36)) * V(1, .9, 1), axis=1)) * smooth(.0, .5, np.abs(N[:, 0]) + .5 * N[:, 1]); return np.maximum(sp, th * .85)
 def coatpal(P, N):
     v, cr = zone(P); r = (noise3(P * V(1, 3, 1), 6., 2) - .5) * .5
-    return np.where(cr, 'cream', np.where(v + r > .66, 'viol', np.where(v + r > .26, 'rose', 'terra')))
+    dk = deep(P, N); fk = (dk > .35) & (noise3(P, 31., 2) > .66); return np.where(cr, 'cream', np.where(fk, 'freck', np.where(v + r > .66, 'viol', np.where(v + r > .26, 'rose', np.where(dk + r * .6 > .48, 'deep', 'terra')))))
 for nm, cs, rib in (('terra', TERRA[1:], None), ('rose', ROSE[1:], None), ('viol', VIOL[1:], None), ('cream', CRM[1:], None)): K.pal(nm, [cs[0], cs[0], cs[1]], rough=.95)
+K.pal('deep', ['#6c2016', '#74241a', '#96321e'], rough=.95); K.pal('freck', ['#7a34b8', '#9a48d8', '#d8a0ff'], rough=.35)
 def inhead(P): return (P[:, 1] > hc[1] - .15) & (P[:, 2] > hc[2] - .15)
 def eyefar(P): d = np.c_[np.abs(P[:, 0]), P[:, 1:]] - h(*EO); return np.hypot((d @ RE[:, 0]) / (.125 * H), (d @ RE[:, 1]) / (.095 * H)) + 9 * ((d @ ED) < -.09 * H)
 def flow(P, N):
     leg = smooth(.72, .50, P[:, 1]) * (P[:, 2] > -.45); tail = smooth(-.35, -.60, P[:, 2]); d = np.c_[N[:, 0] * .2, np.full(len(P), -.45), np.full(len(P), -1.)]; d = lerp(d, np.array([0, -1., -.25]), leg[:, None]); return lerp(d, np.array([0, -.40, -1.]), tail[:, None])
 def keepb(P, N):
-    return ~inhead(P) & (np.linalg.norm(P - A_[2], axis=1) > .13) & ~((np.linalg.norm((P - A_[1]) / V(1, 1, 1), axis=1) < .075)) & ~((P[:, 1] < .045)) & (np.linalg.norm((P - V(0, .83, .09)) / V(1.3, 1, 1), axis=1) > .17)
-K.pelt((0, .08, -2.0), (.55, 1.62, .66), keepb, flow, lambda P, N: np.where(P[:, 1] < .16, .060, np.where(P[:, 1] < .48, .095, .140)) * np.where(P[:, 2] > .15, .84, 1.), lambda P, N: np.where(P[:, 1] < .48, .040, .052), coatpal, lift=.014, width=.125, sag=.07, m=3, sway=.09, name='coat')
-def hflow(P, N): d = unit3(P - h(0, .00, .62)); return d * V(1, .8, 1) + V(0, -.12, -.7)
-K.pelt((0, hc[1] - .15, hc[2] - .15), (.30, hc[1] + .22, hc[2] + .34), lambda P, N: inhead(P) & (eyefar(P) > 1.) & (((P - hc)[:, 2] / H) < .22) & (np.abs((P[:, 1] - K.my(P)) / H) > .030) & (((P - hc)[:, 1] / H) < .19), hflow, lambda P, N: lerp(.062, .022, smooth(.0, .30, (P[:, 2] - hc[2]) / H)), lambda P, N: lerp(.034, .024, smooth(.0, .35, (P[:, 2] - hc[2]) / H)), coatpal, lift=.004, width=.11, sag=.05, m=3, name='head fur')
+    bib = (np.abs(P[:, 0]) < .17) & (P[:, 2] > .20) & (P[:, 1] > .80)
+    return ~inhead(P) & ~zone(P)[1] & ~bib & (np.linalg.norm(P - A_[2], axis=1) > .13) & ~((np.linalg.norm((P - A_[1]) / V(1, 1, 1), axis=1) < .075)) & ~((P[:, 1] < .045)) & (np.linalg.norm((P - V(0, .83, .09)) / V(1.3, 1, 1), axis=1) > .17)
+K.pelt((0, .08, -2.0), (.55, 1.62, .66), keepb, flow, lambda P, N: np.where(P[:, 1] < .16, .060, np.where(P[:, 1] < .48, .095, .140)) * np.where(P[:, 2] > .15, .84, 1.) * lerp(.28, 1., smooth(.20, .55, np.linalg.norm(P - hc, axis=1))), lambda P, N: np.where(P[:, 1] < .48, .040, .052) * lerp(.55, 1., smooth(.20, .55, np.linalg.norm(P - hc, axis=1))), coatpal, lift=.014, width=.125, sag=.07, m=3, sway=.09, name='coat')
+def hflow(P, N): d = unit3(P - h(0, .00, .50)); return d * V(1, .6, .6) + V(0, -.25, -1.)
+K.pelt((0, hc[1] - .15, hc[2] - .15), (.30, hc[1] + .16, hc[2] + .02), lambda P, N: inhead(P) & (((P - hc)[:, 2] / H) < -.05) & (((P - hc)[:, 1] / H) < .10), hflow, .034, .024, coatpal, lift=.001, width=.13, sag=.04, m=3, name='head fur')
 # ================================================================ rock and crystal
 ROCK = stone(['#1c1228', '#44304a', '#7a5458', '#bc8c7a'], 5., .80, .50, .65, rim='#e8bca0', strata=((0, 1, .25), .075, ['#8a4a48', '#b07460', '#6a3c58', '#c08a70'], .45), seed=3, mirror=False)
 def geo_in(P, N, x):      # rock lip, gold rim, a cream band, amethyst down into the bowl, warm light at the bottom
@@ -95,7 +99,7 @@ def geode(C, R_, axis, front, bone, seed, sq=(1., 1.05, 1.)):
         K.chunk(back((C + e * R_ * .93)[None])[0], R_ * g.uniform(.17, .34), ROCK, bone, seed * 9 + q, (1., .85, 1.), 9, None, False)
 # ================================================================ pose: the leap gathers: long and low, one fist low and heavy, one raised
 D = np.radians
-K.pose = {'hips': [D(14), D(4), 0], 'spine': [D(5), D(3), 0], 'chest': [D(3), D(4), 0], 'neck': [D(-10), D(4), 0], 'head': [D(-10), D(8), D(-4)], 'tail0': [D(-4), D(-8), 0], 'tail1': [D(-2), D(-10), 0], 'tail2': [D(-3), D(-6), 0], 'tail3': [D(-6), D(-4), 0]}
+K.pose = {'hips': [D(14), D(4), 0], 'spine': [D(5), D(3), 0], 'chest': [D(3), D(4), 0], 'neck': [D(-10), D(4), 0], 'head': [D(-8), D(15), D(-3)], 'tail0': [D(-4), D(-8), 0], 'tail1': [D(-2), D(-10), 0], 'tail2': [D(-3), D(-6), 0], 'tail3': [D(-6), D(-4), 0]}
 K.reach(['baR', 'bbR', 'bcR'], L_[3], (.31, .062, -.02), (6, 8, 0)); K.reach(['baL', 'bbL', 'bcL'], L_[3] * V(-1, 1, 1), (-.27, .062, .30), (0, -4, 0))
 K.reach(['faR', 'fbR', 'fcR'], A_[2], (.56, 1.45, .46), (-62, 6, 0), start=[(.2, 0, -.9), (-1.6, 0, 0)])
 K.reach(['faL', 'fbL', 'fcL'], A_[2] * V(-1, 1, 1), (-.40, .72, .50), (20, -8, 0), start=[(.1, 0, .1), (.2, 0, 0)])
@@ -115,16 +119,20 @@ def rimc(a): x = np.sin(a) * .165; y = .850 + .075 * np.sin(a) ** 2; p, _ = K.hi
 RM = [rimc(a_) + V(0, 0, .010) for a_ in np.linspace(-1.35, 1.35, 7)]; b.chain(['hips'] * 7, RM, [.012, .022, .028, .030, .028, .022, .012], .020); K.freeze()
 CL = catmull(RM, 60)
 # ================================================================ painting
+def lipp(a, y):      # a point on the muzzle's skin, in head units
+    a = np.radians(a); p, _ = K.hit(h(0, y, .14), V(np.sin(a), 0, np.cos(a)), .6); return tuple((p - hc) / H)
 eo = V(*EO)
 def dust(A, N, q, P):
-    v, cr = zone(P); w = noise3(P * V(1, 3.0, 1), 9., 3) - .5; t = np.clip(.46 + .22 * N[:, 1] + .9 * w, 0, 1); c = ramp(TERRA, t); c = mix(c, ramp(ROSE, t), smooth(.14, .42, v)); c = mix(c, ramp(VIOL, t), smooth(.54, .82, v)); c = mix(c, ramp(CRM, t), cr.astype(float)); return np.ones(len(A)), c, 0
+    v, cr = zone(P); w = noise3(P * V(1, 3.0, 1), 9., 3) - .5; t = np.clip(.46 + .22 * N[:, 1] + .9 * w, 0, 1); c = ramp(TERRA, t); c = mix(c, ramp(ROSE, t), smooth(.14, .42, v)); c = mix(c, ramp(VIOL, t), smooth(.54, .82, v)); c = mix(c, ramp(CRM, t), cr.astype(float)); dk = deep(P, N); c = mix(c, ramp(['#3a1010', '#621c16', '#8a2c1c', '#b0482c'], t), dk * .9); fk = smooth(.70, .76, noise3(P, 38., 2)) * smooth(.15, .5, dk + .25 * smooth(.45, .2, np.abs(P[:, 1] - .62))) * ~cr; c = mix(c, X('#a858e8'), fk); return np.ones(len(A)), c, fk * .25
 def pouch(A, N, q, P):
     d, j = cKDTree(CL).query(P); under = P[:, 1] - CL[j, 1]; m = smooth(.15, .02, d) * smooth(.012, -.010, under) * smooth(.21, .08, np.abs(P[:, 0])) * (P[:, 2] > 0); return m, '#ff9c1c', 1.8
-def shine(A, N, q, P):      # light from the two bowls: chest, throat and the underside of the chin
-    m = smooth(.46, .12, np.linalg.norm((P - V(.02, 1.12, .48)) * V(1, .9, 1), axis=1)) * smooth(-.1, .5, N[:, 2]); return m * .45, '#ffc878', .30
+def shine(A, N, q, P):      # violet light of the two bowls: on the cheek by the raised one, on chest and throat
+    ck = smooth(.30, .08, np.linalg.norm(P - h(.17, -.07, .08), axis=1)) * smooth(-.2, .5, N[:, 0]); ch = smooth(.42, .14, np.linalg.norm((P - V(-.12, 1.06, .42)) * V(1, .9, 1), axis=1)) * smooth(-.2, .6, N[:, 2] - .4 * N[:, 0]); m = np.maximum(ck, ch); return m * .62, '#b450f0', .42
+def rimlight(A, N, q, P):
+    d, j = cKDTree(CL).query(P); m = smooth(.042, .022, d) * (P[:, 2] > 0); return m, '#ffc030', .9
 K.pal('claw', ['#2a1030', '#6a3a60', '#c89ab0'], rough=.5)
-K.coat('#c24a28', '#c24a28', '#ffe8cc', tex='fur', size=.035, relief=.45, tone=.10, gap=.18, mouthc='#6a1a30', rough=.9, marks=[dust, pouch, shine,
-    K.m_head('#5a1c34', eo, (.078, .064, .080), .45), K.m_head('#d89878', (0, -.040, .385), (.135, .080, .100), .9), K.m_head('#3a1430', (0, -.004, .448), (.056, .032, .042), .20), K.m_line('#5a2038', [(0, -.034, .462), (0, -.100, .440)], .0055, head=True), K.m_head('#d87084', (.20, .42, -.12), (.062, .19, .045), .5)])
+K.coat('#c24a28', '#c24a28', '#ffe8cc', tex='fur', size=.035, relief=.45, tone=.10, gap=.18, mouthc='#c07868', rough=.9, marks=[dust, pouch, shine, rimlight,
+    K.m_head('#5a1c34', eo, (.078, .064, .080), .45), K.m_head('#e0a890', (0, -.050, .305), (.130, .085, .100), .9), K.m_head('#4a2038', (0, -.008, .366), (.046, .028, .036), .25), K.m_line('#7a3040', [lipp(0, -.030), lipp(0, -.070), lipp(0, -.102)], .0050, head=True), K.m_line('#6a2030', [lipp(0, -.106), lipp(17, -.110), lipp(34, -.102)], .0055, head=True), K.m_head('#d87084', (.20, .42, -.12), (.062, .19, .045), .5)])
 K.claw(1.15)
 # crystals on the tips of the ears
 tip = h(*ET); d0 = unit(tip - h(.088, .140, -.060))

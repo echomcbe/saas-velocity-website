@@ -67,6 +67,14 @@ def fang(x, L_, r, out=.012, lean=0.):   # grows in the lower jaw behind the lip
     B_ = lambda p, k, y: V((p + dn * k * H)[0], Y(y), (p + dn * k * H)[2]) + S_ * max(y, 0)
     K.hard2([B_(hi, -.060, -.040), B_(hi, -.034, -.014), B_(hi, out * .3, L_ * .26), B_(lerp(hi, top, .6), out, L_ * .64), B_(top, out * .6, L_)], [r * .9 * H, r * H, r * .92 * H, r * .54 * H, .0014], 'tooth', 'jaw', False, n=28, seg=16)
 fang(.130, .098, .0165, out=.010, lean=.22); fang(.078, .036, .0074, out=.004); fang(.188, .042, .0082, out=.004)
+K.pal('tongue', ['#5a1626', '#9c3246', '#b8485a', '#a83c4e'], rough=.30)
+K.hard2([h(0, -.112, .075), h(0, -.120, .150), h(0, -.128, .230), h(0, -.134, .290), h(0, -.136, .322)], [.050 * H, .066 * H, .068 * H, .054 * H, .012 * H], 'tongue', 'jaw', False, flat=.26, up=(0, 1, 0), n=22, seg=18)
+def inner(a, up, L_, r, lean=0.):   # a tooth inside the lips. a: angle round the muzzle in degrees
+    a = np.radians(a); D_ = V(np.sin(a), 0, np.cos(a)); g = []
+    for sg in (.018, -.018): q_ = (K.hit(h(0, my_(.33) + sg, .150), D_, .4 * H)[0] - K.hc) / H; g.append(np.hypot(q_[0], q_[2] - .150))
+    x, z = (np.array([D_[0], D_[2]]) * (min(g) - .034)) + np.array([0, .150]); y = my_(z); s_ = -1. if up else 1.; o = V(np.cos(a), 0, -np.sin(a)) * lean; P_ = lambda k, i=0.: h(*(V(x, y + s_ * k, z) - D_ * i + o * max(k, 0) / .05 * .012)); K.hard2([P_(-.028), P_(-.004), P_(L_ * .55, .002), P_(L_, .010)], [r * .9 * H, r * H, r * .72 * H, .0014], 'tooth', 'head' if up else 'jaw', False, n=11, seg=10)
+for a, L_, r, l in ((-58, .062, .0165, .3), (57, .055, .0155, -.4), (-34, .026, .0085, 0), (-20, .032, .0090, .5), (-7, .024, .0080, 0), (9, .030, .0090, -.3), (24, .024, .0080, 0), (37, .030, .0090, .4), (-76, .034, .0120, 0), (76, .032, .0120, 0)): inner(a, True, L_, r, l)
+for a, L_, r, l in ((-66, .042, .0130, .4), (-46, .056, .0145, -.3), (-27, .026, .0085, .3), (-12, .032, .0090, 0), (3, .022, .0080, .4), (15, .028, .0085, 0), (66, .036, .0120, 0)): inner(a, False, L_, r, l)
 for bn, p, d, s in TOE: K.hard2([p - d * .014, p + d * .014 * s + V(0, .003, 0), p + d * .042 * s + V(0, -.002, 0), p + d * .064 * s + V(0, -.012, 0)], [.0130 * s, .0135 * s, .0085 * s, .0010], 'claw', bn, n=12, seg=10)
 EB, ET = (.172, .160, -.048), (.252, .296, -.085)
 EC, EW, EF, ES = dish(EB, ET, .082, (.42, .05, 1.), cup=.36, m=40, n=25, prof=([0, .15, .4, .68, .88, 1], [.80, .95, 1., .90, .62, .0]))
@@ -110,8 +118,65 @@ K._skin = skin_
 def grin(v):
     u = (v - K.hc) / H; g = lambda c0, r: np.exp(-(((u - V(*c0)) / V(*r)) ** 2).sum(1)); a = g((.150, -.082, .205), (.075, .050, .080)); f = g((.112, -.095, .330), (.055, .040, .050)); l = g((-.150, -.085, .200), (.075, .050, .080))
     return v + H * (V(.014, .050, -.014) * a[:, None] + V(.012, .012, .010) * f[:, None] + V(0, -.010, 0) * l[:, None])
+# ============================================================ a real mouth: the skin is cut along the line of the lips, the lower jaw is a closed piece of its own, and a red bag lies between
+ZC = .188; CB = V(0, -.120, .035)   # corner of the mouth, back of the throat (head units)
+def jawpart(u, side):   # share of the jaw at a place u (head units). side: +1 above the cut, -1 below, 0 = look for yourself. Behind the corner a short soft fold
+    d = my_(u[:, 2]) - u[:, 1]; sd = np.where(side == 0, np.where(d > 0, -1, 1), side); s_ = np.clip((u[:, 2] - ZC) / .045, 0, 1); wd = .022 + 1.0 * np.maximum(0, ZC - u[:, 2]); return np.clip(.5 - .5 * sd * np.maximum(np.clip(np.abs(d) / wd, 0, 1), s_), 0, 1)
+def lips():   # how far the skin reaches from the middle of the mouth, above and below the cut, all round the muzzle
+    an = np.radians(np.linspace(-115, 115, 139)); o = []
+    for sg in (1, -1):
+        r = []
+        for a in an:
+            z = .33
+            for _ in range(3): p_, _n = K.hit(h(0, my_(z) + sg * .017, .150), V(np.sin(a), 0, np.cos(a)), .42 * H); q = (p_ - K.hc) / H; z = q[2]
+            r.append(np.hypot(q[0], q[2] - .150))
+        o.append(np.array(r))
+    return an, o[0], o[1]
+LA, RU, RL = lips(); ang_ = lambda u: np.arctan2(u[:, 0], u[:, 2] - .150); rad_ = lambda u: np.hypot(u[:, 0], u[:, 2] - .150)
+def cutskin(q, bi):   # q: the skin part before the grin. Cuts triangles on the line, takes the old inner walls out, gives every side its own points
+    v, f = np.asarray(q['v'], float), np.asarray(q['f']); own = np.zeros(len(v), bool); own[np.unique(K.mesh[1])] = True; assert len(K.mesh[0]) == len(v)
+    u = (v - K.hc) / H; d = u[:, 1] - my_(u[:, 2]); near = own & (u[:, 2] > -.12) & (u[:, 1] < .12); sk = own[f].all(1); reg = sk & (u[f][:, :, 2] > ZC).all(1); dv = d[f]; up = reg & (dv >= 0).all(1); lo = reg & (dv < 0).all(1); cr = np.nonzero(reg & ~up & ~lo)[0]
+    keys = ['v', 'n', 'uv', 'w']; A_ = [np.asarray(q[k], float) for k in keys]; new = [[] for _ in keys]; NF, NS = [], []; n0 = len(v); sidev = np.zeros(len(v)); memo = {}; split = {}
+    def cutpt(a, b, sg):
+        k = (min(a, b), max(a, b), sg)
+        if k not in memo:
+            a, b = k[:2]; t = d[a] / (d[a] - d[b]); memo[k] = n0 + len(new[0])
+            for x, l in zip(A_, new): l.append(x[a] * (1 - t) + x[b] * t)
+            new[0][-1] = new[0][-1] + V(0, sg * .0004, 0); NS.append(sg)
+        return memo[k]
+    for i in cr:
+        t = f[i]; sg = d[t] >= 0; k = int(np.nonzero(sg == (sg.sum() == 1))[0][0]); a, b, c_ = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; s1 = 1 if sg[k] else -1; NF += [(a, cutpt(a, b, s1), cutpt(a, c_, s1)), (cutpt(a, b, -s1), b, c_), (cutpt(a, b, -s1), c_, cutpt(a, c_, -s1))]
+    keepf = np.ones(len(f), bool); keepf[cr] = False; f = np.vstack([f[keepf], np.array(NF, int)]); V2, N2, U2, W2 = [np.vstack([a, np.array(b)]) for a, b in zip(A_, new)]; sidev = np.r_[np.where(near & (u[:, 2] > ZC), np.where(d >= 0, 1, -1), 0), NS]; near = np.r_[near, np.ones(len(NS), bool)]
+    u = (V2 - K.hc) / H; own2 = np.r_[own, np.ones(len(NS), bool)]; dd = u[:, 1] - my_(u[:, 2]); inset = np.where(sidev >= 0, np.interp(ang_(u), LA, RU), np.interp(ang_(u), LA, RL)) - rad_(u); inn = own2 & (np.abs(dd) < .045) & (inset > .016) & (u[:, 2] > ZC - .06) & (np.abs(ang_(u)) < 2.0); f = f[~inn[f].all(1)]
+    j_, hd = bi['jaw'], bi['head']; t = W2[:, j_] + W2[:, hd]; fr = smooth(-.10, .05, u[:, 2]) * near * (u[:, 1] < .10); g = jawpart(u, sidev); W2[near, hd] = lerp(W2[:, hd], t * (1 - g), fr)[near]; W2[near, j_] = lerp(W2[:, j_], t * g, fr)[near]; hard_jaw = None
+    q.update(v=V2, n=N2 / (np.linalg.norm(N2, axis=1, keepdims=True) + 1e-9), uv=U2, w=W2.astype(np.float32), f=f); print('mouth cut:', len(cr), 'triangles cut,', int(inn.sum()), 'inner points out')
+def bag(bi, nb):   # palate and floor in one: both start behind their lip and meet in the throat
+    ok = np.nonzero(.150 + np.minimum(RU, RL) * np.cos(LA) > ZC - .012)[0]; a0, a1 = LA[ok[0]], LA[ok[-1]]; A = np.linspace(a0, a1, 53); T = np.array([0, .05, .13, .26, .42, .58, .74, .88, 1.]); VV, UU, WW, FF = [], [], [], []; m, n = len(A), len(T); k = smooth(0, .22, 1 - np.abs(A) / max(abs(a0), a1))
+    for sg in (1, -1):
+        r = np.interp(A, LA, RU if sg > 0 else RL) - .007
+        for t in T:
+            x, z = np.sin(A) * r * (1 - t), lerp(.150 + np.cos(A) * r, CB[2], t); arch = sg * (.0040 + (.052 if sg > 0 else .046) * np.sin(np.pi * min(1, t ** .60)) * k); y = my_(z) * (1 - t) + CB[1] * t + arch * (1 - t ** 6); s_ = np.clip((z - ZC) / .045, 0, 1) if t == 0 else s0; s0 = s_ if t == 0 else s0; w = .5 - .5 * sg * s0 * (1 - smooth(.55, 1., t)); g = np.zeros((m, nb), np.float32); g[:, bi['jaw']] = w; g[:, bi['head']] = 1 - w
+            VV.append(np.c_[x, y, z] * H + K.hc); WW.append(g); UU.append(np.c_[np.linspace(.01, .99, m), np.full(m, (.25 if sg > 0 else .75) + (t - .5) * .48)])
+    for p0 in (0, m * n):
+        for i in range(n - 1):
+            for j in range(m - 1): o = p0 + i * m + j; FF += [[o, o + 1, o + m], [o + 1, o + m + 1, o + m]] if p0 else [[o, o + m, o + 1], [o + 1, o + m, o + m + 1]]
+    v, f, w = np.vstack(VV), np.array(FF), np.vstack(WW); S = 512; y, x = np.mgrid[0:S, 0:S] / (S - 1.); t = (y % .5) * 2; t = np.clip((t - .02) / .96, 0, 1); ns = noise3(np.stack([x * 14, y * 14, 0 * x], -1).reshape(-1, 3), 1., 3).reshape(S, S) - .5; rid = np.sin(t * 46 + 5 * np.abs(x - .5) + ns * 2) * (y < .5) * smooth(.12, .25, t) * smooth(.75, .5, t)
+    c_ = np.zeros((S, S, 3))
+    for a, b_, p_, q_ in ((0., .10, '#0b0510', '#3a0d18'), (.10, .40, '#3a0d18', '#7a1a22'), (.40, 1.01, '#7a1a22', '#a8241c')): z = (t >= a) & (t < b_); c_[z] = lerp(hexc(p_), hexc(q_), ((t - a) / (b_ - a))[..., None])[z]
+    c_ = c_ * (1 + .35 * ns + .16 * rid)[..., None]; e_ = hexc('#ff4a1e') * (smooth(.42, .98, t) ** 1.6 * .55 * (1 + .6 * ns))[..., None]; nn = unit3(V(0, -1, 0) * np.r_[np.ones(m * n), -np.ones(m * n)][:, None] + (V(0, .02, .20) - (v - K.hc) / H) * V(4, 0, 4)); return dict(name='mouth', v=v, n=nn, uv=np.vstack(UU), f=f, w=w, color=dk.img_(c_), emit=dk.img_(e_), rough=.38, double=True)
+def follow(q, bi):   # a hair of the face goes with the lip or cheek it is rooted in, whole and unbent
+    j_, hd = bi['jaw'], bi['head']; w = np.asarray(q['w']).copy(); v = np.asarray(q['v'], float)
+    for a, b_ in q.get('groups', []):
+        ix = np.unique(q['f'][a:b_])
+        if not len(ix) or (w[ix, j_] + w[ix, hd]).min() < .99: continue
+        u = ((v[ix[:2]].mean(0) - K.hc) / H)[None]; g = float(jawpart(u, np.zeros(1))[0]) if u[0, 1] < .10 and u[0, 2] > -.18 else 0.; g *= float(smooth(-.10, .05, u[0, 2])); w[ix] = 0; w[ix, j_] = g; w[ix, hd] = 1 - g
+    q['w'] = w
 _wg0 = kit.write_glb
 def write_grin(path, bones, body, quality=90):
+    bi = {q[0]: i for i, q in enumerate(bones)}; cutskin(body[0], bi)
+    for q in body[1:]:
+        if q['name'] in ('facefur', 'midfur', 'palefur'): follow(q, bi)
+    body = list(body) + [bag(bi, len(bones))]
     for q in body: q['v'] = grin(np.asarray(q['v'], float)).astype(np.float32)
     _wg0(path, bones, body, quality)
 kit.write_glb = write_grin
@@ -163,6 +228,11 @@ for k in range(len(i2)):
     if L2[k] > .17 and hump[i2[k]] > .35 and up_[i2[k]] > .15 and C[k, -1, 1] > .45 and P[i2[k], 2] > -.34:   # the outer tips let go: loose streaks of shadow lift off the hump
         a, d = C[k, -3], unit(C[k, -1] - C[k, -3]); l = L2[k] * U(.7, 1.3); f = flow(C[k, -1:], NN[k, -1:])[0]; S3 = line([a, a + d * l * .35, a + d * l * .70 + (f * .10 + V(0, .10, 0)) * l, a + d * l * 1.0 + (f * .28 + V(0, .14, -.10)) * l], 9)
         lay_(S3, np.tile(NN[k, -1], (9, 1)), (.008 + .040 * l) * J(.3), 'chest' if P[i2[k], 2] > -.05 else 'spine', WSP, ([0, .2, .45, .7, 1], [.25, 1., .55, .75, .03]), 2)
+CREST = []; rk = np.argsort(-L2 * (.4 + hump[i2])); took = []
+for k in rk:
+    if len(took) >= 46: break
+    if moonw(C[k]).min() < .03 or C[k][:, 1].min() < .30 or (took and np.min(np.linalg.norm(C[took, 0] - C[k, 0], axis=1)) < .072): continue
+    took.append(k); n0 = len(ST); Q_ = C[k][[0, 2, 4, 6, 8]] - NN[k][[0, 2, 4, 6, 8]] * .004; Q_[-1] = lerp(Q_[-2], Q_[-1], .8); stroke(Q_, .012 + .075 * L2[k], lambda t: NN[k][min(8, int(round(t * 8)))], [o0[k], o1[k], o2[k]] if len({o0[k], o1[k], o2[k]}) > 1 else o0[k], False, prof=([0, .25, .5, .75, 1], [.6, 1., .8, .45, .02]), cross=0., kind=k % 4, along=True, cup=.12, nc=2); CREST.extend(ST[n0:]); del ST[n0:]
 # 3. real short fur on the head, from the nose back
 face = np.nonzero(HZ > -.18)[0]; g3 = lerp(.0098, .0165, smooth(.20, -.12, HZ)); i3 = spread(face, g3); L3 = lerp(.024, .066, smooth(.26, -.16, HZ[i3])) * np.array([J(.25) for _ in i3]); near_ = np.clip((np.linalg.norm(np.c_[np.abs(P[i3, 0]), P[i3, 1:]] - K.dec[0]['o'], axis=1) / H - .05) / .05, .35, 1); L3 = L3 * near_; C, NN = combed(i3, L3, 4, .0012 + .035 * L3, 1.2)
 tone = np.maximum(muz(None, None, q[i3], None)[0], brow(None, None, q[i3], None)[0] * 1.3); lipk = lipe(None, None, q[i3], None)[0]; sc = groove(q[i3])
@@ -203,9 +273,12 @@ for n_, T_, p_, a_ in (('faR', (.290, .070, .235), (.9, .1, -.6), -.24), ('faL',
 def solid(fn):   # fur is cut out, not see-through: it writes depth and stays dense in the running game
     def g(*a): o = fn(*a); o['blend'] = False; return o
     return g
-extras([strokes(lst=WSP, thread=True, main='#231d3e', rim='#40367c', hot='#8175c4', glow=.12, fade=.10, name='wisps', strong=.92, seed=5.), strokes(lst=STV, thread=True, main='#0b0a18', rim='#221b50', hot='#4a3ca0', glow=.08, fade=.45, name='air', strong=.55, seed=7.), strokes(lst=STB, thread=True, main='#0d0b1c', rim='#2a2258', hot='#6355b0', glow=.12, fade=.35, name='storm', strong=.88, seed=2.),
-        solid(strokes(lst=HC_, thread=True, main='#e6e0fa', rim='#f6f2ff', hot='#ffffff', glow=.42, fade=.35, name='crescent', strong=1.)), solid(strokes(lst=HA, edge=.18, root=.7, deep='#100c20', main='#1f1a34', rim='#453c80', hot='#7468b0', glow=.03, dry=.80, name='fur', strong=1., seed=9.)), solid(strokes(lst=HR, edge=.38, root=.7, deep='#100c20', main='#2b2549', rim='#7565c8', hot='#b3a6f2', glow=.10, dry=.62, name='furrim', strong=1., seed=12.)), solid(strokes(lst=HE, edge=.30, root=.4, deep='#120d22', main='#2a2350', rim='#6a58c8', hot='#a394ee', glow=.05, dry=.70, name='earfur', strong=1., seed=3.)), solid(strokes(lst=HD, edge=.05, root=0., deep='#1d1932', main='#28223f', rim='#332c50', hot='#3e365c', glow=.0, dry=.95, name='facefur', strong=1., seed=21.)), solid(strokes(lst=HX, edge=.05, root=0., deep='#322a4b', main='#3e3559', rim='#4a4066', hot='#544a70', glow=.0, dry=.95, name='midfur', strong=1., seed=22.)), solid(strokes(lst=HM, edge=.05, root=0., deep='#443b62', main='#554a74', rim='#62577f', hot='#6d6289', glow=.0, dry=.95, name='palefur', strong=1., seed=23.))])
+def board(fn):   # no holes at all: these blades are for the far model
+    def g(*a): o = fn(*a); o['blend'] = False; o['color'] = o['color'].convert('RGB'); return o
+    return g
+extras([board(strokes(lst=CREST, edge=.18, root=.6, deep='#100c20', main='#231e3b', rim='#584b9c', hot='#8175c4', glow=.05, dry=.8, name='crest', strong=1., seed=12.)), strokes(lst=WSP, thread=True, main='#231d3e', rim='#40367c', hot='#8175c4', glow=.12, fade=.10, name='wisps', strong=.92, seed=5.), strokes(lst=STV, thread=True, main='#0b0a18', rim='#221b50', hot='#4a3ca0', glow=.08, fade=.45, name='air', strong=.55, seed=7.), strokes(lst=STB, thread=True, main='#0d0b1c', rim='#2a2258', hot='#6355b0', glow=.12, fade=.35, name='storm', strong=.88, seed=2.),
+        solid(strokes(lst=HA, edge=.18, root=.7, deep='#100c20', main='#1f1a34', rim='#453c80', hot='#7468b0', glow=.03, dry=.80, name='fur', strong=1., seed=9.)), solid(strokes(lst=HR, edge=.38, root=.7, deep='#100c20', main='#2b2549', rim='#7565c8', hot='#b3a6f2', glow=.10, dry=.62, name='furrim', strong=1., seed=12.)), solid(strokes(lst=HE, edge=.30, root=.4, deep='#120d22', main='#2a2350', rim='#6a58c8', hot='#a394ee', glow=.05, dry=.70, name='earfur', strong=1., seed=3.)), solid(strokes(lst=HD, edge=.05, root=0., deep='#1d1932', main='#28223f', rim='#332c50', hot='#3e365c', glow=.0, dry=.95, name='facefur', strong=1., seed=21.)), solid(strokes(lst=HX, edge=.05, root=0., deep='#322a4b', main='#3e3559', rim='#4a4066', hot='#544a70', glow=.0, dry=.95, name='midfur', strong=1., seed=22.)), solid(strokes(lst=HM, edge=.05, root=0., deep='#443b62', main='#554a74', rim='#62577f', hot='#6d6289', glow=.0, dry=.95, name='palefur', strong=1., seed=23.))])
 from wonder import wonder
 wonder(K, trace='shadow', heart=tuple(C0), pulse=1.0, power='chest', reach=.35)
 if __name__ == '__main__':
-    K.save(res=.0060, tris=41000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['storm', 'crescent']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
+    K.save(res=.0060, tris=40000); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))

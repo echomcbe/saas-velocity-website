@@ -7,7 +7,7 @@ Differs from sky_03 (folded white paper, a dancer on one leg): nothing here is f
 Its ring: the line without an end. Colour: 60 ivory, 25 midnight, 10 gold, 5 violet; only the line glows.
 Power: the tip of the bill, where the line comes from (Underline, The First Sentence).
 
-STATE, 24 December: version 3 built in W/magic_11_c (pages, signs in the air, ink line, dense neck, two dark legs). Material 'leaf' is solid, 'tips' (still drawn) and 'signs' are see-through. After every build: eyehold.py. Not seen in the game: walk and bite with foldMove .2, far model (whole tips, signs)."""
+STATE, 24 December: version 3, final, built in W/magic_11_c (twelve signs of his own world, pages, signs in the air, ink line, dense neck, two dark legs). Material 'leaf' is solid, 'tips' (still drawn) and 'signs' are see-through. After every build: eyehold.py. Not seen in the game: walk and bite with foldMove .2, far model (whole tips, signs)."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from magickit2 import *
 GLOW = '#e9b949'
@@ -88,30 +88,29 @@ def armpt(s_): return (lerp(WW + D0 * .085, WW, s_ / .45), 'wcR', D0) if s_ < .4
 for row, (L, w, n_, o_, sh) in enumerate(((.30, .050, 13, .010, 0.), (.200, .040, 16, .016, -.004), (.125, .030, 22, .021, -.012), (.075, .022, 28, .024, -.021))):   # four rows of coverts, the last one lies over the arm itself
     for i in range(n_):
         a = (i + .5 * (row % 2)) / (n_ - .5); p, bn, ax = armpt(min(1.98, a * 2.)); d = unit(Cf(min(1.9, a * 1.95))); out = unit(d - ax * (d @ ax) * .6); l = L * (1 - .22 * a); r_ = .010 * smooth(1., 1.9, a * 2); f_ = o_ + r_
-        page(p + NRM * f_ + out * sh, d, NRM, l, w, (f'inc{i % 2}', None), bn, bend=-.05, m=6); page(p - NRM * (f_ + .004) + out * sh, d, NRM, l, w, (None, f'cov{(i + row) % 2}'), bn, bend=.03, m=6)
-# ------ the writing: twelve signs of nobody's script, one swelling pen, small drops. pts: strokes (x right, y down, -1..1)
+        page(p + NRM * f_ + out * sh, d, NRM, l, w, (f'inc{i % 2}', None), bn, bend=-.05, m=6); page(p - NRM * (f_ + .004) + out * sh, d, NRM, l, w, (f'inc{i % 2}', f'cov{(i + row) % 2}'), bn, bend=.03, m=6)
+# ------ the writing: twelve signs out of his own world, nobody's script, one broad pen. No lone dots, no crescents, no combs: those look like real writing. Strokes (x right, y down, -1..1) and how fat each is
 def spi(cx, cy, r0, r1, a0, turns, n=9): q = np.linspace(0, 1, n); a = a0 + q * turns * TAU; r = lerp(r0, r1, q); return [(cx + r_ * np.cos(a_), cy + r_ * np.sin(a_)) for r_, a_ in zip(r, a)]
-SG = [([spi(-.25, .15, .10, .52, .5, 1.25) + [(.35, -.55), (.88, -.80)], [(.42, .32), (.66, .06), (.96, .02)], [(.22, .78), (.52, .58), (.86, .60)]], []),
-      ([[(-.35, .92), (-.05, .35), (-.20, -.25), (.20, -.90)], [(-.10, .25), (.25, .22), (.62, .45)], [(-.17, -.12), (.20, -.20), (.66, .02)], [(-.02, -.48), (.34, -.58), (.72, -.42)]], [(-.55, -.35, .10)]),
-      ([[(-.95, -.15), (-.45, -.66), (.12, -.30), (.92, -.68)], [(-.72, .30), (-.25, -.12), (.25, .26), (.86, -.06)], [(-.45, .78), (-.05, .42), (.25, .72), (.66, .50)]], []),
-      ([[(-.92, .10), (-.45, -.62), (.25, -.70), (.92, -.28)], [(-.48, -.52), (-.42, .05), (-.62, .62)], [(-.02, -.68), (.10, .02), (-.08, .82)], [(.45, -.55), (.60, -.08), (.52, .38)]], [(.60, .72, .10)]),
-      ([spi(-.12, .22, .08, .56, 1., 1.35, 11), [(.30, -.52), (.46, -.76), (.80, -.90)], [(.56, -.10), (.78, -.26), (.96, -.52)], [(-.20, -.52), (-.18, -.78), (.06, -.98)]], []),
-      ([spi(.22, -.42, .08, .42, 2.6, 1.2) + [(-.38, .10), (-.30, .55), (-.62, .92)], [(-.26, .30), (.12, .16), (.48, .36)], [(-.28, .64), (.10, .54), (.52, .80)]], []),
-      ([[(-.80, -.35), (-.62, -.80), (-.22, -.62), (-.12, -.10), (.12, .45), (.52, .78), (.82, .42)], [(-.72, .25), (-.45, .52), (-.40, .88)], [(.10, -.30), (.42, -.62), (.90, -.66)], [(.32, .14), (.58, -.14), (.92, -.14)]], []),
-      ([[(-.85, .10), (-.55, -.60), (.10, -.82), (.62, -.45), (.80, .05)], [(-.42, -.12), (-.35, .18), (-.52, .42)], [(.02, -.30), (.12, .12), (-.06, .60)]], [(.42, .16, .12)]),
-      ([[(-.92, .55), (-.78, -.45), (.05, -.92), (.82, -.62)], [(-.56, .72), (-.44, -.12), (.12, -.46), (.78, -.20)], spi(.18, .36, .07, .34, 3., 1.15)], []),
-      ([[(-.10, .92), (-.02, .30), (.35, -.25), (.88, -.55)], [(-.08, .62), (-.12, .0), (-.05, -.55), (.18, -.92)], [(-.12, .75), (-.42, .25), (-.85, .02)]], [(-.55, -.50, .12)]),
-      ([[(-.95, .50), (-.30, .44), (.32, .08), (.56, -.48), (.14, -.86), (-.22, -.52), (.06, -.24)], [(-.55, .90), (.20, .80), (.88, .30)]], [(-.62, .02, .11)]),
-      ([[(-.60, .85), (-.72, .15), (-.25, -.35), (.28, -.10), (.10, .30), (-.18, .12)], [(.0, -.62), (.45, -.85), (.88, -.50)], [(.45, .30), (.72, .55), (.68, .90)]], [])]
+ring_ = lambda r, a0, a1, n=11: [(r * np.cos(A_(q)) + .04 * r, r * .92 * np.sin(A_(q))) for q in np.linspace(a0, a1, n)]
+SG = [([spi(-.42, .16, .07, .50, 2.2, 1.35, 11) + [(.10, -.30), (.46, -.02), (.96, -.36)], [(.12, .62), (.50, .34), (.94, .20)]], [1.15, .8]),   # spiral with a wake
+      ([[(-.22, .52), (-.52, .02), (-.22, -.58), (.42, -.96)], [(-.22, .52), (.30, .30), (.55, -.28), (.42, -.96)], [(-.62, .98), (-.24, .54), (.02, .02), (.22, -.44)]], [.9, 1., .8]),   # feather
+      ([[(-.95, -.15), (-.45, -.66), (.12, -.30), (.92, -.68)], [(-.72, .30), (-.25, -.12), (.25, .26), (.86, -.06)], [(-.45, .78), (-.05, .42), (.25, .72), (.66, .50)]], []),   # three waves
+      ([ring_(.24, 20, 330), ring_(.58, 150, 440), ring_(.90, -60, 95), ring_(.90, 150, 255)], [.8, 1., 1., .8]),   # ripple rings
+      ([spi(-.12, .22, .08, .56, 1., 1.35, 11), [(.18, -.42), (.38, -.74), (.82, -.94)], [(.52, -.06), (.76, -.24), (.98, -.62)], [(-.26, -.42), (-.24, -.74), (.08, -.99)]], [1.1, .62, .62, .62]),   # spiral that throws sparks
+      ([[(-.42, .96), (-.34, .30), (-.10, -.22)], [(-.10, -.20), (.06, -.58), (.36, -.96)], [(-.40, .92), (.02, .30), (.52, .10), (.92, .44)]], [.7, 1.75, 1.]),   # reed
+      ([[(-.98, -.22), (-.62, -.72), (-.18, -.42), (.02, .06)], [(.02, .06), (.20, -.48), (.62, -.80), (.98, -.40)], [(-.66, .42), (-.36, .14), (-.10, .36), (.02, .72)], [(.02, .72), (.16, .32), (.42, .08), (.70, .32)]], [1.1, 1.1, .8, .8]),   # wing beat
+      ([[(-.10, .22), (-.42, -.18), (-.86, -.42)], [(.02, .10), (.06, -.42), (-.04, -.96)], [(.16, .22), (.52, -.10), (.92, -.24)], [(.04, .44), (.10, .70), (.04, .96)]], [1.2, 1.25, 1.2, .65]),   # footprint
+      ([[(.02, -.62), (-.18, -.10), (-.44, .36), (-.06, .86), (.38, .42), (.18, -.06), (.02, -.62)], [(-.40, -.94), (-.52, -.42), (-.82, .16)], [(.36, -.96), (.52, -.42), (.84, .10)]], [1., .75, .75]),   # falling drop
+      ([spi(-.36, .26, .06, .54, 2.2, 1.35, 11) + [(.22, -.22)] + spi(.50, -.50, .34, .06, 2.4, 1.15, 9)], [.9]),   # two swirls on one thread
+      ([[(-.98, .46), (-.42, .30), (.02, -.24), (.40, -.74), (.86, -.50), (.80, -.04), (.46, -.10), (.50, -.34)], [(-.90, .86), (-.25, .64), (.35, .72), (.96, .36)]], [1.1, 1.]),   # breaking wave
+      ([[(-.80, -.72), (.05, -.80), (.70, -.16), (.94, .92)], [(-.66, -.32), (.02, -.34), (.44, .18), (.54, .90)], [(-.52, .08), (-.06, .10), (.14, .46), (.14, .88)]], [1.15, 1., .85])]   # folded wing
 def sign(k, u, v, done=1., fat=1.):
     """Field of one sign: 1 on the stroke, falls to 0 at its rim and below. done: how much of it is written."""
-    st, dots = SG[k % len(SG)]; m = np.full(u.size, -9.); Q = np.c_[u.ravel(), v.ravel()]; tot = len(st) + (len(dots) > 0); 
+    st, fs = SG[k % len(SG)]; m = np.full(u.size, -9.); Q = np.c_[u.ravel(), v.ravel()]; tot = len(st)
     for i, p in enumerate(st):
         e_ = np.clip(done * tot - i, 0, 1)
-        if e_ <= 0: continue
-        c_ = catmull(np.array([np.r_[q, 0.] for q in p]), 420)[:max(20, int(420 * e_)), :2]; q = np.linspace(0, 1, len(c_)); wd = fat * (.045 + .105 * np.sin(PI * q ** .75) ** 1.4 * (.75 + .25 * np.sin(q * 7 + k))); D, I = cKDTree(c_).query(Q); m = np.maximum(m, 1.5 - D / wd[I])
-    if done >= 1:
-        for x_, y_, r_ in dots: d_ = np.hypot(Q[:, 0] - x_ - .25 * (Q[:, 1] - y_), (Q[:, 1] - y_) * .85); m = np.maximum(m, 1.5 - d_ / (r_ * fat))
+        if e_ <= .3: continue   # a stroke just begun would be a dot
+        c_ = catmull(np.array([np.r_[q, 0.] for q in p]), 420)[:max(20, int(420 * e_)), :2]; q = np.linspace(0, 1, len(c_)); wd = fat * (fs[i] if fs else 1.) * (.045 + .105 * np.sin(PI * q ** .75) ** 1.4 * (.75 + .25 * np.sin(q * 7 + k))); D, I = cKDTree(c_).query(Q); m = np.maximum(m, 1.5 - D / wd[I])
     return m.reshape(u.shape)
 def goldink(m): core = smooth(.35, 1.15, m); cc = mix(X_('#3c1a02'), mix(X_('#e8940c'), X_('#ffe07a'), smooth(.8, 1.4, m)), core); return cc, np.clip(smooth(-.45, .15, m), 0, 1), cc * (core * 1.0)[..., None]
 NS, NRW = 22, 9
@@ -164,7 +163,7 @@ def keyof(P, tag):
     r1, r2 = hsh(P), hsh(P, 3); ik = np.clip(inkat(P) * 1.06 - .03 + .05 * (r2 - .5), 0, 1); z = smooth(-.10, -.34, P[:, 2]) * (tag == 0); k = np.array([f'iv{int(q * 5) % 5}' for q in r1]); k = np.where(z + .35 * (r2 - .5) > .55, np.where(r1 > .5, 'dk0', 'dk1'), k); k = np.where((tag == 1) & (P[:, 1] < .765 + .03 * (r2 - .5)), np.where(r1 > .5, 'dk0', 'dk1'), k)
     j = np.round(ik * 7).astype(int); k = np.where((j > 0) & (j < 7), np.char.add('ii', np.clip(j - 1, 0, 5).astype(str)), k); return np.where(j >= 7, np.where(r1 > .5, 'ink0', 'ink1'), k)
 def rule(P, n):   # short soft rows without a gap on the neck, longer ones on the body
-    _, i = RT_.query(P); sp, tg = RS[i], RK[i]; s, _ = nkpos(P); nk_ = smooth(.02, .30, s); L = sp * lerp(2.75, 3.5, nk_); L = np.where(s > .84, L * lerp(1, .62, smooth(.84, 1., s)), L); return dict(L=L, w=sp * lerp(.80, 1.02, nk_), d=RD[i] + np.where(tg[:, None] == 0, 1., 0.) * V(0, -.10, 0), lift=np.where(tg == 1, .05, lerp(.050, .016, nk_)), key=keyof(P, tg))
+    _, i = RT_.query(P); sp, tg = RS[i], RK[i]; s, _ = nkpos(P); nk_ = smooth(.02, .30, s); L = sp * lerp(2.75, 3.5, nk_); L = np.where(s > .84, L * lerp(1, .62, smooth(.84, 1., s)), L); return dict(L=L, w=sp * lerp(.80, 1.02, nk_), d=RD[i] + np.where(tg[:, None] == 0, 1., 0.) * V(0, -.10, 0), lift=np.where(tg == 1, .05, lerp(.050, .016, nk_) - .9 * smooth(.80, .985, s) ** 2), key=keyof(P, tg))
 sc0 = kit_.scatter; kit_.scatter = lambda v, f, size, seed: (RP.copy(), RS.copy()); FP = coatof(K, C, ARR, None, rule, base=.0022, res=.010, bow=.32, m=5, order=lambda P: -RT_.query(P)[1].astype(float)); kit_.scatter = sc0
 # ============================================================ the line: out of the bill, over the brow, down the neck, into breast, wing and leg
 def p_line(t, x): a = np.abs(2 * x - 1); cc = mix(mix(X_('#f09a0a'), X_('#ffe27a'), smooth(.34, .0, a)), X_('#3c1a02'), smooth(.46, .66, a)); return cc, smooth(1., .84, a), cc * smooth(.62, .40, a)[..., None]
@@ -191,8 +190,9 @@ o_ = (posed(K)['neck'] @ np.r_[NK[0], 1])[:3] - NK[0]; follow(K, NN, NK, [q + o_
 K.pose.update(baL=[-.34, 0, 0], bbL=[.16, 0, 0], bcL=[-.02, 0, 0], bdL=[.20, 0, 0], baR=[.24, 0, 0], bbR=[.10, 0, 0], bcR=[-.10, 0, 0], bdR=[-.24, 0, 0], waL=[0, .06, .05]); K.lift = -.020
 TP = onto(K, 'head', TIP); BP = onto(K, 'chest', B0 + V(0, 0, .012)); print('tip', TP.round(3), 'breast', BP.round(3), 'feet', {q: onto(K, 'bd' + q, LJ[3] * V(1 if q == 'R' else -1, 1, 1)).round(3) for q in 'RL'})
 # ============================================================ the line in the air: one swing of the hand that never lifts, back into the writer itself
+FL = []
 def flour(pts, w, m, bone='head', taper=(.0, .3)):   # a broad nib: thick in one direction of the hand, a hair in the other, and pointed where it is lifted
-    Q = catmull(np.array(pts), m); T = unit3(np.gradient(Q, axis=0)); view = unit(V(.50, .10, .86)); S = unit3(np.cross(T, view)); ex = unit(np.cross(UP, view)); ey = np.cross(view, ex); s_ = np.linspace(0, 1, m); an = np.arctan2(T @ ey, T @ ex); r = w * (.17 + .83 * np.abs(np.sin(an - .95)) ** 1.6) * smooth(-.004, .05, s_) ** .7 * lerp(1, smooth(1.0, .62, s_), taper[1]); r = np.convolve(np.pad(r, 3, 'edge'), np.ones(7) / 7, 'valid'); r[0] = r[-1] = .0004; N_ = np.cross(S, T)
+    Q = catmull(np.array(pts), m); FL.append((0, Q)); T = unit3(np.gradient(Q, axis=0)); view = unit(V(.50, .10, .86)); S = unit3(np.cross(T, view)); ex = unit(np.cross(UP, view)); ey = np.cross(view, ex); s_ = np.linspace(0, 1, m); an = np.arctan2(T @ ey, T @ ex); r = w * (.17 + .83 * np.abs(np.sin(an - .95)) ** 1.6) * smooth(-.004, .05, s_) ** .7 * lerp(1, smooth(1.0, .62, s_), taper[1]); r = np.convolve(np.pad(r, 3, 'edge'), np.ones(7) / 7, 'valid'); r[0] = r[-1] = .0004; N_ = np.cross(S, T)
     for Sa, Sb in ((S, N_), (N_, S)): P = np.stack([Q - Sa * r[:, None], Q + Sb * r[:, None] * .25, Q + Sa * r[:, None]], 1); C.sheet('line', P, np.tile(s_[:, None], (1, 3)), np.tile(np.linspace(0, 1, 3), (m, 1)), bone(s_) if callable(bone) else bone, posed=True)   # crossed, so that it is there from every side
 R_ = lambda x, y, z: TP + V(x, y, z)
 two = lambda s_: [('head', np.repeat((1 - smooth(.35, .95, s_))[:, None], 3, 1)), ('chest', np.repeat(smooth(.35, .95, s_)[:, None], 3, 1))]
@@ -204,14 +204,30 @@ def bird(p, s_, n, roll, bone, k): n = unit(V(*n)); u = unit(UP - n * n[1]); r =
 def asign(p, s_, n, roll, bone, k): n = unit(V(*n)); u = unit(UP - n * n[1]); r = np.cross(u, n); u, r = u * np.cos(roll) + r * np.sin(roll), r * np.cos(roll) - u * np.sin(roll); r = -r; C.sheet(f'sg{k}', np.array([[V(*p) + r * q * s_ + u * g * s_ - n * abs(q) * s_ * .18 for q in (-1, 0, 1)] for g in (1, -1)]), np.array([[0.], [1.]]), np.array([[0., .5, 1.]]), bone, posed=True)
 tpR, tpL = [onto(K, 'wc' + q, (WW + D0 * .60) * V(1 if q == 'R' else -1, 1, 1)) for q in 'RL']; print('wing tips', tpR.round(2), tpL.round(2)); ai = 0
 ARC = [([tpR + V(.02, .10, .10), tpR + V(-.22, .20, .24), V(.22, tpR[1] + .10, .42), V(-.08, tpR[1] - .06, .46), V(-.36, tpR[1] + .02, .40)], 9, .076, .026, 4), ([tpR + V(.16, -.12, .10), tpR + V(.30, -.42, .22), tpR + V(.26, -.76, .40), tpR + V(.06, -1.04, .58)], 8, .068, .032, 0), ([tpL + V(-.12, -.06, .10), tpL + V(-.24, -.38, .24), tpL + V(-.18, -.72, .44)], 5, .060, .032, 0)]   # path, how many, half size first and last, how many of the last are birds
+AS = []
 for j, (pts, n_, z0, z1, nb) in enumerate(ARC):
     q_ = np.linspace(0, 1, n_); Q = catmull(np.array(pts), 100); bns = [f'orb{"abc"[j]}{i}' for i in range(2)]
     for i, bb in enumerate(bns): B(bb, 'chest', Q[30 + 40 * i])
-    for i, q in enumerate(q_):
-        g = np.random.default_rng(70 + ai); p = Q[int(q * 99)] + g.uniform(-.05, .05, 3); z = lerp(z0, z1, q ** .8) * g.uniform(.82, 1.15); yaw = A_(30 + g.uniform(-28, 28)); nn_ = (np.sin(yaw), g.uniform(-.1, .2), np.cos(yaw))
-        if i >= n_ - nb: bird(p, z * 1.25, nn_, -.3 + g.uniform(-.2, .2), bns[int(q > .5)], i % 2)
-        else: asign(p, z, nn_, g.uniform(-.75, .75), bns[int(q > .5)], (ai * 5 + 1) % 12)
-        ai += 1
+    for i, q in enumerate(q_): g = np.random.default_rng(70 + ai); AS.append(dict(p=Q[int(q * 99)] + g.uniform(-.05, .05, 3), z=lerp(z0, z1, q ** .8) * g.uniform(.82, 1.15), n=(np.sin(A_(30 + g.uniform(-28, 28))), g.uniform(-.1, .2), .86), bird=i >= n_ - nb, bone=bns[int(q > .5)], roll=g.uniform(-.5, .5), i=ai)); ai += 1
+SX, SY = unit(V(np.cos(A_(30)), 0, -np.sin(A_(30)))), UP; scr = lambda p: np.array([np.asarray(p) @ SX, np.asarray(p) @ SY]).T; ob = []   # seen from the hero view each one stands free: away from each other, from the wings, the head and the line
+for sd in (1, -1):
+    pt = scr([onto(K, ('wc' if a < 1 else 'wb' if a < 1.6 else 'wa') + 'RL'[sd < 0], wingpt(a, s_) * V(sd, 1, 1)) for a in np.linspace(0, 1.8, 24) for s_ in np.linspace(.02, .76 if sd > 0 else .70, 12)]); ob.append((pt, .055, scr(onto(K, 'wc' + 'RL'[sd < 0], (WW + D1 * .18) * V(sd, 1, 1)))))
+ob.append((scr([lerp(onto(K, 'head', HC), TP, q) for q in np.linspace(-.3, 1, 12)]), .07, None)); ob.append((scr([o[1].reshape(-1, 3)[k] for o in FL for k in range(0, len(o[1].reshape(-1, 3)), 5)]), .035, None))
+xy = scr([o['p'] for o in AS]); xy0 = xy.copy(); zz = np.array([o['z'] * (1.25 if o['bird'] else 1.) for o in AS])
+for it in range(900):
+    mv = .004 * (xy0 - xy)
+    for a in range(len(xy)):
+        d = xy[a] - xy; r_ = np.linalg.norm(d, axis=1) + 1e-6; over = np.clip(1.55 * (zz + zz[a]) - r_, 0, None); over[a] = 0; mv[a] += (d / r_[:, None] * over[:, None]).sum(0) * .3
+        for pt, pad, cen in ob:
+            d = xy[a] - pt; r_ = np.linalg.norm(d, axis=1); k = r_.argmin(); o_ = pad + 1.2 * zz[a] - r_[k]
+            if o_ > 0: u = xy[a] - cen if cen is not None else d[k]; mv[a] += u / (np.linalg.norm(u) + 1e-6) * o_ * .3
+    xy = xy + mv
+gapm = min((np.linalg.norm(xy[a] - xy[c_]) - zz[a] - zz[c_]) for a in range(len(xy)) for c_ in range(a)); print('air signs: smallest gap', round(float(gapm), 3), 'moved', np.linalg.norm(xy - xy0, axis=1).round(2))
+for o, m_ in zip(AS, xy - xy0):
+    p = o['p'] + SX * m_[0] + SY * m_[1]
+    if o['bird']: bird(p, o['z'] * 1.25, o['n'], -.3 + o['roll'] * .4, o['bone'], o['i'] % 2)
+    else: asign(p, o['z'], o['n'], o['roll'], o['bone'], (o['i'] * 5 + 1) % 12)
+if os.environ.get('LAYOUT'): sys.exit()
 # ============================================================ skin
 UC = {}; CK = lambda z: '#1c1746' if z[:3] == 'ink' else irc((int(z[2]) + 1) / 7) if z[:2] == 'ii' else dict(iv='#eee3cc', dk='#c4b6cc')[z[:2]]
 def m_under(A, N, q, P):

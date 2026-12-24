@@ -23,7 +23,7 @@ for i, (hip, kn, an, toe) in enumerate((((.110, .260, .110), KNEE[0], (.345, .10
 # the neck shield behind the head
 b.ell('chest', [0, .360, .080], [.176, .112, .105], .10, rot(14)); b.ell('chest', [.070, .320, .060], [.120, .110, .130], .09)      # one smooth shield, clear of the head
 # ================= head: a beetle's own: low, broad, a plate of horn over strong jaws, great eyes of many cells at the sides
-K.nz = .30; e('head', (0, .0, .0), (.225, .170, .200), .07); b.slab('head', h(0, .060, .110), h(0, -.105, .200), .088 * H, .060 * H, V(0, .45, 1), .40, .025 * H); b.cut('head', h(0, -.020, .232), V(.090, .0050, .030) * H, .004 * H, rot(18)); e('head', (0, -.135, .195), (.046, .022, .030), .010); e('head', (.206, .044, .095), (.132, .152, .140), .010); e('jaw', (0, -.120, .100), (.110, .050, .100), .04); c('head', (0, .158, .118), (.086, .150, .098), .013, .012, .006)      # the hard front rim of the head shield, level, between the eyes
+K.nz = .30; e('head', (0, .0, .0), (.225, .170, .200), .07); b.slab('head', h(0, .060, .110), h(0, -.105, .200), .088 * H, .060 * H, V(0, .45, 1), .40, .025 * H); b.cut('head', h(0, -.020, .232), V(.090, .0050, .030) * H, .004 * H, rot(18)); e('head', (0, -.135, .195), (.046, .022, .030), .010); e('head', (.206, .044, .095), (.132, .152, .140), .010); e('jaw', (0, -.120, .100), (.110, .050, .100), .04);
 K.my = lambda P: HC[1] - .60 * H + 0 * P[:, 0]; K.mz = (.06, .36); K.nos = []
 EYES['cells'] = [(np.cos(a) * 1., np.sin(a) * .98) for a in np.radians(np.arange(180, -180, -36))]
 EL = unit(V(.72, .10, .68)); K.look('cells', at=V(.206, .044, .095) + EL * .121, look=EL, size=.112, top='#4a1410', low='#ffb43c', pupil='#14060c', lash='#1c1026', tilt=-6, lid=0, iris=(.0, .0, 1.02))

@@ -39,7 +39,7 @@ UP = [(0, 1.), (.62, .72), (1, .22), (.86, 0), (-.86, 0), (-1, .22), (-.62, .72)
 loft(beakrows([(.150, -.080, .06), (.190, -.085, .24), (.180, -.095, .46), (.125, -.120, .70), (.010, -.180, .94), (-.110, -.225, 1.08), (-.235, -.265, 1.14)], [.104, .090, .072, .052, .034, .019, .004], UP), [.4, .1, .05, .05, .05, .05, 0], beakstone, 'head')
 loft(beakrows([(-.092, -.180, .06), (-.100, -.200, .24), (-.110, -.206, .46), (-.138, -.216, .68), (-.200, -.236, .90)], [.084, .070, .052, .034, .005], LO), [.4, .1, .05, .05, 0], beakstone, 'jaw')
 # ================================================================ the drum: four courses, open at the top, with sound slits
-CA = catmull([h(0, .06, .00), h(0, .24, -.04), h(0, .40, .00), h(0, .50, .12), h(0, .54, .30)], 34); CT = unit3(np.gradient(CA, axis=0)); CR_ = np.interp(np.linspace(0, 1, 34), [0, .18, .42, .7, .92, 1.], [.250, .200, .180, .200, .245, .265]) * H; AXU = CT[-1]; AX0 = CA[-1]; nS = 40; an = np.arange(nS) / nS * 6.283
+CA = catmull([h(0, .04, .14), h(0, .30, .10), h(0, .48, -.08), h(0, .52, -.34), h(0, .44, -.58)], 34); CT = unit3(np.gradient(CA, axis=0)); CR_ = np.interp(np.linspace(0, 1, 34), [0, .18, .42, .7, .92, 1.], [.215, .200, .175, .150, .125, .110]) * H; AXU = CT[-1]; AX0 = CA[-1]; nS = 40; an = np.arange(nS) / nS * 6.283
 def tube(R, sg):      # rows of a drum round the curved axis: ribs like a horn, long and narrow where it leaves the skull
     out = []
     for i in range(34): x_ = V(1, 0, 0); z_ = np.cross(x_, CT[i]); t = i / 33; rib = 1 + sg * (.045 * np.cos(an * 9) * (1 - t) ** .5 + .03 * np.cos(an * 4 + 5 * t)); out.append(CA[i] + (np.outer(np.cos(an), x_) * lerp(.72, 1., smooth(0, .5, t)) + np.outer(np.sin(an), z_) * lerp(1.18, 1., smooth(0, .5, t))) * (R[i] * rib)[:, None])
@@ -75,7 +75,7 @@ K.coat('#2a2048', '#1a1430', '#120e22', tex='feather', size=.035, relief=.5, ton
 def beat(P, N, x): w = noise3(P, 18., 3) - .5; g = noise3(P, 70., 2) - .5; q = P - AX0; d = q - np.outer(q @ AXU, AXU); k = smooth(.0, .8, -(N * unit3(d)).sum(1)); c = ramp(['#a85a34', '#e0a868', '#fff0cc'], np.clip(.5 + w + g, 0, 1)); return mix(c, X('#ffcf6a'), k * .8), .004 * w, np.full(len(P), .8), X('#ffae40') * (k * .8 + .10)[:, None]
 # ================================================================ pose: one step, breast out, chin tucked: it booms
 D = np.radians
-K.pose = {'hips': [D(-2), 0, 0], 'chest': [D(-4), D(6), 0], 'neck': [D(-6), D(8), D(2)], 'head': [D(8), D(8), D(-5)], 'jaw': [D(8), 0, 0], 'baR': [D(6), 0, D(2)], 'bbR': [D(-4), 0, 0], 'bcR': [D(0), 0, 0], 'baL': [D(-46), 0, D(-2)], 'bbL': [D(62), 0, 0], 'bcL': [D(30), 0, 0]}
+K.pose = {'hips': [D(-2), 0, 0], 'chest': [D(-4), D(6), 0], 'neck': [D(-6), D(8), D(2)], 'head': [D(8), D(8), D(-5)], 'jaw': [D(2), 0, 0], 'baR': [D(6), 0, D(2)], 'bbR': [D(-4), 0, 0], 'bcR': [D(0), 0, 0], 'baL': [D(-46), 0, D(-2)], 'bbL': [D(62), 0, 0], 'bcL': [D(30), 0, 0]}
 from wonder import wonder
 wonder(K, trace='dust', power=tuple([0.] + [float(z) for z in MID[1:]]), reach=.40)
 from solid import solid; solid(K)

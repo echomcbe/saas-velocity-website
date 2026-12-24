@@ -24,20 +24,20 @@ def tip_paint(col='#4f8cff', hot='#ffffff', edge='#2f5cf0', seed=1, a0=.42):   #
         for t, s, l in br: q = (v - t) / l; on = (q > 0) & (q < 1); y = np.interp(t, k, wob) + s * np.maximum(q, 0) ** .8 * .62 + .05 * np.sin(q * 9 + t * 30) * np.clip(q, 0, 1); d = np.abs(x - y); core = np.maximum(core, on * smooth(1.3, .5, d / (.050 * (1 - .8 * np.clip(q, 0, 1)) + .008))); near = np.maximum(near, on * np.exp(-(d / .14) ** 2) * .8)
         rim = np.exp(-((np.abs(x) / np.maximum(prof, .02) - .93) / .07) ** 2) * ins; core = core * ins; near = near * ins; c = mix(mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim), hexc(hot), np.maximum(core, near * .5)); a = np.max([ins * a0 * (1 - .55 * v), rim * .75, near * .55, core], 0) * smooth(0, .22, v); return c, hexc(col)[None] * (.25 * ins)[:, None] + hexc(hot)[None] * np.maximum(core, near * .4)[:, None], a
     return f
-def wing(K, F, A, E, W, T, nrm, bk, ot, Lp, Ls, w, pals, np_=9, ns=8, arm=.05, tips=None, parent='chest', cov=3, point=.5, long_=1.30, sweep=.10, start=.52, soft=None, w2=None):
+def wing(K, F, A, E, W, T, nrm, bk, ot, Lp, Ls, w, pals, np_=9, ns=8, arm=.05, tips=None, parent='chest', cov=3, point=.5, long_=1.30, sweep=.10, start=.52, soft=None, w2=None, away=0., hand=0.):
     """One pair of real wings. A shoulder, E elbow, W wrist, T hand tip. The outermost feathers are the longest (point: length of the innermost as part of it), so that the wing ends in a point."""
-    A, E, W, T = map(lambda q: V(*q), (A, E, W, T)); K.pair('wa', parent, A); K.pair('wb', 'wa', E); K.pair('wc', 'wb', W); n = unit(V(*nrm)); bk, ot = unit(V(*bk)), unit(V(*ot))
+    A, E, W, T = map(lambda q: V(*q), (A, E, W, T)); K.pair('wa', parent, A); K.pair('wb', 'wa', E); K.pair('wc', 'wb', W + V(0, 0, hand)); n = unit(V(*nrm)); bk, ot = unit(V(*bk)), unit(V(*ot))
     for p, q, r0, r1, bn in ((A, E, 1.5, 1.0, 'waR'), (E, W, 1.0, .75, 'wbR'), (W, T, .75, .28, 'wcR')): K.b.slab(bn, p, q, arm * r0, arm * r1, n, .55, .02)
     for i in range(np_):
         t = i / (np_ - 1); d = unit(bk * (1 - t) ** 1.1 + ot * t ** .8); L = Lp * (point + (1 - point) * t ** .9) * (.94 if i == np_ - 1 else 1); q = np.cross(d, unit(n - d * (n @ d))); sd = sweep * (1 if q @ bk > 0 else -1) * t; p = lerp(W, T, t * .96) - n * .0045 * i; K.leaf(p, d, n, L, w * (1 - .22 * t), pals[0], 'wcR', 'feather', .03, sd, .10, thick=.004, m=12, grow=False)
         if tips:
             nn = unit(n - d * (n @ d)); s_ = np.linspace(start, long_, 13); C = p + d * (s_ * L)[:, None] + nn * (.03 * L * s_ ** 2)[:, None] + q * (sd * L * s_ ** 2)[:, None] + n * .001; X = np.linspace(-1, 1, 5); F.pane(tips if isinstance(tips, str) else tips[i % len(tips)], C[:, None] + q * (X[None] * w * (1 - .22 * t) * 1.02)[..., None], None, {k_: np.full(65, q_) for k_, q_ in soft(p).items() if q_ > 0} if soft else 'wcR', True)
     at = lambda t: (lerp(A, E, t * 2), 'waR') if t < .5 else (lerp(E, W, t * 2 - 1), 'wbR') if t < 1 else (lerp(W, T, min(1., (t - 1) / .45)), 'wcR')
-    for i in range(ns): t = (i + .2) / ns; p, bn = at(t); K.leaf(p + n * .003, unit(bk + ot * .12 * t), n, Ls * (1.02 - .12 * t), (w2 or w) * 1.15, pals[1], bn, 'feather', .03, 0, .10, thick=.004, m=10, grow=False)
+    for i in range(ns): t = (i + .2) / ns; p, bn = at(t); K.leaf(p + n * .003, unit(bk + ot * .12 * t + V(away * max(0, 1 - 2 * t), 0, 0)), n, Ls * (1.02 - .12 * t), (w2 or w) * 1.15, pals[1], bn, 'feather', .03, 0, .10, thick=.004, m=10, grow=False)
     m = ns + np_ - 1; w = w2 or w
     for r in range(cov):
         for i in range(m):
-            t = (i + .5 * (r % 2)) / (m - .5) * 1.42; p, bn = at(t); d = unit(bk + ot * (.12 * t if t < 1 else .12 + 1.5 * (t - 1) / .42)); l = Ls * (.66 - .17 * r) * (1 - .22 * t)
+            t = (i + .5 * (r % 2)) / (m - .5) * 1.42; p, bn = at(t); d = unit(bk + ot * (.12 * t if t < 1 else .12 + 1.5 * (t - 1) / .42) + V(away * max(0, 1 - 2 * t), 0, 0)); l = Ls * (.66 - .17 * r) * (1 - .22 * t)
             for sg in (1, -1)[:1 if r > 2 else 2]: K.leaf(p - bk * arm * (.25 + .35 * r) + n * sg * (.012 + .011 * r), d, n * sg, l, w * (1.05 - .13 * r), pals[2], bn, 'feather', .012, .04 * (-1) ** i, .10, thick=.0022, m=6, grow=False)
 def feather(cs, edge=None, shaft=None, glow=0., g0=.6, barb=.07):   # colour along a feather, a paler hem, a fine shaft
     def f(p, t, x, P, N):
@@ -99,12 +99,12 @@ def arm_soft(K, C, trunk):
         best = (9, 0)
         for i in range(3): d = C[i + 1] - C[i]; t = np.clip((p - C[i]) @ d / (d @ d), 0, 1); best = min(best, (np.linalg.norm(p - C[i] - d * t), i + t))
         return best[1]
-    def mix4(u, k=0.): a, b_ = smooth(.62, 1.38, u), smooth(1.62, 2.38, u); W = np.array([0, 1 - a, a * (1 - b_), a * b_]); k = max(k, smooth(.52, .14, u)); return W * (1 - k) + np.array([k, 0, 0, 0])
+    def mix4(u, k=0.): a, b_ = smooth(.62, 1.38, u), smooth(1.62, 2.38, u); W = np.array([0, 1 - a, a * (1 - b_), a * b_]); k = max(k, smooth(.34, .08, u)); return W * (1 - k) + np.array([k, 0, 0, 0])
     def hook(v, w, bi):
         PV, PW = [], []
         for (g, mat, bn, mir) in K.parts:
             if bn not in NB[1:] or len(g[0]) > 400: continue
-            P = np.asarray(g[0]); t = np.asarray(g[2])[:, 0] % 2; r = P[t < t.min() + .08].mean(0); u = place(r); PV.append(P); PW.append(np.tile(mix4(u, float(u < .75 and trunk(P).min() < 1.)), (len(P), 1)))
+            P = np.asarray(g[0]); t = np.asarray(g[2])[:, 0] % 2; r = P[t < t.min() + .08].mean(0); u = place(r); PV.append(P); PW.append(np.tile(mix4(u, float(u < .36 and trunk(P).min() < 1.)), (len(P), 1)))
         PV, PW = np.vstack(PV), np.vstack(PW)
         for sg, sd in ((1, 'R'), (-1, 'L')):
             d, j = cKDTree(PV * V(sg, 1, 1)).query(v, workers=2); m = d < 2e-5; ix = [bi['chest']] + [bi[n[:-1] + sd] for n in NB[1:]]; w[m] = 0; w[np.ix_(m, ix)] = PW[j[m]]

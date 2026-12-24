@@ -67,11 +67,12 @@ def clear(P, N, x):      # thick clear layers, a milky step where the next one b
     A, t = where(P); w = noise3(A, 9., 3) - .5; f_ = noise3(A * V(1, 3, 1), 30., 2) - .5; ed = smooth(.45, 1., x); c = mix(bands(t, w, 1.), X('#fff0e4'), ed * .72); sd = np.linalg.norm(A - SC_, axis=1) / SR; near = smooth(2.1, 1.0, sd); al = np.clip(.40 + .16 * w + .45 * ed + .12 * f_, .2, .9) * (1 - .86 * near); return c, .003 * w, al, c * (.10 + .10 * ed)[:, None] + X('#ffb040') * (smooth(3.6, .9, sd) * .35)[:, None]
 n_, m_, nl = 240, 21, 13; tt = np.linspace(0, 1, n_); st0 = np.cumsum(np.r_[0, rg.uniform(.7, 1.5, nl)]); st0 = st0 / st0[-1]; k_ = np.clip(np.searchsorted(st0, tt, side='right') - 1, 0, nl - 1); fr0 = (tt - st0[k_]) / (st0[k_ + 1] - st0[k_]); prof = 1.17 - .30 * fr0 ** .75; prof = np.convolve(np.pad(prof, 1, 'edge'), np.ones(3) / 3, 'valid'); prof *= np.clip((1 - tt) / .05, .03, 1) ** .55 * np.interp(tt, [0, .05], [.70, 1.]); an_ = np.arange(m_) / m_ * 6.283; v = []
 for t, k, i in zip(tt, prof, k_): T, o, w = frame(t); q7 = (an_ + .5 * (i % 2)) % (6.283 / 7) - 6.283 / 14; v.append([h(*(arc(t) + (o * np.cos(a) * .88 + w * np.sin(a)) * hr(t) * k * z)) for a, z in zip(an_, .93 / np.cos(q7))])      # seven flat sides, turned a little from layer to layer
-def evening(P, N, x): A, t = where(P); w = noise3(A, 6., 3) - .5; sd = np.linalg.norm(A - SC_, axis=1) / SR; c = bands(t, w * 2, 1.); g = smooth(3.4, .9, sd); c = mix(c, X('#ffe07a'), g * .8); return c, 0 * t, np.full(len(P), .6), c * (.20 + .75 * g)[:, None]
+def evening(P, N, x):      # true horn of salt: growth rings, dusk brown at the root, pale at the tip, the evening glowing in the grooves
+    A, t = where(P); w = noise3(A, 8., 3) - .5; g = noise3(A, 45., 3) - .5; u = (t * 15.5 + .25 * w) % 1; c = ramp(['#4a2038', '#8a3a50', '#c8706a', '#eeb096', '#fbe6d4'], np.clip(t * 1.05 + .08 + .35 * w + .25 * g, 0, 1)); gr = smooth(.80, .98, u) + smooth(.12, 0, u); c = c * (1 - .35 * smooth(.6, 1., u))[:, None]; l = gr * smooth(.75, .15, t); c = mix(c, X('#ffb050'), l * .85); return c, .008 * u + .004 * g, np.full(len(P), .62), X('#ff9a40') * (l * .7)[:, None]
 CT = np.linspace(.0, .985, 120); q = sweep([h(*arc(t)) for t in CT], [hr(t) * H * .72 * (1 + .13 * (1 - ((t * 15.5) % 1)) ** 2 - .05) * min(1., (1 - t) / .08 + .08) for t in CT], n=120, seg=14, up=(1, 0, 0)); K.put(q[0], q[1], .5, evening, 'head', True, hard=False)
 def sun(P, N, x): return np.tile(X('#fff4c0'), (len(P), 1)), np.zeros(len(P)), np.full(len(P), .6), np.tile(X('#ffe28a') * 2.2, (len(P), 1))
 
-for i in range(30):      # a crust of small salt crystals where the horn comes out of the brow
+for i in range(0):      # a crust of small salt crystals where the horn comes out of the brow
     a = i * 2.4; T, o, w = frame(.02); e = o * np.cos(a) + w * np.sin(a); k = rg.uniform(.035, .075); K.shard(h(*(arc(k) + e * hr(.03) * rg.uniform(.78, 1.0))), unit(e * rg.uniform(.5, 1.1) + T * .9), rg.uniform(.05, .125) * H, rg.uniform(.018, .034) * H, salt, 'head', True, sides=5, seed=i)
 # ================================================================ legs of salt, split hooves
 def shin(bone, a, c, r0, r1, seed, back):
@@ -79,9 +80,9 @@ def shin(bone, a, c, r0, r1, seed, back):
     m = V_[f].mean(1); n0 = len(V_); f2 = np.concatenate([np.c_[f[:, [0, 1]], np.arange(len(f)) + n0], np.c_[f[:, [1, 2]], np.arange(len(f)) + n0], np.c_[f[:, [2, 0]], np.arange(len(f)) + n0]]); K.put(np.vstack([V_, m]), f2, np.r_[np.full(n0, .08), np.full(len(m), .8)], salt, bone, True)
     for i, (t, L_) in enumerate(((.02, .13), (.10, .095), (.02, .10))): K.shard(a + T * l * t + fr[:, 0] * (i - 1) * r0 * .5 + V(0, 0, back * r0 * .6), V((i - 1) * .22, 1, back * .42), L_, .020, salt, bone, True, seed=seed + i)
 fr_, bk_ = K.fr, K.bk
-shin('fcR', fr_[2] + V(0, .045, 0), V(fr_[3][0], .085, fr_[3][2]), .074, .056, 3, -1); shin('bcR', bk_[2] + V(0, .035, -.004), V(bk_[3][0], .085, bk_[3][2]), .072, .056, 5, -1)
+for bn_, a_, c_ in (('fcR', fr_[2], fr_[3]), ('bcR', bk_[2], bk_[3])): K.tuft(V(c_[0], .16, c_[2]), (0, -1, .1), V(0, 0, 1), .10, .055, bn_, 't2', .2, .05)
 for bone, j in HOOF:
-    for sx in (-1, 1): K.poly_slab([(-.044, -.072), (.036, -.076), (.050, .0), (.040, .072), (.004, .108), (-.030, .072)] * V(sx, 1), .0, .105, salt, bone, True, o=(j[0] + sx * .046, .0, j[2] + .012), bevel=.35, tilt=(0, -.22), taper=-.12, frame=rot(0, sx * 9))
+    for sx in (-1, 1): K.poly_slab([(-.038, -.062), (.030, -.066), (.042, .0), (.034, .062), (.004, .094), (-.026, .062)] * V(sx, 1), .0, .095, salt, bone, True, o=(j[0] + sx * .046, .0, j[2] + .012), bevel=.35, tilt=(0, -.22), taper=-.12, frame=rot(0, sx * 9))
 for t_ in np.linspace(.04, .98, 13):      # the ridge
     p, T, n = K.aim(bl, t_, 0.); s_ = np.sin(np.pi * (.15 + .75 * t_)) * (1 if int(t_ * 12 + .5) % 2 else .66); K.shard(p - n * .015, n * 1. - T * -.0 + unit(T) * .8, .165 * s_, .030 * (.6 + .5 * s_), salt, nm(t_), False, seed=int(t_ * 100), flat=.7)
 K.pal('root', ['#5a2450', '#a8485e', '#f0b48a', '#fff0dc'], rough=.8); rg = np.random.default_rng(6)

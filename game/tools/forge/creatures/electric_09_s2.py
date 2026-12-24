@@ -10,7 +10,7 @@ F.fn('prim', feather(('#1d2a84', '#2a44b0', '#4a7cf0', '#a9d0ff'), '#7fb0ff', '#
 ARM = ((.09, Y + .070, .24), (.31, Y + .165, .12), (.54, Y + .245, .29), (.76, Y + .315, .27))
 def trunk(P): x = np.abs(P[:, 0]); return np.min([np.linalg.norm((np.c_[x, P[:, 1:]] - V(*c)) / V(*r), axis=1) for c, r in (((0, Y - .020, .180), (.176, .172, .235)), ((.105, Y + .055, .185), (.080, .058, .130)), ((0, Y + .010, -.02), (.130, .122, .25)))], 0)
 fan = arm_soft(K, ARM, trunk)
-wing(K, F, *ARM, (-.38, .92, 0), (.05, 0, -1), (.70, .22, -.68), .72, .40, .086, ('prim', 'sec', 'cov'), 11, 13, .040, TP, long_=1.68, start=.66, soft=fan, w2=.056, cov=4)
+wing(K, F, *ARM, (-.38, .92, 0), (.05, 0, -1), (.80, .24, -.52), .72, .40, .086, ('prim', 'sec', 'cov'), 11, 13, .040, TP, long_=1.68, start=.66, soft=fan, w2=.056, cov=4, away=.45, hand=.035)
 # the tail: a short fan of feathers, and the fork as two soft ribbons of light
 for x, l, w in ((.05, .24, .040), (.16, .30, .040), (.30, .38, .036)): K.leaf(V(.012 + x * .06, Y + .030, -.41), unit(V(x, .03, -1)), (0, 1, 0), l, w * 1.25, 'prim', 'tail0', 'feather', .02, 0, .08, thick=.004, grow=False)
 RL = light_of(storm_tree(3, (0, 0), (.062, 1.27), .0085, 5, .030, .20, 1) + storm_tree(9, (.012, .50), (-.070, 1.10), .0062, 3, .040, .24, 1), .002)

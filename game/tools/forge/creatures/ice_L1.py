@@ -89,12 +89,13 @@ for i in range(34):
     a = i * 2.39996; f_ = np.sqrt((i + .5) / 34.); o = V(np.cos(a), np.sin(a), 0); p = L[N_L - 1 - int(7 * f_)] + o * .012; l = lerp(.62, .28, f_) * rg.uniform(.88, 1.1); d = LT[-1]
     S.ribbon('w' if i % 3 else 'u', line([p, p + o * l * .16 * (.3 + f_) + d * l * .34, p + o * l * .30 * (.3 + f_) + d * l * .72, p + o * l * .26 * (.3 + f_) + d * l], 9), np.cross(d, o), [.012, .050, .058, .034, .003], NB[0], n=4, cup=.3, wave=.05, ph=i)
 # the moon: old, pitted, silver, and one spot of ember rose where the breath lands
-B('orb0', 'root', MC); MW = toW(h(0, -.10, .50)); BD = unit(MW - MC)
+OB = 's22'; GM = G[OB]; MR = L[J_[22]] + GM.T @ (MC - PS[OB]); B('orb0', OB, MR)      # it hangs on the body where he rises from the ground: so it lies in the coil and comes along beside him when he crawls (on the root it stayed at the tail)
+ MW = toW(h(0, -.10, .50)); BD = unit(MW - MC)
 def moonp(t, x):
-    a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1); n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
+    a = x * PI; N = np.stack([np.sin(PI * t) * np.sin(a + PI), np.cos(PI * t), np.sin(PI * t) * np.cos(a + PI)], -1) @ GM.T; n_ = noise3((N * 3.2).reshape(-1, 3), 1., 4).reshape(t.shape) - .5; g = np.random.default_rng(4); c = R3(['#7a86b4', '#b9c4e0', '#eef3fd', '#ffffff'], .55 + 1.3 * n_)
     for _ in range(46): u = unit(g.normal(size=3)); r = .06 + .20 * g.random() ** 3; d = np.arccos(np.clip(N @ u, -1, 1)) / r; c = mix(c, c * .70, smooth(1., .75, d) * .8); c = mix(c, V(1, 1, 1), .6 * bump(d - 1.02, .10))
     w = np.arccos(np.clip(N @ SPOT, -1, 1)); w = w * (1 + .5 * n_); em = np.exp(-(w / .50) ** 2); co = np.exp(-(w / .22) ** 2); c = mix(c, hexc('#ffb79c'), .72 * em); c = mix(c, hexc('#ffe2bd'), .75 * co); return c, np.ones(t.shape), c * (.16 + .34 * em + .30 * co)[..., None]
-SPOT = unit(BD + V(.10, -.35, .55)); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MC, .66, 'orb0', n=33, m=64);
+SPOT = unit(BD + V(.10, -.35, .55)); S.tex('moon', 768, 1536, moonp, blend=False, rough=.8); S.shell('moon', MR, .66, 'orb0', n=33, m=64);
 def mistp(t, x):      # breath: a soft cloud in one puff, dense in the middle, melting away well inside its edge
     v = t * 2 - 1; d = np.hypot(v, x); n1 = nz(t, x, 2.2, 1.6, 7, 3) - .5; al = smooth(.92, .10, d + .75 * n1) * smooth(.95, .50, d) * .36; c = R3(['#ffffff', '#eef3ff', '#dfe6ff'], np.clip(d + n1, 0, 1)); return c, al, c * (al * .22)[..., None]
 S.tex('breath', 256, 256, mistp); MO = h(0, -.10, .50); B('veil0', 'head', MO); PE = MC + SPOT * .74
@@ -112,7 +113,7 @@ def frostc(A, N, q, P): j = LK.query(P)[1]; o = ((P - L[j]) * OUT[j]).sum(1) / N
 K.coat('#174098', '#2f78d4', '#a9d4f6', 'rock', .055, .9, tone=.20, gap=.25, rough=.32, nose='#dfeeff', mouthc='#1c2a6a', marks=[viol, glac, crack, frostc, K.m_head('#cfe4fa', (0, -.05, .42), (.12, .10, .16), .5)])
 K.lift = .15; K.extra = dict(lid='#4f7cc8')
 from wonder import wonder
-wonder(K, trace='frost', power=tuple(MC), reach=.60)
+wonder(K, trace='frost', power='orb0', reach=.60)
 from solid import solid; solid(K)
 from fairykit import follow; follow(K)      # feathers, fur and scales bend with the skin
 K.joint = .16; K.save(res=.0100, tris=18000)

@@ -58,7 +58,7 @@ export function stock(B, K, list, y, z, w, n) { const m = n || max(1, round(w / 
 const quilt = (B, K, x, y, z, w, l, h = .16) => { // patchwork over a mattress, hanging down at the sides
   const nu = 8, nv = 9, P = (u, v) => { const a = u * 2 - 1, e = abs(a), s = Math.sign(a), t = e > .78 ? (e - .78) / .22 : 0; return [x + s * min(e / .78, 1) * w / 2 + s * t * .03, y + h - t * .3 + .035 * sin(v * 7 + u * 5) * (1 - t) * .5 + .05 * (1 - (e / .78) ** 2) * (t ? 0 : 1), z + v * l]; };
   const C = [K.c1, K.c3, K.c2, tint(K.c1, .4), K.c3, tint(K.c2, .35)]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const u0 = i / 4, v0 = j / 3; B.surf(C[(i * 2 + j * 3 + (B.q0 || 0)) % 6], 2, 3, (u, v) => P(u0 + u / 4, v0 + v / 3), { su: .5, sv: .6, flip: true }); } void nu; void nv; const e = []; for (let i = 0; i <= 10; i++) { const p = P(i / 10, 1); e.push([p[0], p[1] - .01, p[2] + .005]); } B.tube(K.c3, e, .02, 5, { cap: false }); };
-const pillow = (B, s, x, y, z, w = .5, d = .32) => B.lathe(s, x, y, z, [[0, 0], [.8, .02], [1, .06], [.8, .11], [0, .135]], 12, { sx: w / 2, sz: d / 2, flute: (a) => 1 / max(abs(sin(a)), abs(cos(a))) ** .7 });
+const pillow = (B, s, x, y, z, w = .5, d = .32) => B.lathe(s, x, y, z, [[0, 0], [.84, .015], [1, .07], [.86, .13], [.5, .165], [0, .175]], 12, { sx: w / 2, sz: d / 2, flute: (a) => 1 / max(abs(sin(a)), abs(cos(a))) ** .7 });
 export const cushion = (B, s, x, y, z, w = .4, d = .4) => pillow(B, s, x, y, z, w, d);
 function bed(B, K, o, w, d) {
   const st = o.style || B.pick(['post', 'panel', 'sleigh']), W = w - .1; B.q0 = floor(B.r() * 6); box(B, K.fw, 0, .2, d / 2, w, .2, d - .06, .03); for (const a of [-1, 1]) for (const e of [.05, d - .05]) leg(B, K.fd, a * (w / 2 - .05), e, e < 1 ? .95 : .62, .045);
@@ -117,4 +117,6 @@ export function picture(B, K, x, y, z, w, h, kind) {
 export function frame(B, K, x, y, w, h, kind) { box(B, K.brass, x, y - h / 2 - .03, .02, w + .07, h + .06, .03, .01); picture(B, K, x, y, .038, w, h, kind); }
 /** The cat-sized thing that sleeps in half the houses of this land: a bun of fur with six toes on each foot and an opinion. */
 export function sleeper(B, K, x, y, z, s = 1, c) { const f = c || S('cloth', B.pick(['#d8a468', '#6f6672', '#f0e4d0', '#a86a4a', '#8a94a0']), { scale: .3 }), f2 = tint(f, .35); B.mover(x, y, z, { type: 'bob', axis: [1, 0, 0], speed: 1.5, amp: .006 * s }, () => { B.lathe(f, 0, 0, 0, [[0, 0], [.17 * s, .02], [.2 * s, .07 * s], [.15 * s, .14 * s], [0, .17 * s]], 12, { sx: 1.15 }); B.ball(f2, .13 * s, .02, .11 * s, .085 * s, 9, { sy: .85 }); for (const q of [-1, 1]) B.at(.13 * s + q * .05 * s, .13 * s, .1 * s, q * .4, () => B.lathe(f, 0, 0, 0, [[.03 * s, 0], [.022 * s, .035 * s], [0, .075 * s]], 5), 1, .2, q * -.3); B.tube(f2, [[-.2 * s, .05 * s, 0], [-.16 * s, .05 * s, .17 * s], [0, .05 * s, .23 * s], [.12 * s, .04 * s, .21 * s]], (t) => (.045 - .02 * t) * s, 6); for (const q of [-1, 1]) B.box(K.ink, .13 * s + q * .032 * s, .085 * s, .188 * s, .022 * s, .004, .004); }); B.spot('cat', x, y, z); }
-Object.assign(P, stoves(T, { box, flame, halo, circle, tint, pl, cushion, dial }));
+/** Fire, pot and logs for hearths that stand somewhere else than in a stove. */
+export const hearth = {};
+Object.assign(P, stoves(T, { box, flame, halo, circle, tint, pl, cushion, dial, hearth, facing }));

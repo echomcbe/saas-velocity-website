@@ -1,3 +1,8 @@
+# STATE 24 December: PAUSED, waits for the coordinator's word. Not finished.
+# NEXT (order of the person): body first. Plain grey head and body, beautiful and well proportioned WITHOUT coat, moon and surf; only then colour and magic.
+# Known: the body is a plain tube, the brow bulges over the eye, the snout ends in a thick knob, the mouth line is too broad at the front.
+# Learnt in the running game: a hem weighted to the arm bones makes the game take the arms for legs (plan biped, arm jumps 150 degrees). Now the lower coat hangs on fall1, fall2: plan flipper.
+# Surf on the bone root was not to be seen in the game. The last edit (surf and hem on hips, longer hand-over from arm to fall, softer collar against the spike at the neck) is NOT built and NOT tested; the glb in work/fairy_07_new is from before it.
 """FAIRY 7. SELKARINE, the Pearl Diver of the Cliffs. Size 2.8 m.
 IDEA: a leopard seal that rises upright out of the dark and wears the whole night sea as a coat: harbour lights shine in the lining, the hem breaks on the ground as real waves with claws of foam, and over the long nose hovers the moon, which came along as a pearl.
 STORY: hide the coat and the sea must stay with you. Nobody has dared to for a hundred years.
@@ -85,20 +90,20 @@ out = unit3((hem - V(0, 0, -.1)) * V(1, 0, 1)); siz = .30 + .85 * (.5 + .5 * np.
 for j in range(n):
     a, z, o, q = top[j], hem[j], out[j], siz[j] * .62; back = V(0, 0, -.16) * np.exp(-(u[j] / .35) ** 2); C = catmull([a, lerp(a, z, .22) - o * .03 + back * .2, lerp(a, z, .52) - o * .10 + back * .1, lerp(a, z, .82) - o * .07, z, z + o * .13 * q + up * .03 * q, z + o * .22 * q + up * .18 * q, z + o * .31 * q + up * .34 * q, z + o * .47 * q + up * .38 * q, z + o * .62 * q + up * .27 * q], 200); P[:, j] = even(C, m)
 v = np.linspace(0, 1, m)[:, None]; fold = (.045 * np.sin(u * 30 + 1.2 * np.sin(u * 9)) + .022 * np.sin(u * 67 + 2)) * smooth(.04, .5, v) * smooth(1.02, .72, v) * smooth(.0, .08, u); P = P + out[None] * fold[..., None]; P[..., 1] = np.maximum(P[..., 1], .012)
-N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N = unit3(N); N = N * np.sign((N * out[None]).sum(-1).mean()); hw = smooth(.10, .30, u)[None] * np.ones((m, 1)); el = smooth(.42, .62, u)[None] * np.ones((m, 1)); tl = smooth(.42, .85, v) * (1 - hw); sl = smooth(.22, .55, v) * (1 - hw) - tl
-av = 1 - smooth(.16, .52, v); hr = .75 * smooth(.62, .92, v); fv = hw * (1 - av)
+N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N = unit3(N); N = N * np.sign((N * out[None]).sum(-1).mean()); hw = smooth(.03, .56, u)[None] * np.ones((m, 1)); el = smooth(.40, .74, u)[None] * np.ones((m, 1)); tl = smooth(.42, .85, v) * (1 - hw); sl = smooth(.22, .55, v) * (1 - hw) - tl
+av = 1 - smooth(.14, .92, v); hr = .75 * smooth(.62, .92, v); fv = hw * (1 - av)
 for z, q in ((1, 'fall1'), (-1, 'fall2')): B(q, 'chest', V(z * .80, 1.12, .12))
-for z, q, fb_ in ((1, 'R', 'fall1'), (-1, 'L', 'fall2')): S.sheet('sea' + q, P * V(z, 1, 1), N * V(z, 1, 1), v, (u[None] * 2 - 1) * z, [('root', hr), ('chest', ((1 - hw) - tl - sl) * (1 - hr)), ('spine', sl.clip(0) * (1 - hr)), ('hips', tl * (1 - hr)), (fb_, fv * (1 - hr)), ('fa' + q, hw * av * (1 - el) * (1 - hr)), ('fb' + q, hw * av * el * (1 - hr))])
+for z, q, fb_ in ((1, 'R', 'fall1'), (-1, 'L', 'fall2')): S.sheet('sea' + q, P * V(z, 1, 1), N * V(z, 1, 1), v, (u[None] * 2 - 1) * z, [('hips', hr), ('chest', ((1 - hw) - tl - sl) * (1 - hr)), ('spine', sl.clip(0) * (1 - hr)), ('hips', tl * (1 - hr)), (fb_, fv * (1 - hr)), ('fa' + q, hw * av * (1 - el) * (1 - hr)), ('fb' + q, hw * av * el * (1 - hr))])
 # the surf runs out over the ground in front of her
 nf, mf_ = 105, 16; xf = np.linspace(-1, 1, nf); E_ = catmull([V(0, 0, -1.40), V(.62, 0, -1.18), V(1.06, 0, -.66), V(1.26, 0, -.05), V(1.24, 0, .62), V(.98, 0, .98), V(.52, 0, 1.18), V(0, 0, 1.24), V(-.52, 0, 1.18), V(-.98, 0, .98), V(-1.24, 0, .62), V(-1.26, 0, -.05), V(-1.06, 0, -.66), V(-.62, 0, -1.18), V(0, 0, -1.40)], nf); cr = .035 + .20 * (.5 + .5 * np.sin(xf * 13 + 1.1)) ** 1.6 + .03 * np.sin(xf * 41); cr = .012 + (cr - .012) * smooth(-.10, .55, E_[:, 2]); PF = np.zeros((mf_, nf, 3))
 for j in range(nf): o = unit(E_[j] - V(0, 0, -.25)); e0 = E_[j] + o * .09 * np.sin(xf[j] * 9 + 2); a = V(0, .060, -.25) + o * .02; q = cr[j]; PF[:, j] = even(catmull([a, lerp(a, e0, .5) + up * (.060 + .018 * np.sin(xf[j] * 23)), lerp(a, e0, .86) + up * (.045 + .10 * q), e0 + up * (.02 + .30 * q), e0 + o * .22 * q + up * (.02 + .85 * q), e0 + o * .62 * q + up * (.02 + .95 * q), e0 + o * .95 * q + up * (.02 + .60 * q)], 120), mf_)
-NF = unit3(np.cross(np.gradient(PF, axis=1), np.gradient(PF, axis=0))); NF = NF * np.sign(NF[4, nf // 2, 1]); S.sheet('surf', PF, NF, np.linspace(0, 1, mf_)[:, None], xf[None], 'root')
+NF = unit3(np.cross(np.gradient(PF, axis=1), np.gradient(PF, axis=0))); NF = NF * np.sign(NF[4, nf // 2, 1]); S.sheet('surf', PF, NF, np.linspace(0, 1, mf_)[:, None], xf[None], 'hips')
 # torn foam leaves every crest and falls, spray above it
 g = np.random.default_rng(9); shred = lambda p, o, L, w, bn, mir: S.ribbon('foam', catmull([p - o * .10 * L, p + o * .22 * L + up * .05 * L, p + o * .42 * L - up * .02 * L, p + o * .56 * L - up * .16 * L], 6), unit(up + o * .4), np.array([1., 1.3, 1.5, 1.5, 1.3, 1.1]) * w, bn, cup=.35, k=3, mirror=mir)
 for j in range(1, n - 1, 2):
-    q = siz[j]; o = unit(out[j] + V(-out[j][2], 0, out[j][0]) * g.uniform(-.45, .45)); bn = 'root'; shred(P[-3, j], o, .26 * q * g.uniform(.6, 1.4), .036 * (.5 + q), bn, True)
+    q = siz[j]; o = unit(out[j] + V(-out[j][2], 0, out[j][0]) * g.uniform(-.45, .45)); bn = 'hips'; shred(P[-3, j], o, .26 * q * g.uniform(.6, 1.4), .036 * (.5 + q), bn, True)
     if j % 6 == 1: [S.card('mist', (P[-6, j] + o * .10 + up * .10) * V(z, 1, 1), .20 * q, bn, dirs=((o[0] * z, .3, o[2]),)) for z in (1, -1)]
-for j in [q for q in range(5, nf - 5, 4) if E_[q, 2] > .2]: o = unit(E_[j] - V(0, 0, -.25)); shred(PF[-3, j], o, .9 * cr[j] + .05, .03 + .12 * cr[j], 'root', False)
+for j in [q for q in range(5, nf - 5, 4) if E_[q, 2] > .2]: o = unit(E_[j] - V(0, 0, -.25)); shred(PF[-3, j], o, .9 * cr[j] + .05, .03 + .12 * cr[j], 'hips', False)
 # whiskers: long, silver, they feel every ship
 for i in range(7): a = i / 6; p = h(.060, -.050 - .026 * (i % 2), .48 + .085 * a); d = unit(V(1., -.35 + .30 * (i % 2), .10 + .55 * a)); L = (.30 + .10 * np.sin(PI * a)) * H; S.tube('whisk', catmull([p, p + d * L * .5 + V(0, .02, 0), p + d * L + V(0, -.06, -.03)], 12), np.linspace(1., .15, 12) * .0026, 'head', seg=4, mirror=True)
 # ================================================================ skin: ink above, cold silver below, leopard spots

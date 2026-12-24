@@ -449,15 +449,15 @@ def strand(p, tgt, l, w, bone, to):
     to.extend(ST[-1:]); del ST[-1:]
 under = lambda p: 'chest' if p[2] > -.04 else 'spine' if p[2] > -.24 else 'hips'
 def neck_at(th, q):   # a thick neck from the back of the skull into the ring
-    a = np.radians(th); under_ = max(0., -np.sin(a)) ** 3; return ring(th, lerp(.22, .50 - .15 * under_, q ** .8), lerp(.07, -.13, q))
+    a = np.radians(th); under_ = max(0., -np.sin(a)) ** 3; return ring(th, lerp(.22, .43 - .12 * under_ - .04 * max(0., -np.sin(a)), q ** .8), lerp(.05, -.18, q))
 for k in range(300):
     th = 360. * k / 300 + R1.uniform(-6, 6); q0 = R1.uniform(.10, .55); tu = R1.uniform(18, 34); l = R1.uniform(.40, .65)
-    P = [neck_at(th - tu * j / 3, min(1.12, q0 + l * j / 3)) + RN * (.008 + .030 * np.sin(np.pi * j / 3.4)) for j in range(4)]
+    P = [neck_at(th - tu * j / 3, min(.98, q0 + l * j / 3)) + RN * (.004 + .016 * np.sin(np.pi * j / 3.4)) for j in range(4)]
     stroke(P, .013 * J(.3), RN, ['head', 'neck', 'chest'], False, prof=([0, .2, .55, 1], [.6, 1., .65, .03]), cross=0., kind=int(R1.integers(4)), m=7, nc=2); (HR if k % 3 == 0 else HA).extend(ST[-1:]); del ST[-1:]
 for sg in (1, -1):   # cheek and jaw tufts, already drawn round with the storm
-    for k in range(32):
+    for k in range(24):
         y_, z_ = R1.uniform(-.19, -.02), R1.uniform(-.05, .08)
-        p0, n = K.hit(h(0, y_, z_), V(sg, -.1, 0), .6); th0 = float(np.degrees(np.arctan2((p0 - RC) @ RGW, p0[0]))); e_ = ring(th0 - R1.uniform(20, 46), R1.uniform(.43, .53), R1.uniform(-.12, -.05))
+        p0, n = K.hit(h(0, y_, z_), V(sg, -.1, 0), .6); th0 = float(np.degrees(np.arctan2((p0 - RC) @ RGW, p0[0]))); e_ = ring(th0 - R1.uniform(20, 46), R1.uniform(.39, .45), R1.uniform(-.14, -.08))
         stroke([p0 - n * .014, p0 + n * .050 + V(0, 0, -.05), lerp(p0, e_, .66) + n * .045, e_], (.021 if k % 3 == 0 else .013) * J(.25), unit(RN + n * .4), ['head', 'head', 'neck', 'chest'], False, prof=([0, .18, .5, 1], [.75, 1., .62, .02]), cross=0., kind=int(R1.integers(4)), m=11, nc=3); (HR if k % 2 else HA).extend(ST[-1:]); del ST[-1:]
 def ruff_part(bn, bi, one, S, Z=512):
     na, nq = 37, 6; v = np.array([neck_at(360. * i / (na - 1), q) for q in np.linspace(0, 1, nq) for i in range(na)])

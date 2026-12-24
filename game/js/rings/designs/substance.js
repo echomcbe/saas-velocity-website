@@ -74,10 +74,10 @@ export const U = { uT: { value: 0 }, uN: { value: null }, uEng: { value: null },
 const VERT_HEAD = /* glsl */`
 attribute vec4 aC, aM, aK, aSpin; attribute vec3 aPiv; uniform float uT, uStill;
 varying vec3 vP; varying vec4 vC, vM; varying vec2 vT; flat varying vec4 vK; varying float vS;
-// the length of the axis says which motion: 1 turns, 2 hovers, 3 sways, 4 drips, 5 is a lid, 6 beats; what is over the whole number is how far
+// the length of the axis says which motion: 1 turns, 2 hovers, 3 sways, 4 drips, 5 is a lid, 6 beats, 7 runs along a part of a circle and starts again; what is over the whole number is how far
 vec3 turnV(vec3 v, vec3 k, float a){ float c=cos(a),s=sin(a); return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c); }
-vec3 spinV(vec3 v){ float l=length(aSpin.xyz); if(l<.1) return v; float m=floor(l+.002); vec3 k=aSpin.xyz/l; if(m<1.5) return turnV(v,k,uT*uStill*aSpin.w); if(m>2.5&&m<3.5) return turnV(v,k,(l-m)*uStill*sin(uT*aSpin.w+aPiv.x*3.1+aPiv.y*5.3)); return v; }
-vec3 moveV(vec3 v){ float l=length(aSpin.xyz); if(l<.1) return v; float m=floor(l+.002), a=max(0.,l-m), p=uT*aSpin.w+aPiv.x*3.1+aPiv.y*5.3; vec3 k=aSpin.xyz/l; if(m<1.5||(m>2.5&&m<3.5)) return spinV(v); if(m<2.5) return v+k*a*uStill*sin(p); if(m<4.5){ float f=mix(.3,fract(p),uStill); return v*min(1.,f*6.)*min(1.,(1.-f)*5.)+k*a*2.*f*f; } if(m<5.5) return v-k*dot(k,v)*a*uStill*pow(.5-.5*cos(uT*aSpin.w),12.); return v*(1.+a*uStill*pow(.5+.5*sin(uT*aSpin.w),4.)); }
+vec3 spinV(vec3 v){ float l=length(aSpin.xyz); if(l<.1) return v; float m=floor(l+.002); vec3 k=aSpin.xyz/l; if(m<1.5) return turnV(v,k,uT*uStill*aSpin.w); if(m>2.5&&m<3.5) return turnV(v,k,(l-m)*uStill*sin(uT*aSpin.w+aPiv.x*3.1+aPiv.y*5.3)); if(m>6.5) return turnV(v,k,(l-m)*6.28318*mix(.5,fract(uT*aSpin.w),step(.5,uStill))); return v; }
+vec3 moveV(vec3 v){ float l=length(aSpin.xyz); if(l<.1) return v; float m=floor(l+.002), a=max(0.,l-m), p=uT*aSpin.w+aPiv.x*3.1+aPiv.y*5.3; vec3 k=aSpin.xyz/l; if(m<1.5||(m>2.5&&m<3.5)||m>6.5) return spinV(v); if(m<2.5) return v+k*a*uStill*sin(p); if(m<4.5){ float f=mix(.3,fract(p),uStill); return v*min(1.,f*6.)*min(1.,(1.-f)*5.)+k*a*2.*f*f; } if(m<5.5) return v-k*dot(k,v)*a*uStill*pow(.5-.5*cos(uT*aSpin.w),12.); return v*(1.+a*uStill*pow(.5+.5*sin(uT*aSpin.w),4.)); }
 vec3 flutter(vec3 p, vec3 n){ if(aK.w<1.) return p; float a=aK.w/255.*.16*uStill*min(uv.x*uv.x,1.); return p+n*a*sin(uT*(2.2+aK.w*.02)+aK.z*.37+uv.x*3.+p.x*2.)+vec3(a*.5*sin(uT*3.1+aK.z+uv.x*4.),0.,0.); }
 `;
 const FRAG = /* glsl */`

@@ -14,7 +14,7 @@ export const PLACES = [
 ];
 // ---- the Halo and what belongs to it, and the Ring Forge
 const H = HALO, halo = (id, o) => ({ id, file: 'halo', name: '', yaw: 0, y: null, x: H.x, z: H.z, ...o });
-PLACES.push(halo('halo', { key: 'ring', name: 'The Halo', r: 600, reach: 900, far: 1, grid: 1, gridN: 81, y: 90 }), halo('arena_halo', { key: 'arena', cls: 'halo', r: 110, reach: 900, y: 90 }), halo('halo_gate', { key: 'gate', z: H.z + 398, r: 60, reach: 900, grid: 1, y: 90 }), halo('ringfoot', { key: 'foot', name: 'Ringfoot', x: 0, z: H.z + 517, r: 52, reach: 700, grid: 1 }), at(spot('forge'), { id: 'forge', name: 'The Ring Forge', cls: 'fire', file: 'forge', key: 'forge', r: 56, reach: 900, far: 1, grid: 1 }));
+PLACES.push(halo('halo', { key: 'ring', name: 'The Halo', r: 600, reach: 900, far: 1, grid: 1, gridN: 81, y: 90 }), halo('arena_halo', { key: 'arena', cls: 'halo', r: 110, reach: 900, y: 90, dig: [[0, 0, 20.5, .85, 5], [0, 0, 10, 0, 4]] }), halo('halo_gate', { key: 'gate', z: H.z + 398, r: 60, reach: 900, grid: 1, y: 90 }), halo('ringfoot', { key: 'foot', name: 'Ringfoot', x: 0, z: H.z + 517, r: 52, reach: 700, grid: 1 }), at(spot('forge'), { id: 'forge', name: 'The Ring Forge', cls: 'fire', file: 'forge', key: 'forge', r: 56, reach: 900, far: 1, grid: 1 }));
 // ---- the floating islands: one model for all, bridges between them, brooks that fall into the clouds
 const isle = (id) => ISLES.find((q) => q.id === id), FAR_ONLY = { id: 'isles', name: 'The Skyshards', file: 'isles', key: 'all', x: 0, z: 0, y: 0, r: 0, yaw: 0, far: 1, only: 1 };
 /** Bridge between two islands (or from a point of the land), from rim to rim. */

@@ -5,7 +5,8 @@ import { clean as bonds } from './bond.js';
 import { GEAR } from './bag.js';
 import { WARDROBE, START, owned0, fit } from './wardrobe.js'; import { clean, rags, START_WORN } from './tatter.js';
 import { ISLE } from './isle.js';
-const KEY = 'homeisuphill.v1' + (ISLE.main ? '' : '.' + ISLE.id), int = (v, d, lo = 0, hi = 1e9) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
+export const KEY = 'homeisuphill.v1' + (ISLE.main ? '' : '.' + ISLE.id);
+const int = (v, d, lo = 0, hi = 1e9) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
 export const fresh = () => ({ seen: false, at: null, open: 0, done: 0, photos: [], skill: { reach: 0, breath: 0, warmth: 0 }, points: 0, lanterns: 0, bestRun: 0, told: [], daily: {}, streak: 0, music: true, sound: true, calm: false, look: 0, slow: 0, jacket: 0, me: null, own: owned0(), on: { ...START }, worn: { ...START_WORN }, level: 0, xp: 0, trip: freshTrip() });
 // A save too broken to read is put aside, and the game still starts.
 export function load() { try { return read(); } catch (e) { console.warn('save', e); try { localStorage.setItem(KEY + '.bad', localStorage.getItem(KEY)); } catch (e2) { /* no room */ } return fresh(); } }

@@ -71,17 +71,26 @@ def light_of(lines, step=.0012):   # -> f(points n x 2): core 0..1, distance to 
     Q = np.vstack(o); T = cKDTree(Q[:, :2])
     def f(P): d, j = T.query(P, k=4, workers=2); w = Q[j, 2]; return np.max(smooth(1.25, .55, d / w), 1), d[:, 0], w[:, 0]
     return f
-def bolt_tip(seed, col='#4f8cff', edge='#7fb4ff', a0=.30, asp=.30):   # the last third of a flight feather: clear vane, one real bolt in it. v: 0 where it leaves the plumage
+def bolt_tip(seed, col='#4f8cff', edge='#7fb4ff', a0=.30, asp=.30, fade=False):   # the last third of a flight feather: clear vane, one real bolt in it. v: 0 where it leaves the plumage
     L = light_of(storm_tree(seed, (0., -.02), (.01, .97), .0125, 5, .055, .34, 1), .002)
     def f(u, v):
-        x = (u * 2 - 1); prof = np.interp(v, [0, .35, .7, .9, 1], [1., .96, .70, .36, .03]); r_ = np.abs(x) / np.maximum(prof, .02); ins = smooth(1.0, .93, r_); core, d, w = L(np.c_[x * asp * .5, v]); near = np.exp(-(d / .022) ** 1.2) * ins; core = core * ins; rim = np.exp(-((r_ - .94) / .05) ** 2) * ins
-        c = mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim); c = mix(c, hexc('#eaf4ff'), near * .7); c = mix(c, hexc('#ffffff'), core); a = np.max([ins * a0 * (1 - .4 * v), rim * .55, near * .62, core], 0) * smooth(0, .16, v); return c, hexc(col)[None] * (.22 * ins)[:, None] + hexc('#d8eaff')[None] * np.maximum(core, near * .45)[:, None], a
+        x = (u * 2 - 1); prof = np.interp(v, [0, .35, .7, .9, 1], [1., .96, .70, .36, .03]); r_ = np.abs(x) / np.maximum(prof, .02); ins = smooth(1.0, .93, r_); core, d, w = L(np.c_[x * asp * .5, v]); near = np.exp(-(d / .022) ** 1.2) * ins; core = core * ins; rim = np.exp(-((r_ - .94) / .05) ** 2) * ins; film = smooth(.62, .10, v) * smooth(1., .55, r_) if fade else 1.; rim = rim * (smooth(.40, .05, v) if fade else 1.)
+        c = mix(np.tile(hexc(col), (len(u), 1)), hexc(edge), rim); c = mix(c, hexc('#eaf4ff'), near * .7); c = mix(c, hexc('#ffffff'), core); a = np.max([ins * a0 * (1 - .4 * v) * film, rim * .55, near * .62, core], 0) * smooth(0, .16, v); return c, hexc(col)[None] * (.22 * ins * film)[:, None] + hexc('#d8eaff')[None] * np.maximum(core, near * .45)[:, None], a
     return f
 def tip(K, F, name, p, d, n, L, w, bone, a=.62, b=1.25, bend=.03, side=0., mirror=True):   # the clear end on a K.leaf with the same numbers
     d = unit(V(*d)); n = np.asarray(n, float); n = unit(n - d * (d @ n)); q = np.cross(d, n); s_ = np.linspace(a, b, 11); C = np.asarray(p, float) + d * (s_ * L)[:, None] + n * (bend * L * s_ ** 2)[:, None] + q * (side * L * s_ ** 2)[:, None] + n * .0015; X = np.linspace(-1, 1, 5); F.pane(name, C[:, None] + q * (X[None] * w)[..., None], None, bone, mirror)
 
 # ------------------------------------------------------------ a living coat: small lying feathers with a soft point, 8 or 12 triangles each, sorted by bone. x carries a shade of its own for every feather (whole part) and the way across (rest)
 n_ = len
+COAT = []
+def soften():
+    """The small lying feathers take their joints from the skin right under them, not from one hard bone: no crack between head, neck and breast when the bird turns."""
+    import electric_a_kit as E
+    wg = E.kit_.write_glb
+    def write(path, bones, parts, *a, **k):
+        q = parts[0]; v, w = np.asarray(q['v']), np.array(q['w'], np.float32); C = np.vstack(COAT); mine = cKDTree(C).query(v, workers=2)[0] < 2e-5; sv, sf = SKIN_K[0].mesh[:2]; ix = np.unique(np.asarray(sf)); ix = ix[~mine[ix]]; d, j = cKDTree(np.asarray(sv)[ix]).query(v[mine], k=4, workers=2); u = 1 / (d + .004); u /= u.sum(1, keepdims=True); W = (w[ix[j]] * u[..., None]).sum(1); nm = [b_[0] for b_ in bones]; W[:, nm.index('head')] += W[:, nm.index('jaw')]; W[:, nm.index('jaw')] = 0; top = np.sort(W, 1)[:, -4][:, None]; W = np.where(W >= top, W, 0); W /= W.sum(1, keepdims=True); k_ = (smooth(-.06, .03, SKIN_K[0].hp(v[mine])[:, 2]) * w[mine][:, nm.index('head')])[:, None]; w[mine] = W * (1 - k_) + w[mine] * k_; q['w'] = w; print('soft feathers', int(mine.sum())); return wg(path, bones, parts, *a, **k)
+    E.kit_.write_glb = write
+SKIN_K = []
 def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False, eye=None, sit=.035, camber=.10):
     if not n_(P): return 0
     if eye is not None:      # no feather may lie over the eye
@@ -89,6 +98,7 @@ def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=T
     g = np.random.default_rng(seed); n = len(P); D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None] + g.normal(0, .10, (n, 3))); D = unit3(D - N * (D * N).sum(1)[:, None]); Q = np.cross(D, N); L = np.array([size(p) for p in P]) * g.uniform(.85, 1.15, n); t, W = (np.array([0, .60, 1.]), np.array([.85, 1., .22])) if lean else (np.array([0, .42, .80, 1.]), np.array([.74, 1., .84, .16])); m_ = len(t); E_ = 1 + g.uniform(-.07, .07, (n, m_, 3)); S_ = g.uniform(-.10, .10, n); x = np.array([-1., 0, 1]); sh = g.integers(0, 8, n)
     v = P[:, None, None] + D[:, None, None] * (t[None, :, None] * L[:, None, None])[..., None] + Q[:, None, None] * (W[None, :, None] * x[None, None] * E_ * (L * wide)[:, None, None] + (S_ * L)[:, None, None] * t[None, :, None] ** 2)[..., None] + N[:, None, None] * ((lift * t[None, :, None] + sit - camber * np.abs(x)[None, None] * W[None, :, None]) * L[:, None, None])[..., None]
     f = gridf(m_, 3); e = v[0].reshape(-1, 3)[f[1]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ N[0] > 0 else f[:, ::-1]; bn = np.array([bone(p) for p in P])
+    COAT.append(v.reshape(-1, 3)); COAT.append(v.reshape(-1, 3) * V(-1, 1, 1)); SKIN_K[:] or (SKIN_K.append(K), soften())
     for b_ in np.unique(bn): i = np.nonzero(bn == b_)[0]; m = len(i); F.mesh(v[i].reshape(-1, 3), (f[None] + np.arange(m)[:, None, None] * 3 * m_).reshape(-1, 3), pal, np.tile(np.repeat(t, 3), m), (sh[i][:, None, None] + .999 * np.abs(x)[None, None] * np.ones((1, m_, 1))).reshape(-1), str(b_), mirror)
     return n
 def living(base, hem=.16, root=.24, glow=None):   # colour of a lay() coat: base(P) -> colour, each feather a little different, darker at the root, soft pale hem, fine barbs

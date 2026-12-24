@@ -10,7 +10,7 @@ DIFFERS: the only flier of open air in the class; no hard edge anywhere; one win
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from ice_a_kit import *
 K = Frost('ice_08'); S = K.film; b = K.b; B = b.bone; rg = np.random.default_rng(8); tn = K.tint
-tn('cov', ['#7f8cf0', '#cfe0ff', '#ffffff'], barbs=.25, under=.30, edgec='#ffffff'); tn('cov2', ['#b9c6fa', '#ffffff', '#ffffff'], barbs=.2, under=.28); tn('arm', ['#9fb4f6', '#d3e0ff'])
+tn('cov', ['#7f8cf0', '#cfe0ff', '#ffffff'], barbs=.25, under=.30, edgec='#ffffff'); tn('cov2', ['#b9c6fa', '#ffffff', '#ffffff'], barbs=.2, under=.28); tn('dn0', ['#8fa4f2', '#d6e2ff', '#fbfdff', '#ffffff'], barbs=.35, under=.34); tn('dn1', ['#7f93ee', '#c3d5fe', '#f0f6ff', '#ffffff'], barbs=.35, under=.36); tn('dn2', ['#7d80ea', '#b4c4fb', '#dfe9ff', '#f6faff'], barbs=.35, under=.36); tn('arm', ['#9fb4f6', '#d3e0ff'])
 tn('ice', ['#6f8cf2', '#a9d4ff', '#eafaff', '#ffffff'], glow=(.06, .40), rough=.4); tn('ice2', ['#4a3fc4', '#8a86f4', '#cfe6ff'], glow=(.03, .25), rough=.4); tn('beak', ['#e6f8ff', '#a6dcf6', '#5d9fe4', '#3f6fd0'], rough=.35); tn('g0', ['#e9cd7e', '#f6e2a4', '#fdf3d2'], barbs=.2, under=.10, glow=(.12, .10)); tn('g1', ['#f3e4b8', '#fdf6de', '#ffffff'], barbs=.2, under=.08, glow=(.10, .08)); tn('v0', ['#e9dff0', '#fdf2cf', '#fffdf6'], barbs=.2, under=.08, glow=(.12, .06)); tn('v1', ['#dfe5ff', '#fbfcff', '#ffffff'], barbs=.2, under=.20, glow=(.04, .04)); tn('v2', ['#8f9cf0', '#dbe5ff', '#ffffff'], barbs=.25, under=.25); tn('v3', ['#5a55d8', '#9fb0fa', '#eef4ff'], barbs=.25, under=.25); tn('claw', ['#4a3a90', '#1c1440'], rough=.45); tn('lid', ['#f3e8c8', '#fbf4e0', '#fdfaf0', '#ffffff'])
 YAW = -.60; AZ = rad(30); r_, f_ = V(np.cos(AZ), 0, -np.sin(AZ)), V(np.sin(AZ), 0, np.cos(AZ)); cy, sy = np.cos(-YAW), np.sin(-YAW)
 def I(x, y, z): w = r_ * x + Y_ * y + f_ * z; return V(cy * w[0] + sy * w[2], w[1], -sy * w[0] + cy * w[2])      # picture frame (right, up, near) -> model before the body is turned
@@ -63,11 +63,12 @@ def wind(p, d0, L, bend=(.05, .75), m=9, wob=.10, up=0., wd=None):
     return np.array(P)
 def sail(name, p, d0, L, w, side, bone, cup=.22, wave=.10, **k):
     C = wind(p, d0, L, **k); m = len(C)
-    if bone in ('waL', 'waR'): g_ = np.tile(smooth(.34, .10, np.maximum(field(A8, C), 0))[:, None], (1, 3)); bone = [('chest', g_), (bone, 1 - g_)]      # what lies in the snow of the body stays with the body when the wing opens
-    S.ribbon(name, C, side, w * np.interp(np.linspace(0, 1, 8), [0, .15, .5, 1], [.30, .95, 1.2, 1.35]), bone, n=3, cup=cup, wave=wave, ph=rg.uniform(0, 6))
+    if bone in ('waL', 'waR'): g_ = np.tile(smooth(.10, .0, np.maximum(field(A8, C), 0))[:, None], (1, 3)); bone = [('chest', g_), (bone, 1 - g_)]      # what lies in the snow of the body stays with the body when the wing opens
+    soft = bone in ('chest', 'neck', 'head', 'spine')      # on the body each strand is a soft curved feather that runs out to a point
+    S.ribbon(name, C, side, w * np.interp(np.linspace(0, 1, 8), [0, .15, .5, .8, 1], [.35, .85, 1.0, .75, .08] if soft else [.30, .95, 1.2, 1.3, 1.35]), bone, n=5 if soft else 3, cup=.42 if soft else cup, wave=wave, ph=rg.uniform(0, 6))
 def wing(sd, pts, dirs, lens, near):
     """Arm of down, two rows of true feathers at the shoulder, everything else torn snow, in three layers: deep shadow, blue, white on top."""
-    AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'w{q}{sd}' for q in 'abc']; U0, U1, U2 = (.09, .30, .62) if near else (.34, .54, .76); B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[int(U1 * 100)]); B(nm[2], nm[1], AC[int(U2 * 100)]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < U1 else nm[1] if u < U2 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
+    AC = catmull([I(*p) for p in pts], 101); AT = unit3(np.gradient(AC, axis=0)); kn = np.linspace(0, 1, len(dirs)); DV = pch(kn, [unit(I(*q)) for q in dirs]); LV = pch(kn, lens); nm = [f'w{q}{sd}' for q in 'abc']; U0, U1, U2 = (.05, .30, .62) if near else (.05, .36, .66); B(nm[0], 'chest', AC[int(U0 * 100)]); B(nm[1], nm[0], AC[int(U1 * 100)]); B(nm[2], nm[1], AC[int(U2 * 100)]); wb = lambda u: 'chest' if u < U0 else nm[0] if u < U1 else nm[1] if u < U2 else nm[2]; at = lambda u: AC[int(np.clip(u, 0, 1) * 100)]; tg = lambda u: AT[int(np.clip(u, 0, 1) * 100)]
     def nrm(u): d = DV(u); n = unit(np.cross(tg(u), d)); return n if n @ I(0, .1, 1) > 0 else -n
     for i in range(4): s_ = slice([0, int(U0 * 100) - 2, int(U1 * 100) - 2, int(U2 * 100) - 2][i], [int(U0 * 100) + 2, int(U1 * 100) + 2, int(U2 * 100) + 2, 101][i]); K.rope(AC[s_], np.interp(np.linspace(0, 1, 101)[s_], [0, .3, .7, 1], [.070, .046, .030, .006]), 'arm', ['chest', *nm][i], seg=9, mirror=False, t=np.linspace(0, 1, 101)[s_])
     for nme, n_, kl, w, off, back, da0 in (('deep', 15, 1.02, .150, -.055, .0, .06), ('ultra', 17, 1.0, .135, -.022, .0, .0), ('ultra', 9, .84, .10, .004, -.01, .02), ('white2', 17, .92, .125, .014, -.01, -.03), ('white', 16, .60, .115, .040, -.02, -.02), ('white', 15, .34, .100, .062, -.03, .02)):
@@ -82,7 +83,7 @@ def wing(sd, pts, dirs, lens, near):
         n2 = 17 if near else 13
         for i in range(n2):
             u = float(np.clip((i + .5 * (k % 2) + rg.uniform(-.12, .12)) / (n2 - .5), 0, .97)); n = nrm(u); lead = -unit(DV(u) - tg(u) * (DV(u) @ tg(u))); q = np.cross(tg(u), lead); q = q if q @ n > 0 else -q; o = lead * np.cos(rad(bt)) + q * np.sin(rad(bt)); tw = (q * np.cos(rad(bt)) - lead * np.sin(rad(bt))) * np.sign(bt or rg.normal())
-            p = at(u) + o * (rad_(u) * .96); bn = 'chest' if float(field(A8, p[None])[0]) < .06 else wb(u); K.quill(p, unit(tg(u) + tw * .42 + o * .07), o, lerp(.21, .11, u) * rg.uniform(.9, 1.15), lerp(.046, .024, u), ('cov2', 'cov2', 'cov')[(i + k) % 3], bn, 'cov', bend=-.12, camber=.45, m=6, nx=3, mirror=False)
+            p = at(u) + o * (rad_(u) * .96); bn = 'chest' if float(field(A8, p[None])[0]) < .0 else wb(u); K.quill(p, unit(tg(u) + tw * .42 + o * .07), o, lerp(.21, .11, u) * rg.uniform(.9, 1.15), lerp(.046, .024, u), ('dn0', 'dn1', 'dn0', 'dn2')[(i + k) % 4], bn, 'cov', bend=-.26, camber=.62, side=rg.normal(0, .10), m=7, nx=5, mirror=False)
     if not near:
         for k, (n_, L, w, pl, off) in enumerate(((9, .30, .052, 'cov', .058), (9, .20, .044, 'cov2', .066))):
             for sg in (1, -1):
@@ -91,16 +92,17 @@ def wing(sd, pts, dirs, lens, near):
         if near and i % 3 == 1: continue
         u = (i + .5) / 30.; n = nrm(u); lead = -unit(DV(u)); sail(('white', 'white2', 'ultra')[i % 3], at(u) + lead * (-.02 if near else lerp(.10, .03, u)) + n * (.02 if i % 2 else -.03), unit(tg(u) * -.15 + n * (.16 if i % 2 else -.16) + DV(u)), LV(u) * rg.uniform(.30, .62), lerp(.085, .042, u) * (.55 if near else 1), tg(u), wb(u), bend=(.2, .9))
     for i in range(0 if near else 6): u = i / 5. * .30 + .01; n = nrm(u); lead = -unit(DV(u)); K.quill(at(u) + lead * lerp(.085, .02, u), unit(tg(u) + lead * .12), unit(lead + n * .6), .22 * lerp(1, .7, u), .050, 'cov2', wb(u), 'shard', bend=-.10, camber=.45, m=7, nx=3, mirror=False)
-wing('R', [(.12, 1.44, .22), (.46, 1.32, .52), (.62, 1.10, .84), (.20, .95, 1.08), (-.44, .96, 1.00), (-.86, 1.14, .74)], [(.55, -1, -.1), (.8, -1, -.05), (.75, -1, .10), (.75, -.9, .15), (.9, -.75, .1), (1., -.5, .05)], [.70, .90, 1.02, 1.10, 1.05, .80], True)
-wing('L', [(-.10, 1.50, -.18), (.10, 2.02, -.42), (.60, 2.38, -.66), (1.22, 2.50, -.86), (1.86, 2.34, -.98)], [(.55, -1, -.1), (.75, -.9, 0), (.9, -.55, 0), (1., -.25, 0), (1., .02, 0)], [.85, 1.15, 1.35, 1.35, .95], False)
+wing('R', [(.05, 1.36, .10), (.46, 1.32, .52), (.62, 1.10, .84), (.20, .95, 1.08), (-.44, .96, 1.00), (-.86, 1.14, .74)], [(.55, -1, -.1), (.8, -1, -.05), (.75, -1, .10), (.75, -.9, .15), (.9, -.75, .1), (1., -.5, .05)], [.70, .90, 1.02, 1.10, 1.05, .80], True)
+wing('L', [(-.05, 1.40, -.08), (.10, 2.02, -.42), (.60, 2.38, -.66), (1.22, 2.50, -.86), (1.86, 2.34, -.98)], [(.55, -1, -.1), (.75, -.9, 0), (.9, -.55, 0), (1., -.25, 0), (1., .02, 0)], [.85, 1.15, 1.35, 1.35, .95], False)
 # ================================================================ body and tail: snow lies on it like down at the breast and leaves it behind
 BL = line([(0, 1.50, .30), (0, 1.36, .16), (0, 1.24, -.06), (0, 1.14, -.30), T0], 60); BT = unit3(np.gradient(BL, axis=0))
 for r0 in range(1, 9):
     q = r0 / 8.; j = int(q * 59); T = BT[j]; u_ = unit(np.cross(T, X_)); u_ = u_ if u_[1] > 0 else -u_; n_ = 13
     for k in range(n_):
         a = TAU * (k + .5 * (r0 % 2)) / n_; o = u_ * np.cos(a) + X_ * np.sin(a); p, n = K.rays(BL[j], o, .5); p, n = p[0], n[0]; top = np.cos(a); bn = 'chest' if q < .4 else 'spine' if q < .7 else 'hips'
-        if q < .55: K.quill(p - n * .010, T + n * .16, n, .15 * rg.uniform(.85, 1.15), .030, 'cov2' if top > -.4 else 'cov', bn, 'cov', bend=-.05, camber=.25, m=7, nx=3, mirror=False)
-        if r0 >= 2: sail(('white', 'white2', 'ultra')[(k + r0) % 3] if top > -.35 or q < .5 else ('ultra', 'deep')[k % 2], p + n * .012, T + n * .22, lerp(.55, 1.15, q) * rg.uniform(.8, 1.2), .095, np.cross(n, T), bn if q < .9 else 'tail0', bend=(.15, .9), up=rg.uniform(-.15, .10))
+        if q < .60:
+            for z_ in range(2): p2, n2 = K.rays(BL[min(59, j + 4 * z_)], u_ * np.cos(a + z_ * PI / n_) + X_ * np.sin(a + z_ * PI / n_), .5); p2, n2 = p2[0], n2[0]; K.quill(p2 - n2 * .012, T + n2 * .30, n2, .25 * rg.uniform(.85, 1.15), .046 * rg.uniform(.9, 1.1), ('dn0', 'dn1', 'dn0', 'dn2')[(k + r0 + z_) % 4], bn, 'cov', bend=-.26, camber=.60, side=rg.normal(0, .10), m=8, nx=5, mirror=False)
+        if r0 >= 2 and (q > .5 or k % 3 == 0): sail(('white', 'white2', 'ultra')[(k + r0) % 3] if top > -.35 or q < .5 else ('ultra', 'deep')[k % 2], p + n * .012, T + n * .22, lerp(.55, 1.15, q) * rg.uniform(.8, 1.2), .045 if q < .6 else .085, np.cross(n, T), bn if q < .9 else 'tail0', bend=(.15, .9), up=rg.uniform(-.15, .10))
 for i in range(9): B(f'veil{i}', 'tail0' if i < 5 else 'wcL', T0) if i < 2 else None
 for i in range(7): a = TAU * i / 7; o = X_ * np.sin(a) + Y_ * np.cos(a); sail(('white2', 'ultra', 'deep')[i % 3], T0 + o * .05 + V(0, 0, .06), V(0, -.15, -1.) + o * .35, rg.uniform(1.0, 1.45), .13, np.cross(o, WD), f'veil{i % 2}', bend=(.05, .7), up=.05 * np.cos(a))
 for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), lerp(.5, -.8, (i * .38) % 1)); S.ribbon('mist', wind(p, WD, 1.15, wob=.14), Y_, .16, f'veil{i % 2}', n=5, cup=.2, wave=.15, ph=i)

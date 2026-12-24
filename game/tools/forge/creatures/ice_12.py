@@ -21,16 +21,17 @@ for j in range(6, 42, 3): b.cap('head' if j < 26 else 'neck', L[j], L[j + 3], .0
 b.ell('head', h(0, .010, -.02), [.030, .028, .026], .02)
 K.freeze()
 # the eyes: shallow bowls of night whose rim lies flush in the glass skin; a pale back closes them, a clear dome rounds them (drawn after the glass), so that no side shows a cup. A small star of real ice floats above the bottom
+def hull(P): y = np.asarray(P)[..., 1]; jy = np.interp(-y, -L[:46, 1], np.arange(46.)); return np.hypot(P[..., 0] - np.interp(jy, np.arange(121), L[:, 0]), P[..., 2] - np.interp(jy, np.arange(121), L[:, 2])) - np.interp(jy, np.arange(121), MR) + 9. * np.maximum(y - L[0, 1], 0)      # how far outside the glass skin of the head
 def skin(P, D, off=0.):  # moves the points P along D onto the glass skin (off = outwards)
-    P = np.asarray(P, float); sh = P.shape; P = P.reshape(-1, 3); s = np.full(len(P), .30); done = np.zeros(len(P), bool); LL = np.stack([np.interp(np.linspace(0, 45, 400), np.arange(121), L[:, q]) for q in range(3)], 1); RR = np.interp(np.linspace(0, 45, 400), np.arange(121), MR)
-    for _ in range(160): d = (np.linalg.norm((P + D * s[:, None])[:, None] - LL[None], axis=2) - RR[None] - off).min(1); s = s - .9 * np.maximum(d, 0.)
-    return (P + D * s[:, None]).reshape(sh)
+    P = np.asarray(P, float); lo, hi = np.zeros(P.shape[:-1]), np.full(P.shape[:-1], .30)
+    for _ in range(30): md = (lo + hi) / 2; o = hull(P + D * md[..., None]) > off; hi = np.where(o, md, hi); lo = np.where(o, lo, md)
+    return P + D * lo[..., None]
 def bowlp(t, x): c = R3(['#030722', '#061040', '#10237e', '#2f55c4', '#6c9fe4', '#a3d2f0', '#b4e0f6'], np.clip(t ** 1.35 + .05 * (nz(t, np.cos(x * PI), 3, 3, 5, 3) - .5) * smooth(.2, .7, t), 0, 1)); return c, np.ones(t.shape), c * (.26 + .16 * smooth(.6, 1., t))[..., None]
 def cupp(t, x): c = np.broadcast_to(hexc('#a9d8f4'), (*t.shape, 3)); return c, np.ones(t.shape), c * .22
-def domep(t, x): c = np.broadcast_to(hexc('#dff4ff'), (*t.shape, 3)); e_ = smooth(.70, .97, t) * smooth(1., .985, t); return c, np.clip(.05 + .30 * e_, 0, 1), c * (.10 * e_)[..., None]
+def domep(t, x): c = np.broadcast_to(hexc('#dff4ff'), (*t.shape, 3)); e_ = smooth(.70, .97, t) * smooth(1., .985, t); return c, np.clip(.04 + .16 * e_, 0, 1), c * (.05 * e_)[..., None]
 S.tex('bowl', 256, 256, bowlp, blend=False, rough=.9); S.tex('cup', 32, 32, cupp, blend=False, rough=.8); S.tex('dome', 128, 128, domep, rough=.12); tn('star', ['#d4f3ff', '#f4fdff', '#ffffff'], glow=(1.3, 1.1), rough=.4); domes = []
 for sg in (1, -1):
-    c_ = h(.086 * sg, .002, .0); D_ = unit(V(.24 * sg, .02, .97)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); rr, aa = np.meshgrid(np.linspace(0, 1, 12), np.linspace(-PI, PI, 33), indexing='ij'); rad_ = e1 * .058 * np.cos(aa)[..., None] + e2 * .066 * np.sin(aa)[..., None]
+    c_ = h(.081 * sg, .002, .0); D_ = unit(V(.24 * sg, .02, .97)); e1 = unit(np.cross(Y_, D_)); e2 = np.cross(D_, e1); rr, aa = np.meshgrid(np.linspace(0, 1, 12), np.linspace(-PI, PI, 33), indexing='ij'); rad_ = e1 * .058 * np.cos(aa)[..., None] + e2 * .066 * np.sin(aa)[..., None]
     F0 = skin(c_ + rad_ * rr[..., None], D_, -.003); u_ = rad_ / .062
     S.grid('bowl', F0 - D_ * (.023 * (1 - rr ** 2.2))[..., None], unit3((D_ - u_ * (.45 * rr ** 1.2)[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5, 'head')
     S.grid('cup', F0 - D_ * (.036 * (1 - rr ** 2) ** .6 + .0015)[..., None], unit3((-D_ * (1.02 - rr)[..., None] + u_ * rr[..., None]).reshape(-1, 3)).reshape(*rr.shape, 3), rr, aa / TAU + .5, 'head')
@@ -88,7 +89,7 @@ for sd, s_, pts in (('R', 1, [(.070, 1.415, .010), (.50, 1.620, -.120), (.84, 1.
     W_ = line([V(*p) * V(s_, 1, 1) for p in pts], 44); nm = [f'w{q}{sd}' for q in 'abc']; [B(q, 'chest' if i == 0 else nm[i - 1], W_[[0, 14, 28][i]]) for i, q in enumerate(nm)]; u = np.tile(np.linspace(0, 1, 44)[:, None], (1, 13)) + .06 * np.linspace(-1, 1, 13)[None] ** 2; ro_ = .40 if sd == 'L' else .24; hb = smooth(.02, .78, u); hc_ = .52 * smooth(.30, 1.05, u); ww = [('chest', smooth(ro_, .0, u)), (nm[0], (1 - hb) * (1 - smooth(ro_, .0, u))), (nm[1], hb * (1 - hc_) * (1 - smooth(ro_, .0, u))), (nm[2], hb * hc_ * (1 - smooth(ro_, .0, u)))]      # the bend runs through the whole wing
     for off in (0., .022): S.ribbon('petal', W_ + V(0, 0, off), V(-.22 * s_, .92, .32), [.13, .30, .40, .40, .32], ww, n=13, cup=.24, wave=.04)
 # ================================================================ two feelers that grow out of the head
-C = line([h(.075, .150, .040), h(.120, .300, .075), h(.190, .430, .070), h(.290, .500, .010), h(.360, .465, -.060)], 60); r0 = np.linalg.norm(C[:, None] - L[None, :45], axis=2) - MR[None, :45]; k0 = int(np.argmax(r0.min(1) > -.004)); C = line(list(C[k0::6]) + [C[-1]], 22); K.pair('fe', 'head', C[0]); K.rope(C, [.026, .029, .030, .029, .026, .023, .019, .016, .0135, .0115, .010, .0095, .009, .0095, .011, .012, .009, .002], 'feel', 'feR', seg=9, mirror=True)
+C = line([h(.075, .150, .040), h(.120, .300, .075), h(.190, .430, .070), h(.290, .500, .010), h(.360, .465, -.060)], 60); k0 = int(np.argmax(hull(C) > -.010)); C = line(list(C[k0::6]) + [C[-1]], 22); K.pair('fe', 'head', C[0]); K.rope(C, [.026, .029, .030, .029, .026, .023, .019, .016, .0135, .0115, .010, .0095, .009, .0095, .011, .012, .009, .002], 'feel', 'feR', seg=9, mirror=True)
 # ================================================================ coat and pose
 def m_lamp(A, N, q, P): d = HC - P; r = np.linalg.norm(d, axis=1); return smooth(.52, .12, r) * np.clip((N * d).sum(1) / r + .55, 0, 1), '#ff7566', .40
 def m_ice(A, N, q, P): fr = np.abs(noise3(P * V(1, .8, 1), 9., 4) - .5) * 2; return smooth(.07, .0, fr) * .55 * smooth(.10, -.02, q[:, 2]), '#ffffff', .05

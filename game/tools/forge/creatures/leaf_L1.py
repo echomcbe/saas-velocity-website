@@ -17,7 +17,7 @@ K.paint('inner', ['#ffb040', '#ffd87a', '#f0e07a'], glow=(.85, .35), rough=.8); 
 def gaze(P, N, t, x, c, e):          # an eye as old as the tree: its iris is the wood's own growth rings, a dark heart, and one small fixed point of light high in the ring
     r = 1 - np.clip((t - .5) * 2, 0, 1); an = noise3(N * 2.6, 1., 3) - .5; q = r + .030 * an; ring = smooth(.45, .90, .5 + .5 * np.sin(q * 165 + 4 * an)); fine = noise3(N * 26., 1., 2)
     I = ramp(['#ffd070', '#ffbe4c', '#ffa02e', '#e86c18', '#98380e', '#3a120c', '#10060a', '#0c050c'], np.clip((q - .05) / .36, 0, 1)); I = mix(I, I * V(.62, .34, .22), .66 * ring * smooth(.36, .26, q)) * (.90 + .20 * fine)[:, None]
-    h = smooth(.105, .050, q); I = mix(I, hexc('#34100a'), h); A = np.c_[np.abs(N[:, 0]), N[:, 1:]]; s_ = smooth(.9925, .9960, unit3(A) @ unit(ED + V(-.10, .46, 0))); I = mix(I, hexc('#fff3cc'), s_)
+    h = smooth(.105, .050, q); I = mix(I, hexc('#34100a'), h); A = np.c_[np.abs(N[:, 0]), N[:, 1:]]; s_ = smooth(.9925, .9960, unit3(A) @ unit(ED + V(-.06, .11, 0))); I = mix(I, hexc('#fff3cc'), s_)
     gl = smooth(.36, .14, q) * (1 - h) * (1 - .55 * ring); return I, 0 * t, I * (.80 * gl)[:, None] + hexc('#fff0c0') * (s_ * .95)[:, None]
 K.paint('knot', ['#ffffff'], gaze, rough=.55)
 DW, DY0, DY1 = 1.55, .9, 6.7
@@ -113,9 +113,9 @@ for _ in range(9000):
     if SP and min(((q[0] - o[0]) / (.135 * r_)) ** 2 + ((q[1] - o[1]) / (.40 * r_)) ** 2 for o in SP) < 1: continue
     SP.append(q)
 for q in SP:
-    a, y = q[0] / 2.6, q[1]; p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); L = g5.uniform(.70, 1.50); L = min(L, max(.0, (p[1] - 6.95) * 2)) if p[0] < DW + .35 else L
+    a, y = q[0] / 2.6, q[1]; p, n = K.hit(V(0, y, 0), V(np.sin(a), 0, np.cos(a)), 5.); L = g5.uniform(.45, 1.85); L = min(L, max(.0, (p[1] - 6.95) * 2)) if p[0] < DW + .35 else L
     if np.linalg.norm((p - EC) * V(1, 1, .5)) < .92 or np.linalg.norm((p - V(0, L * .5, 0) - EC) * V(1, 1, .5)) < .80 or L < .34 or any(np.hypot(p[0] * k_ - w_[0], p[2] - w_[2]) < .34 and abs(p[1] - w_[1]) < L * .5 + .42 for w_ in WN for k_ in (1, -1)) or (abs(p[1] - 9.70) < .40 and p[0] < 2.5 and p[2] > 1.4) or p[0] < .04 or (p[0] < 1.25 and p[2] > 1.2 and p[1] - L * .5 < 8.45 and p[1] + L * .5 > 7.15): continue
-    PL.setdefault('chest' if y < 8 else 'head', []).append((p + V(0, L * .5, 0) - n * .065, V(g5.normal(0, .09), -1, 0) + n * (.13 / L), n, L, g5.uniform(.06, .125), g5.uniform(-.07, .0), g5.normal(0, .08)))
+    PL.setdefault('chest' if y < 8 else 'head', []).append((p + V(0, L * .5, 0) - n * .065, V(g5.normal(0, .09) + (.20 * (p[0] - 1.1) if p[2] > .8 and y < 9.4 else 0), -1, 0) + n * (.13 / L), n, L, g5.uniform(.06, .125), g5.uniform(-.07, .0), g5.normal(0, .08)))
 EU = unit(np.cross(V(0, 1, 0), ED)); EV = np.cross(ED, EU)
 for ring, (r0_, k_, L_) in enumerate(((.74, 13, .42), (.96, 12, .52))):
     for i in range(k_):
@@ -123,25 +123,31 @@ for ring, (r0_, k_, L_) in enumerate(((.74, 13, .42), (.96, 12, .52))):
         if rd[1] > .45: continue
         p, n = K.hit(EC + rd * r0_ - ED * .9, ED, 2.6)
         if p[0] < .12: continue
-        PL['head'].append((p - n * .05, rd + V(0, -.35, 0) + n * .22, n, L_ * g5.uniform(.8, 1.2), .085 + .03 * ring, -.18, g5.normal(0, .1)))
+        PL['head'].append((p - n * .05, rd + V(0, -.35, 0) + (EV * np.cos(a) - EU * np.sin(a)) * (.30 if rd[0] > 0 else -.30) + n * .06, n, L_ * g5.uniform(.45, 1.75), g5.uniform(.05, .13), -.18, g5.normal(0, .1)))
 for nm, a, far in RT:          # bark runs down the root legs too
     A_ = K.legax[nm]
     for _ in range(46):
         u = g5.uniform(.10, 1.75); k = int(u); c_ = lerp(A_[k], A_[k + 1], u - k); ax = unit(A_[k + 1] - A_[k]); w = unit(np.cross(ax, V(0, 1, 0))); v = np.cross(w, ax); v = v if v[1] > 0 else -v; th = g5.uniform(-1.9, 1.9); d = v * np.cos(th) + w * np.sin(th); p, n = K.hit(c_, d, 2.6)
         if p[0] < .3 or (p[0] < DW + .3 and abs(p[2]) < 3.2): continue
         PL.setdefault(nm + ('a' if k == 0 else 'b') + 'R', []).append((p - ax * .35 - n * .05, ax + n * .04, n, g5.uniform(.7, 1.5), g5.uniform(.07, .14), 0.))
-# a mouth, only hinted: a crack in the bark, light behind it; the lower lip hangs on the jaw and opens it when he calls
-YC = lambda x: 7.84 + .07 * np.sin(x * 4.5 + .6) - .26 * x
+# a mouth, only hinted: one crooked seam in the bark, with a glimmer at three uneven spots; its lower edge hangs on the jaw and opens when he calls
+YC = lambda x: 7.78 + .10 * np.sin(x * 2.3 + 2.6) + .055 * np.sin(x * 8.3 + 1.) + .030 * np.sin(x * 17. + 2.) - .06 * abs(x) ** 1.5
 def face(x, y): return K.hit(V(0, y, 0), unit(V(x, 0, 2.75)), 5.)
-u_ = np.linspace(-1.02, 1.02, 21); w_ = .07 * np.sqrt(np.clip(1.04 - (u_ / 1.02) ** 2, 0, 1)); PV = np.array([face(q, YC(abs(q)) + .165 + k_ * h_)[0] + V(0, 0, .012) for k_ in (-1, 1) for q, h_ in zip(u_, w_)]); K.mesh(PV, np.array([g for k in range(20) for g in ([k, k + 1, k + 21], [k + 21, k + 1, k + 22])]), np.tile(1 - np.abs(u_) * .6, 2), np.zeros(42), 'ember', 'jaw')          # the ember hangs on the jaw, hidden behind the upper lip: it comes to light only when he opens his mouth
-for i in range(9):          # upper and lower bark meet; only slivers of light stay between them
-    x = .055 + .125 * i; yc = YC(x); dy = .045 * np.sin(i * 2.3); up_ = .60 + .35 * abs(np.sin(i * 1.9)); p, n = face(x, yc + up_); q, m_ = face(x, yc - .20 + 1.5 * dy); PL['head'].append((p - n * .03, q - p + m_ * .15, n, np.linalg.norm(q - p) * 1.02, .092, 0.)); x += .06; p, n = face(x, yc - .50 - .12 * abs(np.sin(i * 1.3))); q, m_ = face(x, yc + .13 + dy); PL.setdefault('jaw', []).append((p - n * .03, q - p + m_ * .10, n, np.linalg.norm(q - p) * 1.0, .092, 0.))
+K.paint('seam', ['#1c0a16', '#7a2c14', '#f0a040'], lambda P, N, t, x, c, e: (c, 0 * t, c * (1.1 * smooth(.3, 1., t))[:, None]), rough=.9)
+u_ = np.linspace(-.98, 1.06, 41); w_ = .036 * np.sqrt(np.clip(1 - ((u_ - .04) / 1.02) ** 2, 0, 1)) + .004; gl = np.clip(sum(a_ * np.exp(-((u_ - c_) / s_) ** 2) for c_, s_, a_ in ((-.60, .07, .75), (.16, .11, 1.), (.71, .045, .6))), 0, 1)
+PV = np.array([face(q, YC(q) + k_ * h_)[0] + V(0, 0, .030) for k_ in (-1, 1) for q, h_ in zip(u_, w_)]); K.mesh(PV, np.array([g for k in range(40) for g in ([k, k + 1, k + 41], [k + 41, k + 1, k + 42])]), np.tile(gl, 2), np.zeros(82), 'seam', 'head')
+for k_, bn in ((1, 'head'), (-1, 'jaw')): q_ = np.linspace(-1.08, 1.16, 15); K.tube([face(q, YC(q) + k_ * (.055 + .018 * np.sin(q * 9 + k_)))[0] - V(0, 0, .01) for q in q_], [.008] + [.026 + .016 * np.sin(q * 7.3 + k_ * 1.3) for q in q_[1:-1]] + [.008], 'rootw', bn, 40, 7, flat=.8)          # the two swollen edges of an old crack
+FR = []
+for k_ in (1, -1):          # broken ridges above and below, every one of its own length, none of them ends in a row
+    for i in range(17):
+        x = lerp(-1.28, 1.30, (i + g5.uniform(.15, .85)) / 17); yc = YC(x); a_ = yc + g5.uniform(.07, .40) if k_ > 0 else yc - g5.uniform(.07, .26); L = g5.uniform(.28, .95) if k_ > 0 else g5.uniform(.18, .42); tp, bt = (a_ + L, a_) if k_ > 0 else (a_, a_ - L); p, n = face(x * .94, tp); q, m_ = face(x * 1.04, bt); FR.append(('head' if k_ > 0 else 'jaw', (p - n * .035, q - p, n, np.linalg.norm(q - p), g5.uniform(.05, .11), 0.)))
+for bn in ('head', 'jaw'): K.ridges([z_ for b_, z_ in FR if b_ == bn], 'plate', bn, high=.80)
 for bn, q in PL.items(): K.ridges([z_[:6] for z_ in q], 'plate', bn, high=.80, mirror=True)
-K.tube([EC + EU * x_ + EV * y_ + ED * z_ for x_, y_, z_ in ((-.80, .16, -.14), (-.42, .37, .03), (0, .43, .08), (.42, .40, .03), (.80, .22, -.14))], [.05, .15, .18, .15, .05], 'rootw', 'head', 16, 9, True, .16)          # a lid of bark cuts the top of the ring: he looks, he does not stare
+K.tube([EC + EU * x_ + EV * y_ + ED * z_ for x_, y_, z_ in ((-.80, .20, -.16), (-.44, .35, .06), (0, .37, .13), (.42, .28, .07), (.82, .04, -.16))], [.05, .17, .21, .18, .05], 'rootw', 'head', 16, 9, True, .16)          # a heavy old lid of bark, lower at the outer corner: he looks, he does not stare
 RL = []
 BRC = catmull(BRW, 17)
-for t in range(17):
-    for k_ in range(3): o = BRC[t] + V(0, g5.normal(0, .04), 0); d = V(g5.normal(0, .15), (1., .55, .05)[k_], (.2, .85, 1.)[k_]); p, n = K.hit(o, d, 1.5); RL.append((p - n * .04, n * .5 + V(g5.normal(0, .5), (.5, .0, -.75)[k_], .5), n, g5.uniform(.22, .50), g5.uniform(.06, .11), -.3, g5.normal(0, .15)))
+for t in range(3, 17):
+    for k_ in range(3 if t > 6 else 2): o = BRC[t] + V(0, g5.normal(0, .04), 0); d = V(g5.normal(0, .15), (1., .55, .05)[k_], (.2, .85, 1.)[k_]); p, n = K.hit(o, d, 1.5); RL.append((p - n * .04, n * .5 + V(g5.normal(0, .5), (.5, .0, -.75)[k_], .5), n, g5.uniform(.22, .50), g5.uniform(.06, .11), -.3, g5.normal(0, .15)))
 K.blades(RL, 'mossl', 'head', 'broad', 7, 3, fold=.2, thick=.06, mirror=True)
 # ---- skin: bark in long plates, moss on what faces up, evening light out of the gate
 def barkm(A, N, q, P): an = np.arctan2(P[:, 0], P[:, 2]); w = P[:, 1] * .16; Q = np.c_[P[:, 0] + w, P[:, 1] * .20, P[:, 2] - w]; g = noise3(Q, 1.5, 4); f = smooth(.09, .015, np.abs(g - .5)); f2 = smooth(.06, .01, np.abs(noise3(Q, 3.6, 3) - .5)); c = ramp(['#46223e', '#6e3c4c', '#96604e', '#b88a66'], np.clip(g * 1.7 - .35, 0, 1)); g3 = noise3(np.c_[Q[:, 0], P[:, 1] * .10, Q[:, 2]], 7.0, 3); f3 = smooth(.05, .008, np.abs(g3 - .5)); c = c * (.72 + .56 * noise3(np.c_[Q[:, 0], P[:, 1] * .16, Q[:, 2]], 16., 3))[:, None]; return np.ones(len(P)), mix(c, hexc('#241022'), np.maximum(np.maximum(f * .9, f2 * .65), f3 * .7)), 0.

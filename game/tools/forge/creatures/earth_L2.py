@@ -86,7 +86,7 @@ def puff(c, r_, bone, paint, seed): v, f = ek.blob(np.random.default_rng(seed), 
 B('ring0', 'neck2', CN); rg = np.random.default_rng(9)
 for i in range(44):      # the collar: a flat ring of cloud, thick in front, thin behind
     a = i / 44 * 6.283 + rg.uniform(-.06, .06); k = .72 + .34 * np.cos(a - .5); R0 = .40 + .05 * np.sin(a * 3); puff(CN + V(np.sin(a) * R0, rg.uniform(-.02, .03) + .02 * np.sin(a * 2), np.cos(a) * R0), (.050 + .055 * rg.uniform() ** 1.5) * k, 'ring0', white, 100 + i)
-    if i % 2 == 0: puff(CN + V(np.sin(a) * R0 * rg.uniform(1.12, 1.36), -.02, np.cos(a) * R0 * 1.30), .034 * k, 'ring0', white, 160 + i)
+    if i % 2 == 0: puff(CN + V(np.sin(a) * R0 * rg.uniform(1.06, 1.16), -.02, np.cos(a) * R0 * 1.12), .034 * k, 'ring0', white, 160 + i)
 SC = V(.43, 1.66, -.84); B('orb0', 'hips', SC)      # the storm at the hip
 for i, (x, y, z, r_) in enumerate(((0, 0, 0, .15), (.10, .02, .14, .115), (-.06, .02, -.16, .12), (.04, .08, .02, .12), (.02, -.02, .26, .075), (-.03, -.01, -.28, .08))): puff(SC + V(x, y, z), r_, 'orb0', storm, 200 + i)
 bolt = lambda P, N, x: (np.tile(X('#fff2b0'), (len(P), 1)), 0 * P[:, 0], np.full(len(P), .5), np.tile(X('#ffe070') * 2., (len(P), 1)))
@@ -106,9 +106,16 @@ def snow_(P, N, x): w = noise3(P, 9., 3) - .5; c = ramp(['#5f78bc', '#a4baea', '
 ice_ = lambda P, N, x: (ramp(['#5aa8d8', '#c4f0ff', '#ffffff'], np.clip(.5 + .4 * N[:, 1] + .5 * (noise3(P, 30., 2) - .5), 0, 1)), 0 * x, np.full(len(P), .2), np.tile(X('#8fdcff') * .22, (len(P), 1)))
 BF = np.stack([unit(np.cross(V(0, 1, 0), unit(V(.62, 0, .78)))), V(0, 1, 0), unit(V(.62, 0, .78))], 1)      # snow cornices for brows: they hang over the eyes, with icicles
 bo = h(*(EO + V(.004, .066, -.022)))
-for sd, (cx, cy, cz, rx, ry, rz) in enumerate(((.020, .006, -.006, .100, .030, .052), (.062, .026, -.010, .058, .024, .042), (.088, .002, .012, .040, .026, .034))):      # two wind-blown drifts, thin at the nose, thick outside, with a hanging lip
-    v_, f_ = ek.blob(np.random.default_rng(330 + sd), 2); v_ = v_ / np.linalg.norm(v_, axis=1).mean(); v_ = v_ * V(1, 1, 1) * (1 + .10 * (noise3(v_ + sd, 2.2, 2) - .5))[:, None]; v_[:, 1] *= np.where(v_[:, 1] < 0, .45, 1.); v_[:, 1:] *= (1 + .45 * v_[:, :1]); v_[:, 1] -= .30 * np.maximum(v_[:, 2] - .55, 0); w_ = (v_ * V(rx, ry, rz) + V(cx, cy, cz)) * H @ (BF @ rot(-4, 0, 7)).T + bo; K.put(w_, f_, .5, snow_, 'head', True, hard=False)
-for x_, z_, l_ in ((.104, .016, .062),): K.shard(bo + BF @ rot(-4, 0, 7) @ (V(x_, -.006, z_ + .018) * H), V(0, -1, 0), l_ * H, .0075, ice_, 'head', True, sides=5, seed=int(x_ * 999) % 50, point=.7)
+def lie_(p, d):      # the first point of the skull on the way from p + d inwards
+    q_ = p + d * np.linspace(.20, -.16, 400)[:, None] * H; k_ = np.argmax(forge.field(b.arrays(), q_) < 0); return q_[k_]
+nu, nv = 25, 9; BX, BY, BZ = BF.T; v_ = []; LIP = []
+for u_ in np.linspace(0, 1, nu):      # snow that lies on the ridge of the brow: thin at the nose, deep at the temple, running out softly up the skull, with a lip over the eye
+    s_ = lerp(-.092, .122, u_); lo_ = .056 + .010 * np.sin(u_ * 3.1) - .016 * u_ ** 2; hi_ = lo_ + lerp(.026, .092, smooth(0, .75, u_)) * (1 + .16 * np.sin(u_ * 11 + 1)); fat = lerp(.006, .040, smooth(0, .8, u_)) * smooth(0, .10, u_) ** .5 * smooth(1., .90, u_) ** .5
+    for k_ in np.linspace(0, 1, nv):
+        w_ = lerp(lo_, hi_, k_); d_ = unit(BZ + V(0, lerp(.2, 1.1, k_), 0)); q_ = lie_(h(*(EO + BX * s_ + BY * w_)), d_); t_ = [-.10, .95, 1.15, 1.05, .85, .62, .38, .14, -.20][int(round(k_ * 8))] * (1 + .22 * np.sin(u_ * 17 + k_ * 5)); q_ = q_ + d_ * max(t_, -.2) * fat * H - V(0, (.30 if 0 < k_ < .3 else 0) * fat * H, 0) - d_ * (.006 * H if k_ in (0, 1) else 0); v_.append(q_)
+        if abs(k_ - .125) < .01: LIP.append(q_)
+v_ = np.array(v_); f_ = np.array([t_ for a_ in range(nu - 1) for c_ in range(nv - 1) for t_ in ([a_ * nv + c_, (a_ + 1) * nv + c_, a_ * nv + c_ + 1], [a_ * nv + c_ + 1, (a_ + 1) * nv + c_, (a_ + 1) * nv + c_ + 1])]); m_ = nu // 2 * nv + 3; e_ = np.cross(v_[m_ + nv] - v_[m_], v_[m_ + 1] - v_[m_]); f_ = f_ if e_ @ (BZ + V(0, .6, 0)) > 0 else f_[:, ::-1]; K.put(v_, f_, .5, snow_, 'head', True, hard=False)
+for a_, l_ in ((14, .026), (18, .060), (21, .040)): K.shard(LIP[a_] + V(0, .006, 0) * H, V(0, -1, 0), l_ * H, .0065, ice_, 'head', True, sides=5, seed=a_, point=.7)
 def horn_(o, d_, L_):      # below the rock of the brow, above it bare rose stone, snow only on the last third
     pk = peak(o[1], 9., 0.)
     def fn(P, N, x):

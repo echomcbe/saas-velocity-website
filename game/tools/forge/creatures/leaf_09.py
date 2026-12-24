@@ -29,9 +29,9 @@ for i, a in enumerate((-1.0, -.5, 0, .5, 1.0)): p = V(.76 + .20 * np.sin(a), .52
 AR = [V(.70, 1.52, .10), V(1.10, 1.02, .38), V(.84, .80, .98)]; K.column('f', 'chest', AR, [.36, .25, .20], k=.35, swell=1.16); b.ell('faR', AR[0] + V(.06, .02, .02), [.34, .36, .36], .14); b.ell('fbR', AR[1] + V(.02, -.04, -.04), [.24, .24, .24], .06); b.ell('fbR', AR[2] + V(-.01, -.01, .08), [.20, .17, .20], .08)
 for i in range(4): p = AR[2] + V(.14 - .095 * i, -.02, .23); d = unit(V(-.05, -.55, .8)); b.cap('fbR', p, p + d * .10, .064, .056, .03); K.claws.append(('fbR', p + d * .17, unit(d + V(0, -.4, 0)), .8))
 # ---- head: broad bear skull, short muzzle, round ears
-b.ell('head', hc, [.50, .42, .45], .10); b.ell('head', M(.26, -.10, .08), [.26, .27, .29], .12); b.cap('head', M(0, -.03, .28), M(0, -.115, .60), .235, .145, .12); b.ell('head', M(0, -.050, .725), [.105, .072, .060], .02); b.ell('jaw', M(0, -.25, .34), [.17, .09, .22], .08); b.cap('head', M(.11, .13, .36), M(.27, .07, .28), .085, .075, .08)
-b.ell('head', M(.37, .37, -.06), [.165, .175, .095], .05, rot(0, 18, -25)); b.cut('head', M(.385, .385, .045), [.10, .11, .06], .04, rot(0, 18, -25)); b.cut('head', M(.042, -.055, .775), [.020, .017, .03], .008)
-K.nz = .58; K.mouth(-.200, .34, .58, .0030, .070, 5.); K.nos = [M(.042, -.055, .77)]
+b.ell('head', hc, [.57, .50, .47], .10); b.ell('head', M(.30, -.12, .10), [.31, .30, .31], .14); b.cap('head', M(0, -.05, .26), M(0, -.125, .48), .25, .165, .12); b.ell('head', M(0, -.062, .625), [.105, .070, .058], .02); b.ell('jaw', M(0, -.27, .30), [.19, .09, .20], .08); b.cap('head', M(.10, .15, .36), M(.27, .10, .28), .085, .075, .10)
+b.ell('head', M(.43, .42, -.04), [.190, .200, .105], .05, rot(0, 18, -28)); b.cut('head', M(.445, .435, .070), [.115, .125, .06], .04, rot(0, 18, -28)); b.cut('head', M(.042, -.066, .675), [.020, .017, .03], .008)
+K.nz = .58; K.mouth(-.215, .28, .52, .0030, .070, 5.); K.nos = [M(.042, -.066, .67)]
 from eyes import alive
 import hero
 from hero import eye_paint
@@ -39,10 +39,10 @@ EY = [(-1.02, -.14), (-.70, .22), (-.10, .40), (.52, .38), (1.02, .06), (.90, -.
 def eyefn(x, y, shape, **k): c, e = eye_paint(x, y, shape, top='#5a4a1a', low='#f0d88a', slit=.01, tall=.01, iris=k['iris'], edge=k['edge'], glow=.1, spark=0., lash='#0c1a16'); return alive(c, e, x, y, iris=k['iris'], pupil=(.46, .46), calm=.3, edge=k['edge'], glow=.6)
 hero.eye_paint = eyefn
 K.freeze()
-EYP, EYN = K.hit(M(.185, .025, .10), V(.40, .02, 1), .8); EYD = unit(EYN + V(.05, .0, .25)); EYC = EYP - EYN * .030
+EYP, EYN = K.hit(M(.135, .030, .10), V(.25, .0, 1), .8); EYD = unit(EYN + V(.05, .0, .25)); EYC = EYP - EYN * .030
 def eyeb(P, N, t, x, c, e):          # a small black-brown eye with a warm ring and one fixed light
     f = np.clip((t - .5) * 2, 0, 1) ** 1.3; an = noise3(N * 9., 1., 3); c = ramp(['#060a0a', '#060a0a', '#0c1210', '#5a3a16', '#c08a34', '#e8c060', '#8a5a22', '#080808', '#040404', '#040404'], f); ir = smooth(.26, .34, f) * smooth(.72, .66, f); c = c * (1 - .35 * ir * smooth(.45, .62, an))[:, None]; sp = smooth(.980, .990, N @ unit(EYD + V(-.05, .42, .20))); return mix(c, hexc('#fffcf0'), sp), 0 * t, c * (.30 * ir)[:, None] + sp[:, None] * .9
-K.paint('eyeb', ['#ffffff'], eyeb, rough=.12); K.orb(EYC, (.066, .060, .058), 'eyeb', 'head', EYD, 21, 28, mirror=True)
+K.paint('eyeb', ['#ffffff'], eyeb, rough=.12); K.orb(EYC, (.076, .070, .066), 'eyeb', 'head', EYD, 21, 28, mirror=True)
 # ---- peaks, bamboo, mist
 def stalk(P_, r, bone, leaves, L, seed=0, mirror=False):
     C = K.tube(P_, [r, r * .92, r * .70], 'bam', bone, 26, 9, mirror); g = np.random.default_rng(seed); T = unit3(np.gradient(C, axis=0)); it = []
@@ -90,10 +90,10 @@ def far(A, N, q, P):
     return a * smooth(1.72, 1.55, A[:, 1]), c, 0.
 def rim(A, N, q, P): m = ink(A, N, q, P)[0]; return smooth(.0, .25, m) * smooth(.8, .4, m) * .8, '#9aa896', 0.
 def patch(A, N, q, P):
-    """One wet brush stroke: set down heavy above the eye, dragged outwards and down until the hairs run dry."""
-    x, y = np.abs(q[:, 0]) - .178, q[:, 1] + .010; t = x * .62 - y * .78; a = x * .78 + y * .62 + .9 * (t - .02) ** 2; w = .082 * np.interp(t, [-.12, -.07, .03, .16, .30], [.35, 1., .98, .62, .30]); st_ = noise3(np.c_[a * 34, t * 1.4, 0 * t], 1.5, 3); m = smooth(1.10, .88, np.abs(a) / w + .20 * (noise3(P, 9., 2) - .5)) * smooth(-.125, -.10, t) * smooth(.30, .20, t); m = m * (1 - smooth(.06, .24, t) * smooth(.46, .60, st_)); return m * (q[:, 2] > .02), ramp(['#050a09', '#101b18', '#4a6058'], np.clip(t * 3.2 + .2 + .3 * st_, 0, 1)), 0.
-def nosem(A, N, q, P): D = (q - V(0, -.040, .560)) / V(.100, .068, .075); return smooth(1.15, .95, np.linalg.norm(D, axis=1)), '#0e1a18', 0.
-def ears(A, N, q, P): return smooth(.245, .285, q[:, 1] + .35 * (np.abs(q[:, 0]) - .28) + .02) * (np.abs(q[:, 0]) > .17), ramp(['#070d0c', '#2a3a34'], noise3(P, 6., 2)), 0.
+    """The dark drop round each eye that every panda has: soft, leaning outwards and down, hairs at the edge."""
+    x, y = np.abs(q[:, 0]) - .192, q[:, 1] + .012; t = x * .50 - y * .866; a = x * .866 + y * .50; r = np.hypot(a / .070, (t - .010) / .108) + .22 * (noise3(np.c_[a * 40, t * 9, 0 * t], 1.5, 2) - .5); return smooth(1.12, .88, r) * (q[:, 2] > .02), ramp(['#060b0a', '#16221e'], np.clip(r, 0, 1)), 0.
+def nosem(A, N, q, P): D = (q - V(0, -.048, .480)) / V(.100, .068, .075); return smooth(1.15, .95, np.linalg.norm(D, axis=1)), '#0e1a18', 0.
+def ears(A, N, q, P): return smooth(.300, .345, q[:, 1] + .45 * (np.abs(q[:, 0]) - .28)) * (np.abs(q[:, 0]) > .19), ramp(['#070d0c', '#2a3a34'], noise3(P, 6., 2)), 0.
 K.coat('#efe6cc', '#f7f0dc', '#fffaf0', 'fur', .11, marks=[far, rim, ink, patch, ears, nosem], nose='#12221e', mouthc='#8a7a68', tone=.12, gap=.34); K.shade = (.66, .70, .62)
 K.pose = dict(spine=[-.05, .03, .02], chest=[.02, .06, -.02], neck=[.04, .10, .0], head=[.05, .14, .08], faL=[-.10, 0, 0], fbL=[.15, 0, 0], root=[0, -.32, 0])
 from wonder import wonder

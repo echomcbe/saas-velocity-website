@@ -18,7 +18,7 @@ export const WHERE = {
   landlord: 'Under the jetty, when it gets dark. He wants to know you first.' };
 export const S = {
   here: 'Fish here',
-  aim: { keys: 'A and D turn me. Hold Space, and let go when the ring is where you want the float.', mouse: 'Point at the water. Hold, and let go when the ring is where you want the float.', touch: 'Hold on the water, or hold Cast. Let go when the ring is where you want the float.', pad: 'Turn me with the stick. Hold the button, and let go when the ring is where you want the float.' },
+  aim: { keys: 'A and D to turn. Hold Space, and let go when the ring is where you want the float.', mouse: 'Point at the water. Hold, and let go when the ring is where you want the float.', touch: 'Hold on the water, or hold Cast. Let go when the ring is where you want the float.', pad: 'Turn me with the stick. Hold the button, and let go when the ring is where you want the float.' },
   aim2: ['Dark shapes. Drop it near one, not on one.', "Somewhere out there, a fish is minding its own business.", 'Pick a shadow. Any shadow.', 'Elbow in. Eyes on the water. Hat out of the way.'],
   fly: ['Off you go.', 'Please, not the hat.', 'Good arm.'],
   wait: 'Wait for the float to go right under. Tap to twitch it. Hold to bring it in.',

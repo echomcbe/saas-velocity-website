@@ -9,7 +9,7 @@ from earth_a_kit import *
 import earth_a_kit as ea
 GLOW = '#c8f0ff'; H = .80
 K = Rock('earth_L2'); K.joint = .055; K.shade = (.46, .52, .66); b = K.b; B = b.bone
-eyes_with(iris=(.02, .0, .90), pupil=(.50, .52), edge=.055)
+eyes_with(iris=(.02, -.04, .86), pupil=(.36, .40), edge=.060, glint=.62)
 # ================================================================ body
 K.S, K.L, K.H = 1.35, .9, H; K.hc = V(0, 3.16, 2.44); hc = K.hc; h = K.h; N_ = [V(0, 1.52, .98), V(0, 1.88, 1.36), V(0, 2.32, 1.62), V(0, 2.72, 1.80), V(0, 3.00, 2.04)]; K.nk = N_; K.nb = N_[0]
 B('root', None, [0, 0, 0]); B('hips', 'root', [0, 1.26, -.62]); B('spine', 'hips', [0, 1.36, -.05]); B('chest', 'spine', [0, 1.36, .48]); B('neck', 'chest', N_[0]); B('neck1', 'neck', N_[1]); B('neck2', 'neck1', N_[2]); B('neck3', 'neck2', N_[3]); B('head', 'neck3', h(0, -.05, -.22)); B('jaw', 'head', h(0, -.10, .0))
@@ -42,10 +42,10 @@ def lidline(uv, r_, out, k_=.018):      # a soft fold of skin that follows the r
     pts = [eyept(u, v, out) for u, v in uv]; n_ = len(pts) - 1
     for i, (a_, c_) in enumerate(zip(pts[:-1], pts[1:])): K._c('head', tuple(a_), tuple(c_), r_ * (.45 + .55 * np.sin(np.pi * i / n_)), r_ * (.45 + .55 * np.sin(np.pi * (i + 1) / n_)), k_)
 ang = lambda a0, a1, n_, ru, rv, v0=0.: [(ru * np.cos(a), rv * np.sin(a) + v0) for a in np.radians(np.linspace(a0, a1, n_))]
-UP_ = ang(188, -8, 9, 1.06, .98); LO_ = ang(198, 342, 7, 1.02, .90); UP2 = ang(160, 22, 7, 1.22, 1.28, .04); LO2 = ang(215, 325, 6, 1.22, 1.22)
-lidline(UP_, .017, -.002, .014); lidline(LO_, .011, -.004, .012); lidline(UP2, .012, -.012, .022); lidline(LO2, .009, -.010, .020)
-EYES['old'] = [(-1.00, -.02), (-.80, .50), (-.38, .77), (.14, .83), (.62, .68), (.94, .32), (1.02, -.06), (.82, -.50), (.34, -.74), (-.22, -.76), (-.72, -.54)]
-K.look('old', at=tuple(EO + ED * .001), look=tuple(ED), size=ES, top='#1e0c04', low='#c4863c', iris=(.02, .0, .90), tilt=-4, lid=0, glow=.22, lash='#4a3448', pupil='#0c0608')
+UP_ = ang(186, -6, 9, 1.07, .72, .02); LO_ = ang(198, 342, 7, 1.02, .90); UP2 = ang(150, 34, 6, 1.20, 1.04, .06); LO2 = ang(215, 325, 6, 1.22, 1.22)
+lidline(UP_, .021, -.002, .016); lidline(LO_, .013, -.004, .012); lidline(UP2, .007, -.014, .022); lidline(LO2, .010, -.010, .018)
+EYES['old'] = [(-1.00, -.04), (-.80, .34), (-.40, .56), (.10, .65), (.58, .55), (.92, .28), (1.02, -.08), (.82, -.50), (.34, -.74), (-.22, -.76), (-.72, -.54)]
+K.look('old', at=tuple(EO + ED * .001), look=tuple(ED), size=ES, top='#2a1206', low='#c0843a', iris=(.02, -.04, .86), tilt=-2, lid=0, glow=.22, lash='#4a3448', pupil='#0c0608')
 K.freeze()
 # ================================================================ rock, forest, snow
 ROSE = ['#d88a94', '#a85a70', '#f0b4a8', '#7a5088', '#c87888', '#8a7ab0', '#f4d0bc']
@@ -160,7 +160,8 @@ skin0_ = K._skin
 FOLD = [catmull([V(*q_) for q_ in c_], 60) for c_ in (
     [(0, .040, .34), (.068, .018, .33), (.110, -.035, .31)], [(.045, -.020, .39), (.098, -.052, .36), (.104, -.090, .30)],
     [(EO[0] - .040, EO[1] - .105, EO[2] + .060), (EO[0] + .012, EO[1] - .125, EO[2]), (EO[0] + .030, EO[1] - .095, EO[2] - .085)], [(EO[0] - .030, EO[1] - .140, EO[2] + .080), (EO[0] + .016, EO[1] - .162, EO[2]), (EO[0] + .034, EO[1] - .130, EO[2] - .095)],
-    [(.100, -.085, .20), (.120, -.125, .13), (.105, -.170, .08)])]
+    [(.100, -.085, .20), (.120, -.125, .13), (.105, -.170, .08)], [(EO[0] - .012, EO[1] - .010, EO[2] - .110), (EO[0] - .010, EO[1] + .000, EO[2] - .150), (EO[0] - .012, EO[1] + .022, EO[2] - .180)],
+    [(EO[0] - .010, EO[1] - .045, EO[2] - .108), (EO[0] - .008, EO[1] - .065, EO[2] - .145), (EO[0] - .012, EO[1] - .074, EO[2] - .180)])]
 FT = cKDTree(np.vstack(FOLD))
 def old_skin(P, N):
     c, h_, r, e = skin0_(P, N); wh = smooth(1.45, .55, np.linalg.norm(P - hc, axis=1) / H)

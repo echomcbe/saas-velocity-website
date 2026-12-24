@@ -40,14 +40,14 @@ def ff(P): return np.clip((.24 - K.hp(P)[:, 2]) / .46, 0, 1)      # fine as velv
 F.fn('plm', strand(['#b8481a', '#e87e26', '#ffb048'], hot='#ffd070', lines=2)); F.fn('plh', strand(['#cc6620', '#f6a238', '#ffd47c'], hot='#ffe0a0', lines=2))
 F.fn('mkd', strand(['#5a1020', '#a8202c', '#ec4a24'], hot='#ff8a34', lines=2)); F.fn('mkh', strand(['#8a1a28', '#f04a20', '#ffa038'], hot='#ffe08a', lines=2))
 def msk(P):      # 1 in the band that runs from the bill through the eye up to the root of the crest
-    q = K.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; u = np.clip((.20 - z) / .34, 0, 1); mid = np.interp(u, [0, .3, .65, 1], [.024, .026, .052, .080]); hw = np.interp(u, [0, .3, .65, 1], [.026, .080, .088, .095]); return smooth(1.20, .70, np.abs(y - mid) / hw) * smooth(-.30, -.20, z)
+    q = K.hp(P); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; u = np.clip((.20 - z) / .34, 0, 1); mid = np.interp(u, [0, .3, .65, 1], [.024, .026, .052, .080]); hw = np.interp(u, [0, .3, .65, 1], [.026, .080, .088, .095]); return smooth(1.20, .70, np.abs(y - mid) / hw) * smooth(-.30, -.20, z) * smooth(.235, .195, z)
 def hcol(P, N): q = K.hp(P); w = smooth(.03, .10, q[:, 1]) * smooth(.12, .03, q[:, 0]) + .35 * smooth(.10, -.15, q[:, 2]); m9 = msk(P) + .5 * (noise3(P, 34., 1) - .5); return np.where(m9 > .95, 'mkh', np.where(m9 > .42, 'mkd', np.where(noise3(P, 46., 2) < .28 + .34 * w, 'plm', 'plh')))
 pelt(K, h(0, -.24, -.30), h(.24, .24, .24), hk, lambda P, N: unit3(P - h(0, .0, .34)) + V(0, -.05, -.5), lambda P, N: lerp(.0085, .0250, ff(P)), lambda P, N: lerp(.0040, .0085, ff(P)), lambda P, N: np.where((K.hp(P)[:, 1] < -.075) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), hcol, lift=.025, width=.30, sag=.02, m=2, sway=.08, n0=260000, name='head')
 def velvet(A, N, q, P):      # the same coat painted on the skin below: fine strokes from the beak backwards
     o = q - V(0, .0, .34); r = np.linalg.norm(o, axis=1); w = o / (r[:, None] + 1e-6); g = np.log(r + .05)[:, None] * V(1.7, .9, 1.3); st_ = lerp(noise3(w * 46 + g * 2, 1., 2), noise3(w * 90 + g * 3, 1., 2), smooth(.15, .45, r)); c = ramp(['#c45a1c', '#ee902c', '#ffc05c'], np.clip(.55 + 1.6 * q[:, 1] + .5 * (noise3(P, 9., 2) - .5), 0, 1)); c = mix(mix(c, X_('#b8341c'), .8 * msk(P)), X_('#4a0e14'), smooth(1.45, 1.10, eyr(np.c_[np.abs(P[:, 0]), P[:, 1:]]))); return smooth(.62, .48, np.linalg.norm(q, axis=1)), c * (.84 + .30 * st_)[:, None], 0.
 NLT, NTT = cKDTree(NL), unit3(np.gradient(NL, axis=0))
 def npl(P): return NLT.query(np.c_[0 * P[:, 0], P[:, 1:]])[1]
-def nm_(P, N): j = npl(P); return (j >= 0) & (K.hp(P)[:, 2] < .10) & (K.hp(P)[:, 1] + .55 * K.hp(P)[:, 2] < -.125) & (np.linalg.norm(P - NL[j], axis=1) < .25) & (np.linalg.norm(P - HEART, axis=1) > .185)
+def nm_(P, N): j = npl(P); return (j >= 0) & (K.hp(P)[:, 2] < .10) & (K.hp(P)[:, 1] + .55 * K.hp(P)[:, 2] < -.125) & (np.linalg.norm(P - NL[j], axis=1) < .25) & (np.linalg.norm(P - HEART, axis=1) > .185) & (np.linalg.norm((P - HEART - V(0, .14, .02)) / V(.15, .19, .16), axis=1) > 1)
 def nd(P, N): z = np.clip((-.10 - K.hp(P)[:, 1]) / .45, 0, 1)[:, None]; return lerp(unit3(P - h(0, .0, .34)) + V(0, -.5, -.3), -NTT[npl(P)], z) + N * .02
 pelt(K, V(0, 1.90, .0), V(.30, 2.72, .52), nm_, nd, lambda P, N: np.interp(npl(P), [0, 14, 30, 48, 59], [.150, .110, .080, .058, .044]), lambda P, N: np.interp(npl(P), [0, 14, 30, 48, 59], [.0200, .0150, .0112, .0090, .0082]), lambda P, N: nearbone(K, P), lambda P, N: np.where(noise3(P, 40., 2) < .34, 'plm', 'pln'), lift=.012, width=.165, sag=.05, m=4, sway=.10, n0=260000, name='neck')      # one coat that grows longer without a break from the cheek down to the breast
 # ================= four wings: own bones, three layers of flame feathers, the longest at two thirds
@@ -57,8 +57,8 @@ def flamewing(nm, A_, E_, W_, T_, back, out, face, Ls, ages, arm=.050, n=(17, 14
     K.hard2([A_ - (E_ - A_) * .15, lerp(A_, E_, .5), E_], np.array([1.5, 1.3, 1.]) * arm, 'goldm', a + 'R', True, n=12, seg=10); K.hard2([E_, lerp(E_, W_, .5), W_], np.array([1., 1.05, .8]) * arm, 'goldm', bb + 'R', True, n=12, seg=10); K.hard2([W_, lerp(W_, T_, .5), T_], np.array([.8, .6, .15]) * arm, 'goldm', cc + 'R', True, n=10, seg=10)
     for r in range(6):      # small gold coverts lie over the arm like tiles, front and back
         for i in range(21):
-            t = (i + .5 * (r % 2)) / 21 * .97; kn9 = [A_, E_, W_, T_]; p = np.array([np.interp(t, [0, tE, tW, 1], [q[j] for q in kn9]) for j in range(3)]); ax = unit(E_ - A_ if t < tE else W_ - E_ if t < tW else T_ - W_); d = unit(bk * (1 - t ** 1.25) + ot * t ** 1.25); do = unit(d - ax * (d @ ax)); fo = unit(fc - do * (fc @ do) - ax * (fc @ ax)); o9 = 1.02 - .40 * r; rr = arm * np.interp(t, [0, .35, .7, 1], [1.62, 1.18, .95, .32])
-            for sg in (1, -1): K.leaf(p + fo * sg * rr * (.17 + max(.20, 1 - o9 ** 2) ** .5) - do * rr * o9, d, unit(fo * sg - do * (.30 - .16 * r)), lerp(.25, .15, t) * (1 + .08 * r), .043, 'gold', bn(t), 'leaf', bend=-.10 * sg, fold=.16, thick=.003, m=6)
+            t = (i + .5 * (r % 2)) / 21 * .97; kn9 = [A_, E_, W_, T_]; p = np.array([np.interp(t, [0, tE, tW, 1], [q[j] for q in kn9]) for j in range(3)]); ax = unit(E_ - A_ if t < tE else W_ - E_ if t < tW else T_ - W_); d = unit(bk * (1 - t ** 1.25) + ot * t ** 1.25); do = unit(d - ax * (d @ ax)); fo = unit(fc - do * (fc @ do) - ax * (fc @ ax)); o9 = .84 - .37 * r; rr = arm * np.interp(t, [0, .35, .7, 1], [1.62, 1.18, .95, .32])
+            for sg in (1, -1): o8 = np.clip(o9, -.95, .95); up9 = (1 - o8 ** 2) ** .5; tg = do * up9 + fo * sg * o8 * .60; dl = unit(ax * (d @ ax) + unit(tg) * np.linalg.norm(d - ax * (d @ ax))); nr = unit(fo * sg * up9 - do * o8); K.leaf(p + nr * rr * (1.04 if r == 0 else 1.12), dl, nr, lerp(.25, .15, t) * (.52 if r == 0 else .85 if r == 1 else 1 + .08 * r), .043, 'gold', bn(t), 'leaf', bend=.10, fold=.12, thick=.003, m=7)      # they follow the round of the arm
     for r, m in enumerate(n):
         for i in range(m):
             t = (i + .35 + .3 * r) / m; t = min(t, 1.); p = bez([A_, E_, W_, T_], t); d = unit(bk * (1 - t ** 1.25) + ot * t ** 1.25); L_ = Ls * (1., .60, .32)[r] * (.50 + .62 * np.sin(PI * np.clip(.12 + .66 * t, 0, 1)) ** 1.2) * RG.uniform(.95, 1.05); q = p + fc * (.012 + .020 * r); K.leaf(q - d * .03, d, fc, L_, w * (1.18, 1.05, .85)[r] * (.85 + .35 * t), ages[min(len(ages) - 1, (2 - r) + (1 if t > .72 and r < 2 else 0))], bn(t), 'leaf', bend=-.10 - .06 * r, side=side * (1 - .3 * t), fold=.16, thick=.004, m=(13, 10, 8)[r])
@@ -84,7 +84,10 @@ for r9 in range(11):
     for j9 in range(q9):
         y9 = m9 + w9 * (2 * (j9 + .25 + .5 * (r9 % 2)) / q9 - 1); p, n = K.hit(h(.02, y9, z9 + RG.uniform(-.008, .008)), V(1, 7 * (y9 - .03), 0), .3)
         if eyr(p[None])[0] < 1.12: continue
-        d = h(.035, .135 + .9 * (y9 - m9), -.36) - p; d = unit(d - n * (d @ n)); K.leaf(p + n * .0012, unit(d + n * .035), n, lerp(.060, .200, u9) * RG.uniform(.85, 1.15), lerp(.0060, .0105, u9), 'maskf', 'head', 'leaf', bend=.07, fold=.12, thick=.0015, m=8)      # slim, lying, every one runs over the root of the next
+        d = h(.035, .135 + .9 * (y9 - m9), -.36) - p; d = unit(d - n * (d @ n)); L9 = lerp(.060, .200, u9) * RG.uniform(.85, 1.15)
+        while L9 > .02 and z9 > .10 and eyr(p + d * np.linspace(0, L9, 9)[:, None]).min() < 1.12: L9 *= .85      # none lies over the eye
+        if L9 < .022: continue
+        K.leaf(p + n * .0012, unit(d + n * .035), n, L9, lerp(.0060, .0105, u9), 'maskf', 'head', 'leaf', bend=.07, fold=.12, thick=.0015, m=8)      # slim, lying, every one runs over the root of the next
 soften(K, n8)
 # crown: a crest that burns: a few slim plumes, and out of every one of them a living flame that streams back
 B('crest', 'head', h(0, .10, -.05)); F.stuff('crown', ['#ffe08a', '#ffa828', '#ff6418', '#e0283a', '#98306a'], glow=(.80, .55), dense=1.1, streak=.8, rag=1.0)

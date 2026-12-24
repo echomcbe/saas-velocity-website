@@ -5,6 +5,7 @@ from myth_new_kit import *
 from myth_new_land import dawn, night
 from PIL import ImageDraw
 from scipy.spatial import cKDTree
+from scipy.ndimage import gaussian_filter
 OUT = sys.argv[1]; S = Scene()
 S.ramp('skin', ['#b9b6b2', '#46413f'], .42, .66); S.ramp('plume', ['#aaa7a4', '#55504e'], .45, .7); S.ramp('claw', ['#dedad4'], .55, .35)
 class Head(Clay):
@@ -248,19 +249,22 @@ silk(S, 'plume', ['#eef0fc', '#b9d4f6', '#6f92e4', '#3a54bc', '#222f80'], '#7a78
 silk(S, 'claw', ['#f2d9a8', '#fff3d8', '#fffaf0'], '#a890a8', .22, .08)
 def pearl(v, n, old):
     W_ = 1 / 8.; shim = (np.clip((noise(v, 1.3, 3, 5) - .5) * 2.6 + .5, 0, 1) * 3 + .35 * np.clip((noise(v, 5., 2, 8) - .5) * 2, -1, 1)) * W_
-    back = smooth(.05, 1.0, n[:, 1] - .25 * n[:, 2] * (v[:, 1] > 5) + .12 * (noise(v, 1.2, 2, 2) - .5))
+    back = smooth(.05, 1.0, n[:, 1] - .25 * n[:, 2] * (v[:, 1] > 5) + .12 * (noise(v, 1.2, 2, 2) - .5)) * smooth(2.0, 3.4, v[:, 1])
     back = np.maximum(back, smooth(1.3, 2.4, np.abs(v[:, 0])) * smooth(3.6, 4.8, v[:, 1]))      # the wing arms
     back = np.maximum(back, smooth(-3.6, -6.0, v[:, 2]) * .9)
     back = np.maximum(back, smooth(2.2, .0, v[:, 1]) * .42)      # the feet
     back *= 1 - .6 * smooth(1.3, .7, np.linalg.norm(v - (hc + V(0, .3, .6)), axis=1))
     u = lerp(shim, (5.2 + 1.6 * smooth(.6, 1., back)) * W_, back)
-    def line(pts, r0, r1):      # a drawn line along the mouth / in the nostril
-        P = np.array(pts, float); P[P[:, 2] > .42, 2] = .42 + (P[P[:, 2] > .42, 2] - .42) * .72; W = hw(catmull(P, 160)); W[:, 1] += .32 * smooth(.45, 2.6, W[:, 1]); d = cKDTree(W).query(v)[0]; return smooth(r1, r0, d)
-    ink = 0 * u
-    for s_ in (1, -1):
-        ink = np.maximum(ink, line([(0, -.212, 1.25), (s_ * .060, -.219, 1.14), (s_ * .118, -.236, .93), (s_ * .182, -.228, .71), (s_ * .245, -.188, .54), (s_ * .276, -.142, .46)], .022, .046))
-        ink = np.maximum(ink, line([(s_ * .075, .012, 1.205), (s_ * .093, -.008, 1.163), (s_ * .112, -.028, 1.120)], .018, .040))
-    return lerp(u, 1.0, ink)
+    return u
 paint(S, 'skin', pearl)
 paint(S, 'plume', lambda v, n, old: .08 + .85 * smooth(.3, 4.2, hc[2] - v[:, 2] + .9 * (v[:, 1] - hc[1])) + .2 * (noise(v, 2.2, 3, 3) - .5))
+# the one mouth line and the nostril slits, drawn lying on the skin
+HV = np.vstack([q[0] for k_, L_ in S.parts.items() if k_[0] == 'skin' for q in L_]); HV = HV[np.linalg.norm(HV - (hc + V(0, .25, .5)), axis=1) < 1.9]; KH = cKDTree(HV)
+S.ramp('ink', ['#5c3a66'], .75, .4)
+def drawn(pts, rad):
+    P = np.array(pts, float); m = P[:, 2] > .42; P[m, 2] = .42 + (P[m, 2] - .42) * .72; W = hw(catmull(P, 90)); W[:, 1] += .32 * smooth(.45, 2.6, W[:, 1])
+    W = HV[KH.query(W)[1]]; W = gaussian_filter(W, (2.0, 0), mode='nearest'); v, f = tube(W, rad, 10, 120); S.add('ink', v, f, .9)
+for s_ in (1, -1):
+    drawn([(0, -.212, 1.27), (s_ * .062, -.219, 1.15), (s_ * .122, -.236, .93), (s_ * .186, -.228, .71), (s_ * .250, -.188, .54), (s_ * .285, -.142, .46)], [.012, .019, .019, .016, .003])
+    drawn([(s_ * .078, .014, 1.215), (s_ * .098, -.008, 1.170), (s_ * .118, -.032, 1.122)], [.008, .022, .006])
 S.save(OUT, hc + HM @ V(0, 0, -.3), H=3.2, hc=mid + HM @ V(0, .02, .0))

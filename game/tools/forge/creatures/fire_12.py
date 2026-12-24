@@ -26,7 +26,9 @@ K.pal('beak', ['#f08a3a', '#b4502a', '#62242a', '#2c1420'], rough=.55); lean_bea
 EYES['keen'] = [(np.cos(a), np.sin(a) * (.40 if np.sin(a) > 0 else .76)) for a in np.radians(np.arange(180, -180, -30))]; K.look('keen', at=(.114, .034, .112), look=(.80, .02, .60), size=.073, top='#3a0406', low='#ff6a14', pupil='#12040a', lash='#1c0610', slit=.34, tall=.52, iris=(.0, .02, .80), tilt=9, lid=0, glow=1.); K.dec[-1]['paint']['edge'] = .05
 # ================= long legs in armour of cracked earth, in full stride
 K.limb('b', 'hips', [(.094, .688, -.040), (.134, .520, .110), (.130, .285, -.085), (.138, .045, -.010)], [.078, .056, .026, .022], 'talon', 1.0, 3, (1.35, 1.1), k=.04)
-K.freeze(); F = FireA(K); F.eyes(glow=.85, calm=0., fibre=1.9, glint=.55, shadow=.40, edge=.05)
+K.freeze(); F = FireA(K)
+import inspect, textwrap; src_ = textwrap.dedent(inspect.getsource(hero_.Hero._eyes)); assert 'nx, ny = 49, 37' in src_; ns_ = {}; exec(src_.replace('nx, ny = 49, 37', 'nx, ny = 25, 19'), vars(hero_), ns_); K._eyes = ns_['_eyes'].__get__(K)      # the drawn eyes on a lighter grid
+F.eyes(glow=.85, calm=0., fibre=1.9, glint=.55, shadow=.40, edge=.05)
 # ================= feathers: smooth colour from root to tip, no drawn lines; every one a lean closed card of 15 triangles
 def quill(cols, glow=.16, tipglow=.0):
     def f(p, t, x, P, N):
@@ -51,10 +53,10 @@ def arm(seg, t):
     a, e_ = ((A_, E_), (E_, W_), (W_, T_))[seg]; ax = unit(e_ - a); tr = unit(bk - ax * (bk @ ax)); return lerp(a, e_, t), ax, tr, ('waR', 'wbR', 'wcR')[seg]
 def plume(seg, t, ca, sb, L_, w, pal, off=0., bend=.04):
     p, ax, tr, bn = arm(seg, t); d = unit(ax * ca + tr * sb); n = unit(np.cross(d, ax * sb - tr * ca)); n = n if n @ face > 0 else -n; card(p + n * off, d, n, L_, w, pal, bn, bend)
-for i in range(9): t = i / 8; plume(2, t * .92, lerp(.80, 1., t), lerp(.62, .10, t), .25 + .17 * np.sin(np.pi * (.15 + .62 * t)), .040, 'page' if i % 2 else 'pageb', -.0016 * i)
-for i in range(8): t = (i + .4) / 8; plume(1, t, lerp(-.62, -.30, t) + .75 * t ** 3, lerp(.70, .85, t), .24 + .04 * t, .043, 'pageb' if i % 2 else 'page', -.014 - .001 * i)
-for i in range(4): plume(0, .3 + .22 * i, lerp(.35, -.35, i / 3), .9, .20, .045, 'cov', -.006 * i)
-for r, (off, L_, w) in enumerate(((.016, .165, .036), (.032, .110, .030))):
+for i in range(9): t = i / 8; plume(2, t * .92, lerp(.80, 1., t), lerp(.62, .10, t), .31 + .23 * np.sin(np.pi * (.15 + .62 * t)), .048, 'page' if i % 2 else 'pageb', -.0016 * i)
+for i in range(8): t = (i + .4) / 8; plume(1, t, lerp(-.62, -.30, t) + .75 * t ** 3, lerp(.70, .85, t), .29 + .05 * t, .060, 'pageb' if i % 2 else 'page', -.014 - .001 * i)
+for i in range(4): plume(0, .3 + .22 * i, lerp(.35, -.35, i / 3), .9, .23, .052, 'cov', -.006 * i)
+for r, (off, L_, w) in enumerate(((.016, .190, .043), (.032, .125, .035))):
     for seg, n9 in ((0, 4), (1, 6), (2, 6)):
         for i in range(n9): t = (i + .5 * r + .2) / n9; plume(seg, min(t, .98), (.55, -.45, .92)[seg], (.80, .85, .35)[seg], L_ * (1 - .25 * t * (seg == 2)), w, ('cov', 'covd')[r] if r == 0 else 'covd', off, -.02)
 # ================= crest: the same fire as the tail, grown out of the crown
@@ -67,17 +69,17 @@ def flame(p, d, n, L_, w, pal, bone, bend=(0, 0, 0), wave=.0, mirror=False, soft
     sv = np.r_[np.repeat(t[:3], 3), 1., np.repeat(t[:3], 2), 1.] * .99; xv = np.r_[np.tile([1., 0, 1.], 3), 0, np.ones(6), 0]; K.parts.append(((v, f, np.c_[sv + 2 * K.T(pal), xv]), 8, bone, mirror))
     if soft is not None: along(K, v, [f'tail{i}' for i in range(TN)], np.full(len(v), soft))
 def burn(p, t, x, P, N):      # fire that grows out of the head and the rump: gold at the root, crimson at the tip
-    n = noise3(P, 24., 3) - .5; u = np.clip(t * 1.02 + .30 * n + .12 * (x - .4) - .04, 0, 1); c = ramp(['#ffd860', '#ffb224', '#ff7e10', '#ee480a', '#c01e0a', '#7e1010'], u); return c, 0 * t, np.full(len(t), .7), c * lerp(.55, .22, u)[:, None]
+    n = noise3(P, 24., 3) - .5; u = np.clip(t * 1.02 + .30 * n + .12 * (x - .4) - .04, 0, 1); c = ramp(['#ffb428', '#ff8c10', '#fa6008', '#dc3208', '#ac160a', '#70100e'], u); return c, 0 * t, np.full(len(t), .7), c * lerp(.38, .18, u)[:, None]
 F.fn('fire', burn)
 B('crest', 'head', h(0, .13, -.06))
-for x9, at9, up, L_, w, side in ((0, .09, .72, .34, .030, 0), (0, .03, .52, .47, .036, 0), (0, -.06, .28, .40, .032, 0), (.22, .07, .48, .32, .026, 1), (.40, .00, .30, .36, .028, 1), (.62, -.04, .10, .27, .024, 1), (0, .14, .92, .20, .022, 0)):
-    p, n = K.hit(h(0, at9 * .8, -.05 + at9), V(x9, 1, -.1), .3); flame(p - n * .016, V(x9 * .45, up, -1), V(1, .15, .1), L_, w, 'fire', 'crest', bend=(0, .16, 0), wave=.05, mirror=bool(side))
+for x9, at9, up, L_, w, side in ((0, .09, .46, .40, .024, 0), (0, .03, .30, .56, .028, 0), (0, -.06, .10, .44, .025, 0), (.22, .07, .30, .39, .021, 1), (.40, .00, .14, .42, .022, 1), (.62, -.04, -.02, .30, .019, 1), (0, .14, .70, .24, .022, 0)):
+    p, n = K.hit(h(0, at9 * .8, -.05 + at9), V(x9, 1, -.1), .3); flame(p - n * .016, V(x9 * .45, up, -1), V(1, .15, .1), L_, w, 'fire', 'crest', bend=(0, .34, 0), wave=.10 if x9 % .4 < .2 else -.08, mirror=bool(side))
 # ================= the streak: a line of ember light from the corner of the beak through the eye up into the crest
 def snap(pts, off): return [p + n * off for p, n in (K.hit(h(0, q[1] * .5, q[2] * .3), h(*q) - h(0, q[1] * .5, q[2] * .3), .4) for q in pts)]
-S1 = snap([(.066, -.022, .200), (.085, -.004, .196), (.100, .022, .186)], .010); S2 = snap([(.130, .044, .052), (.130, .068, .000), (.108, .095, -.055), (.072, .120, -.090), (.030, .140, -.120)], .013)
-def lit_(p, t, x, P, N): c = ramp(['#ffb030', '#ffe890', '#fff4c0', '#ffc040', '#ff6a10'], t); return c, 0 * t, np.full(len(t), .7), c * .80
-F.fn('streak', lit_); K.hard2(catmull(S1, 8), np.interp(np.linspace(0, 1, 8), [0, .5, 1], [.0012, .0050, .0058]), 'streak', 'head', True, n=9, seg=5); K.hard2(catmull(S2, 14), np.interp(np.linspace(0, 1, 14), [0, .3, .7, 1], [.0064, .0100, .0062, .0008]), 'streak', 'head', True, n=18, seg=6)
-SL = np.vstack([catmull(S1, 30), catmull(S2, 50)]); SLT = cKDTree(SL)
+S2 = snap([(.066, -.022, .202), (.094, -.026, .172), (.114, -.026, .118), (.128, -.012, .058), (.132, .020, .004), (.118, .056, -.050), (.084, .092, -.096), (.040, .130, -.128)], .015)
+def lit_(p, t, x, P, N): c = ramp(['#ff9a14', '#ffc234', '#ffe06a', '#ffae1c', '#ff560c'], t); return c, 0 * t, np.full(len(t), .7), c * .68
+F.fn('streak', lit_); K.hard2(catmull(S2, 24), np.interp(np.linspace(0, 1, 24), [0, .2, .55, .75, 1], [.0012, .0052, .0082, .0062, .0008]), 'streak', 'head', True, n=30, seg=6)
+SL = catmull(S2, 70); SLT = cKDTree(SL)
 F.fn('hdk', strand(['#1c0a12', '#4a1620', '#8a3024'], lines=3)); F.fn('hlt', strand(['#8a2c14', '#e0702a', '#ffb458'], lines=3)); F.fn('hsk', strand(['#b8440c', '#ff9a18', '#ffd860'], hot='#fff0b0', lines=2)); EYE = h(.118, .034, .112)
 def hk(P, N): q = K.hp(P); return (q[:, 1] > -.24) & (np.linalg.norm((P - EYE) / (V(.084, .049, .082) * H), axis=1) > 1) & ~((q[:, 0] < .058) & (q[:, 2] > .150))
 def ff(P): return np.clip((.20 - K.hp(P)[:, 2]) / .36, 0, 1)
@@ -87,7 +89,7 @@ def lean(n0):      # the same blades as pelt() lays, with 5 triangles instead of
         F_ = np.array([[0, 3, 2], [0, 1, 3], [1, 4, 3], [2, 3, 5], [3, 4, 5]]); F_ = F_ if list(f[0]) == [0, 1, 3] else F_[:, ::-1]; K.parts[i] = ((nv, (F_[None] + np.arange(k)[:, None, None] * 6).reshape(-1, 3), ns), mat, bone, mir)
         old = FK._soft.pop(id(v), None); old and FK._soft.__setitem__(id(nv), (K, nv, np.arange(len(nv)) // 6 * 6, bone))
 n9 = len(K.parts)
-pelt(K, h(0, -.24, -.30), h(.24, .24, .22), hk, lambda P, N: unit3(P - h(0, .02, .32)) + V(0, -.03, -.4), lambda P, N: lerp(.0120, .0440, ff(P)), lambda P, N: lerp(.0058, .0138, ff(P)), lambda P, N: np.where((K.hp(P)[:, 1] < -.080) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), lambda P, N: np.where(SLT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0] < .016, 'hsk', np.where(K.hp(P)[:, 1] < -.055 - .10 * K.hp(P)[:, 2], 'hlt', 'hdk')), lift=.03, width=.33, sag=.02, m=3, sway=.08, n0=200000, name='head')
+pelt(K, h(0, -.24, -.30), h(.24, .24, .22), hk, lambda P, N: unit3(P - h(0, .02, .32)) + V(0, -.03, -.4), lambda P, N: lerp(.0120, .0440, ff(P)), lambda P, N: lerp(.0058, .0138, ff(P)), lambda P, N: np.where((K.hp(P)[:, 1] < -.080) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), lambda P, N: np.where(SLT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0] < .015, 'hsk', np.where(K.hp(P)[:, 1] < -.055 - .10 * K.hp(P)[:, 2], 'hlt', 'hdk')), lift=.03, width=.33, sag=.02, m=3, sway=.08, n0=200000, name='head')
 lean(n9)
 # body feathers: ordered rows over the back, small ones down the neck
 n9 = len(K.parts)
@@ -112,7 +114,7 @@ for i in range(TN): p_ = B(f'tail{i}', p_, TP[int(i / TN * 71)])
 sag_ = unit3(np.cross(TT, V(1, 0, 0))); sag_ = sag_ * np.sign(sag_[:, 1:2] + 1e-9); WD = unit3(sag_ + V(1, 0, 0) * .28); NN = unit3(np.cross(WD, TT)); NN = NN * np.sign(NN[:, :1] + 1e-9); TPT = cKDTree(TP)
 def comet(p, t, x, P, N):
     d, j = TPT.query(P); u = j / 71.; o = P - TP[j]; s_ = (o * WD[j]).sum(1) / np.maximum(TW[j], .012); n = noise3(np.c_[s_ * 2.6 + 1.3 * np.sin(u * 9), u * 6., (o * NN[j]).sum(1) * 8], 1.6, 3) - .5
-    heat = np.clip(.02 + .46 * u ** 1.1 + .22 * smooth(.25, 1.5, np.abs(s_)) + .46 * t ** 1.6 + .55 * n, 0, 1); c = ramp(['#fff0a8', '#ffd040', '#ffa018', '#ff6c0a', '#e0360a', '#a81408', '#70100e'], heat); return c, 0 * t, np.full(len(t), .7), c * lerp(.62, .22, heat)[:, None]
+    heat = np.clip(.02 + .46 * u ** 1.1 + .22 * smooth(.25, 1.5, np.abs(s_)) + .46 * t ** 1.6 + .55 * n, 0, 1); c = ramp(['#ffe680', '#ffc024', '#ff900c', '#fa5a06', '#d42a08', '#9a1008', '#640c10'], heat); return c, 0 * t, np.full(len(t), .7), c * lerp(.46, .16, heat)[:, None]
 F.fn('comet', comet)
 def body():      # the stream itself: a flat spindle of eight sides, one skin over all tail bones
     ns, m = 34, 8; j = np.linspace(0, 71, ns).astype(int); u = j / 71.; a = np.arange(m) / m * 6.283185; wob = 1 + .10 * np.sin(u[:, None] * 24 + a[None] * 2) * smooth(.05, .3, u)[:, None]
@@ -125,12 +127,12 @@ def tongue(u, off, lean_, L_, w, nrm, wave, bend=0.):      # off: (across, out o
     j = int(u * 71); p = TP[j] + WD[j] * off[0] * TW[j] + NN[j] * off[1] * TW[j] * .34; d = TT[j] + WD[j] * lean_[0] + NN[j] * lean_[1]; flame(p - TT[j] * .03, d, nrm[j], L_, w, 'comet', 'tail0', bend=TT[j] * .10 + WD[j] * bend, wave=wave, soft=u * TN + .2)
 for sg in (1, -1):      # the edges: long tongues that lift away and are drawn back
     for i, u in enumerate(np.linspace(.015, .88, 15)):
-        u = min(.90, u + (.028 if sg < 0 else 0)); w = np.interp(u, UU_, TW); big = 1.0 if i % 2 == 0 else .64
-        tongue(u, (sg * .58, 0), (sg * (.52 if sg > 0 else .40), 0), (.17 + .22 * np.sin(np.pi * min(u * 1.05, 1)) ) * big * RG.uniform(.9, 1.15), w * .52 + .012, NN, sg * .07 * (1 if i % 2 else -1), -sg * .10)
+        u = min(.90, u + (.028 if sg < 0 else 0)); w = np.interp(u, UU_, TW); big = 1.15 if i % 2 == 0 else .72
+        tongue(u, (sg * .58, 0), (sg * (.52 if sg > 0 else .40), 0), (.17 + .22 * np.sin(np.pi * min(u * 1.05, 1)) ) * big * RG.uniform(.9, 1.15), w * .42 + .011, NN, sg * .17 * (1 if i % 2 else -1), -sg * .13)
 for sg in (1, -1):      # the sides: flat tongues lying on the stream, so it has depth and no plain face
     for i, u in enumerate(np.linspace(.04, .80, 11)):
         w = np.interp(u, UU_, TW); a = (-.45, .10, .50)[(i + (sg > 0)) % 3]
-        tongue(u, (a, sg * .80), (a * .25, sg * .10), .19 + .16 * np.sin(np.pi * u), w * .42 + .008, NN * sg, .09 * (1 if i % 2 else -1))
+        tongue(u, (a, sg * .80), (a * .25, sg * .10), .19 + .16 * np.sin(np.pi * u), w * .36 + .007, NN * sg, .14 * (1 if i % 2 else -1))
 for a, L_ in ((-.55, .26), (0, .44), (.55, .30), (.22, .34), (-.25, .33)): tongue(.91, (a * .6, 0), (a * .55, a * .2), L_, .030, NN, .10 * (1 if a > 0 else -1))
 for a in (0, 55, 110): aa = np.radians(a); p = V(np.sin(aa) * .085, .705 + np.cos(aa) * .085, -.19); flame(p, (np.sin(aa) * .42, np.cos(aa) * .30 + .06, -1), (np.sin(aa), np.cos(aa), 0), .27, .052, 'fire', 'hips', bend=(0, .05, 0), wave=.06, mirror=a > 0)
 def spark(p, d, r, bone_s):
@@ -151,11 +153,11 @@ def seams(A, N, q, P): f, k = plates(A); return smooth(.17, .05, np.minimum(f, 1
 K.coat('#b83a18', '#e8702a', '#ffb458', tex='feather', size=.028, relief=.6, rough=.86, tone=.22, gap=.40, bellyw=.35, mouthc='#5a1a20', marks=[
     K.m_region('#ff8a3a', (0, .62, -.06), (.16, .10, .20), .5), armour, seams, K.m_head('#3a1420', (0, .10, .02), (.30, .17, .34), .35),
     ])
-K.pose = dict(root=[.0, -.30, 0], hips=[.02, 0, .06], chest=[-.02, .06, 0], neck=[-.04, .08, 0], neck2=[0, .10, 0], head=[.02, .14, .06], baR=[-.95, 0, .02], bbR=[.35, 0, 0], bcR=[.10, 0, 0], baL=[.62, 0, 0], bbL=[.42, 0, 0], bcL=[.35, 0, 0], waR=[0, .05, .10], waL=[0, -.05, .05], crest=[-.05, 0, 0])
+K.pose = dict(root=[.0, -.30, 0], hips=[.02, 0, .06], chest=[-.02, .06, 0], neck=[-.04, .08, 0], neck2=[0, .10, 0], head=[.02, .14, .06], baR=[-.95, 0, .02], bbR=[.35, 0, 0], bcR=[.10, 0, 0], baL=[.62, 0, 0], bbL=[.42, 0, 0], bcL=[.35, 0, 0], waR=[0, .05, .34], waL=[0, -.05, -.22], crest=[-.05, 0, 0])
 from wonder import wonder
 wonder(K, flow=[('fire', .3), ('comet', .3)], shed=[('fire', .9), ('comet', .9)], into='embers', trace='embers', power=tuple(TP[30]), reach=.28)
 from solid import solid; solid(K)
 inv = {int(v): k for k, v in K.pi.items()}; cnt = {}
 for (v, f, sl), mat, bone, mir in K.parts: s9 = np.asarray(sl); s9 = s9[:, 0] if s9.ndim > 1 else s9; k = inv.get(int(s9.max() / 2), str(mat)) if mat == 8 else 'mat%d' % mat; cnt[k] = cnt.get(k, 0) + len(f) * (2 if mir else 1)
 print('parts', sum(cnt.values()), cnt)
-F.save(tris=5500)
+F.save(tris=5200)

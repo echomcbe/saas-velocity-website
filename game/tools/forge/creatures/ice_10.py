@@ -13,10 +13,11 @@ B('root', None, [0, 0, 0]); B('hips', 'root', V(0, .30, -.02)); B('spine', 'hips
 b.ell('hips', V(0, .34, -.03), [.215, .225, .225], .07); b.ell('chest', V(0, .57, .060), [.262, .245, .242], .09); b.cap('neck', V(0, .68, .03), h(0, -.07, -.02), .185, .180, .08); b.slab('tail0', V(0, .30, -.20), V(0, .19, -.38), .10, .08, V(0, 1, .4), .35, .05)
 J0, J1, J2 = V(.215, .640, .005), V(.305, .465, .030), V(.350, .170, -.005)      # shoulder, wrist, tip of the paddle (rest)
 K.pair('wa', 'chest', J0); K.pair('wb', 'wa', J1); b.cap('waR', J0, J1, .070, .046, .045); b.cap('wbR', J1, lerp(J1, J2, .45), .046, .022, .025)
-K.pair('ba', 'hips', V(.12, .20, 0)); b.cap('baR', V(.115, .24, 0), V(.145, .055, .03), .060, .034, .025)
+K.pair('ba', 'hips', V(.115, .24, -.005)); K.pair('bb', 'ba', V(.140, .145, .032)); K.pair('bc', 'bb', V(.146, .060, .002))      # thigh, shin, foot: the gait needs a knee
+b.cap('baR', V(.115, .24, -.005), V(.140, .145, .032), .060, .048, .025); b.cap('bbR', V(.140, .145, .032), V(.146, .060, .002), .048, .034, .02); b.cap('bcR', V(.146, .060, .002), V(.145, .038, .030), .034, .030, .015)
 toes = [V(.152 + .135 * np.sin(a), .022, .045 + .165 * np.cos(a)) for a in (-.55, .08, .72)]
-for q in toes: b.cap('baR', V(.145, .038, .03), q, .030, .019, .02)
-for i in range(2): b.slab('baR', V(.147, .024, .05), (toes[i] + toes[i + 1]) / 2 * V(1, 1, .93), .032, .058, V(0, 1, 0), .28, .012)
+for q in toes: b.cap('bcR', V(.145, .038, .03), q, .030, .019, .02)
+for i in range(2): b.slab('bcR', V(.147, .024, .05), (toes[i] + toes[i + 1]) / 2 * V(1, 1, .93), .032, .058, V(0, 1, 0), .28, .012)
 e, cc = K._e, K._c; K.nz = .2
 e('head', (0, .012, -.005), (.252, .245, .242), .05); e('head', (.100, -.062, .070), (.140, .128, .125), .08)
 lids_ = K.lids; K.lids = lambda L_, pal, bone='head', k=1.06, out=1.12: lids_(L_, pal, bone, k=1.035, out=1.01)
@@ -80,17 +81,29 @@ def qa(P): return np.c_[np.abs(P[:, 0] - 0) / H, (P[:, 1:] - hc[1:]) / H]
 def whitem(P):
     q = qa(P); face_ = smooth(1.08, .92, np.linalg.norm((q - V(.130, -.020, .13)) / V(.215, .220, .26), axis=1) + .0) * smooth(.95, 1.10, tri_m(q)) * (P[:, 1] > .76)
     belly = smooth(-.06, .06, P[:, 2] - .035 - .28 * np.abs(P[:, 0])) * smooth(.70, .62, P[:, 1]) * smooth(.25, .20, np.abs(P[:, 0])); return np.maximum(face_, belly)
-def bk(P): q = qa(P); return (P[:, 1] > .14) & (np.linalg.norm((q - EYE) / V(.105, .105, .12), axis=1) > 1) & ~((q[:, 2] > .14) & (q[:, 0] < .10) & (q[:, 1] > -.22) & (q[:, 1] < .13))
-P = roots((0, .12, -.45), (.45, 1.28, .50), bk, lambda P: np.where(P[:, 1] > .80, .033, .042), 90000, 5); N = grads(K.base, P); face = P[:, 1] > .80; q = qa(P)
+def bk(P): q = qa(P); return (P[:, 1] > .14) & ~((P[:, 1] > .77) & (q[:, 2] > -.11)) & ~((P[:, 1] > .69) & (whitem(P) > .3)) & (np.linalg.norm((q - EYE) / V(.105, .105, .12), axis=1) > 1) & ~((q[:, 2] > .14) & (q[:, 0] < .10) & (q[:, 1] > -.22) & (q[:, 1] < .13))
+P = roots((0, .12, -.45), (.45, 1.28, .50), bk, lambda P: np.where(P[:, 1] > .80, .033, np.where(whitem(P) > .5, .037, .042)), 90000, 5); N = grads(K.base, P); face = P[:, 1] > .80; q = qa(P)
 d = np.tile(V(0, -1, -.35), (len(P), 1)); d[face] = unit3((P - (hc + V(0, .02, .25) * H))[face] * V(1.8, 1., .6)) + V(0, -.25, -.5); d = unit3(d - N * (d * N).sum(1, keepdims=True)); Bn = unit3(np.cross(d, N))
-isw = whitem(P) > .5; soft = isw & ~face; L = np.where(face, .066, np.where(soft, .145, .125)) * rg.uniform(.85, 1.2, len(P)); W = L * np.where(soft, .21, .26); X = np.array([-1., 0, 1]); print('down', len(P) * 2)
+isw = whitem(P) > .5; soft = isw & ~face; L = np.where(face, .066, np.where(soft, .165, .125)) * rg.uniform(.9, 1.15, len(P)); L = np.where(soft & (P[:, 1] < .30), L * .72, L); W = L * np.where(soft, .25, .26); X = np.array([-1., 0, 1]); print('down', len(P) * 2)
 C = [P - N * .006]
 for t_, hgt in ((.5, .005), (1., .006)):
     c = P + d * (L * t_)[:, None]; fl = field(K.base, c); C.append(c - grads(K.base, c) * (fl - hgt * np.where(face, .7, np.where(soft, .35, 1.)))[:, None])
 NB_ = [grads(K.base, c) for c in C]
 bn = np.select([P[:, 1] > .78, P[:, 1] > .42], ['head', 'chest'], 'hips')
-for i in range(len(P)):
-    G = np.stack([C[k][i] + Bn[i] * (W[i] * s_ * X)[:, None] for k, s_ in enumerate((.80, 1., .42) if soft[i] else (.80, 1., .0))]); Nn = np.stack([np.tile(NB_[k][i], (3, 1)) for k in range(3)])
+def breast(t, x):
+    c = R3(['#9fb4e4', '#c8d8f6', '#eaf1ff', '#fbfdff', '#ffffff'], t * 1.0 + .05 * (nz(t, x, 2., 9., 3, 3) - .5)); c = mix(c, hexc('#dbe5fa'), .7 * smooth(.45, 1., np.abs(x)) * smooth(.95, .4, t)); c = c * (1 - .035 * smooth(.55, .75, nz(t, x, 2., 14., 8, 2)))[..., None]
+    return c, np.ones(t.shape), c * (.03 + .08 * smooth(.3, .9, t))[..., None]
+S.tex('breast', 128, 64, breast, blend=False, rough=.92)
+T4 = (0., .40, .76, 1.0); WD = (.62, 1.0, .82, .22); H4 = (-.006, .003, .007, .006)
+for i in np.nonzero(soft)[0]:
+    rows = []
+    for t_, w_, hg in zip(T4, WD, H4):
+        c = P[i] + d[i] * L[i] * t_; fl = field(K.base, c[None])[0]; g_ = grads(K.base, c[None])[0]; rows.append((c - g_ * (fl - hg), g_, w_))
+    G = np.stack([c + Bn[i] * W[i] * w_ * x_ + g_ * (.004 if x_ == 0 else 0) for c, g_, w_ in rows for x_ in (-1., 0, 1)]).reshape(4, 3, 3)
+    Nn = np.stack([unit(g_ + .18 * x_ * Bn[i]) for c, g_, w_ in rows for x_ in (-1., 0, 1)]).reshape(4, 3, 3)
+    S.grid('breast', G, Nn, np.tile(np.array(T4)[:, None], (1, 3)), np.tile(X[None] * .5 + .5, (4, 1)), str(bn[i]), True)
+for i in np.nonzero(~soft)[0]:
+    G = np.stack([C[k][i] + Bn[i] * (W[i] * s_ * X)[:, None] for k, s_ in enumerate((.80, 1., .0))]); Nn = np.stack([np.tile(NB_[k][i], (3, 1)) for k in range(3)])
     S.grid('dwh' if isw[i] else 'dnv', G, Nn, np.tile(np.array([0, .55, 1.])[:, None], (1, 3)), np.tile(X[None] * .5 + .5, (3, 1)), str(bn[i]), True)
 # ---- armour of feathers: a gorget along the edge of the breast, three rows on each shoulder
 for i in range(9):
@@ -145,27 +158,37 @@ def mantle():
     tt, xx = np.meshgrid(np.linspace(0, 1, m), (u + 1) / 2, indexing='ij'); S.grid('mantle', G, N, tt, xx, [('chest', 1 - smooth(.15, .75, tt)), ('hips', smooth(.15, .75, tt))])
 mantle()
 # ================================================================ the plume: long frost feathers swept back from the brows
+def vane(t, x):
+    a = np.abs(x); c = R3(['#2a6cc4', '#58b4ea', '#a6e2fa', '#e4f7ff', '#ffffff', '#d6f4ff'], t * 1.05 + .04)
+    barb = np.cos((t * 30. - a * 7.) * PI + 2.5 * (nz(t, x, 3., 3., 5, 2) - .5)); c = c * (1 - .13 * smooth(.35, 1., barb) * smooth(.10, .35, a))[..., None]; c = mix(c, hexc('#ffffff'), .30 * smooth(.5, 1., -barb) * smooth(.15, .5, a))      # the barbs are only painted
+    c = mix(c, hexc('#2f7fd0'), .75 * smooth(.35, .95, x) * smooth(1.0, .6, t))      # the under edge is deep ice, so one feather stands off the next
+    c = mix(c, hexc('#ffffff'), np.clip(smooth(.55, .95, -x) * .8 + smooth(.13, .03, a) * smooth(.92, .7, t), 0, 1))
+    al = 1 - .42 * smooth(.80, 1.0, t) * smooth(.04, .3, a); return c, al, c * (.10 + .20 * smooth(.6, 1, t))[..., None]
+S.tex('vane', 512, 96, vane, blend=True, rough=.35)
 def plume():
-    n_ = 14
+    n_ = 8; m = 22
     for i in range(n_):
-        u = i / (n_ - 1.); ph = rad(lerp(48, 142, u)); sd = 1 if i % 2 else -1; sp = sd * (.012 + .030 * ((i * 3) % 4) / 3.) * (.6 + .4 * np.sin(PI * u))
-        root = (0, .012 + .238 * np.sin(ph), -.005 + .236 * np.cos(ph))
-        pts = [root, (sp * .8 + .012, lerp(.450, .315, u), lerp(.085, -.300, u)), (sp * 1.8 + .085, lerp(.610, .360, u), lerp(-.190, -.480, u)), (sp * 2.4 + .235, lerp(.500, .160, u), lerp(-.500, -.600, u)), (sp * 2.6 + .370, lerp(.215, -.150, u), lerp(-.650, -.610, u)), (sp * 2.6 + .430, lerp(-.070, -.340, u), lerp(-.670, -.575, u))]
-        C = line([h(*p) for p in pts], 26); K.rope(C[::2], [.0085, .007, .0055, .004, .002, .001], 'quill', 'head', seg=4, up=V(1, .2, 0))
-        T_ = unit3(np.gradient(C, axis=0)); side = unit3(np.cross(T_, np.tile(unit(V(1, .12, 0)), (len(C), 1)))); roll = sd * .45 + .2 * np.sin(2.3 * i); side = side * np.cos(roll) + np.cross(T_, side) * np.sin(roll); w = .118 * (1 - .15 * u); nb = 10
-        for k in range(nb):
-            a = (k + .9) / (nb + .7); j = int(a * 25); wl = w * np.sin(PI * (a * .80 + .14)) ** .6 * rg.uniform(.9, 1.1)
-            for s_ in (1, -1):
-                d = unit(T_[j] * .93 + side[j] * s_ * (.40 if s_ > 0 else .34)); plate('blade' if a > .66 else ('cape' if (k + i) % 3 else 'frost'), C[j], d, unit(np.cross(side[j], T_[j])), wl * (2.3 if s_ > 0 else 1.9), wl * .25, 'head', shape=(.7, 1., .04), curl=0., mirror=False)
+        u = i / (n_ - 1.); ph = rad(lerp(46, 138, u)); sd = 1 if i % 2 else -1; sp = sd * .012
+        root = (0, .012 + .236 * np.sin(ph), -.005 + .234 * np.cos(ph))
+        pts = [root, (sp + .012, lerp(.455, .290, u), lerp(.075, -.290, u)), (sp * 2 + .050, lerp(.610, .300, u), lerp(-.200, -.450, u)), (sp * 2 + .170, lerp(.575, .150, u), lerp(-.540, -.550, u)), (sp * 2 + lerp(.300, .250, u), lerp(.420, -.060, u), lerp(-.820, -.610, u)), (sp * 2 + lerp(.400, .310, u), lerp(.230, -.250, u), lerp(-.990, -.640, u))]
+        C = line([h(*p) for p in pts], m); t = np.linspace(0, 1, m); T_ = unit3(np.gradient(C, axis=0)); side = unit3(np.cross(T_, np.tile(unit(V(1, .06, 0)), (m, 1)))); roll = sd * .38; side = side * np.cos(roll) + np.cross(T_, side) * np.sin(roll); face_ = unit3(np.cross(side, T_)); face_ = face_ * np.sign(face_[:, 0:1] + 1e-9)
+        w = np.interp(t, [0, .10, .28, .52, .70, .84, .93, 1], [.10, .26, .80, 1.0, .82, .48, .22, .004]) * lerp(.056, .046, u)
+        X = np.array([-1., -.45, 0, .45, 1.]); G = C[:, None] + side[:, None] * (w[:, None] * X[None])[..., None] + face_[:, None] * (w[:, None] * .22 * (1 - X[None] ** 2))[..., None]
+        Nn = unit3((face_[:, None] + .4 * X[None, :, None] * side[:, None]).reshape(-1, 3)).reshape(m, 5, 3); S.grid('vane', G, Nn, np.tile(t[:, None], (1, 5)), np.tile(X[None] * .5 + .5, (m, 1)), 'head')
+        K.rope(C[:16:3], [.0080, .0060, .0035, .001], 'quill', 'head', seg=4, up=V(1, .2, 0))
 plume()
 # ---- frost claws
-for q in toes: d_ = unit(q - V(.145, .03, .03)); K.crystal(q + d_ * .004 + V(0, -.004, 0), unit(d_ + V(0, -.25, 0)), .058, .011, 'claw', 'baR', sides=5)
+for q in toes: d_ = unit(q - V(.145, .03, .03)); K.crystal(q + d_ * .004 + V(0, -.004, 0), unit(d_ + V(0, -.25, 0)), .058, .011, 'claw', 'bcR', sides=5)
 # ================================================================ paint
 def mix3(n, c): return np.broadcast_to(hexc(c), (n, 3))
 def white(A, N, q, P): return whitem(P), '#fbfdff', .05
 def marks(A, N, q, P): x = qa(P); return smooth(1.06, .90, tri_m(x)) * (P[:, 1] > .76) * (x[:, 2] > -.09), '#121d48', .0
+def fdown(A, N, q, P):
+    x = qa(P); a = np.arctan2(x[:, 0], x[:, 1] + .03); r = np.hypot(x[:, 0], x[:, 1] + .03); st = noise3(np.c_[a * 26, r * 30, x[:, 2] * 16], 1., 3)      # fine strokes that run outwards from the beak
+    head_ = smooth(.77, .83, P[:, 1]) * smooth(-.14, -.04, x[:, 2]); col = np.where((whitem(P) > .5)[:, None], mix3(len(P), '#c6d4f4'), mix3(len(P), '#31448a'))
+    return .75 * head_ * smooth(.54, .74, st), col, .03
 def feet(A, N, q, P): return smooth(.135, .105, A[:, 1]), mix(mix3(len(P), '#2c3858'), hexc('#5a709c'), smooth(.1, .9, N[:, 1])), .0
-K.coat('#101a44', '#172a62', '#24407e', 'feather', .035, .35, tone=.05, gap=.12, marks=[white, marks, feet])
+K.coat('#101a44', '#172a62', '#24407e', 'feather', .035, .35, tone=.05, gap=.12, marks=[white, marks, fdown, feet])
 K.extra = dict(lid='#1a2650')
 from wonder import wonder
 wonder(K, trace='frost', power='jaw', reach=.40)

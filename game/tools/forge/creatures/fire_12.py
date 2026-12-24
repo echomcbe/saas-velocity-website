@@ -67,13 +67,35 @@ def fan(seg, F9, off, pal):
         cols.append((p_, d, L_, 0.))
         q = rib[min(i + 1, len(rib) - 1)]; cols.append(((p_ + q[0]) / 2 + (ax * .030 if i == len(rib) - 1 else 0), unit(d + q[1] + (ax * .20 if i == len(rib) - 1 else 0)), (L_ + q[2]) / 2 * (.80 if i < len(rib) - 1 else .70), 1.))
     ax = rib[0][3]; n = unit(np.cross(rib[len(rib) // 2][1], ax)); n = n if n @ face > 0 else -n
-    rows = np.array([.07, .37, .68, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
+    rows = np.array([0, .50, 1.]); G = np.array([[p_ + d * L_ * s_ + n * (off + .06 * L_ * s_ ** 2 + (.007 if x == 0 else 0) * (1 - s_)) for s_ in rows] for p_, d, L_, x in cols]); m, k = G.shape[:2]; I = np.arange(m * k).reshape(m, k); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + k, o + 1], np.c_[o + 1, o + k, o + k + 1]])
     v = np.vstack([G.reshape(-1, 3), (G - n * .005).reshape(-1, 3)]); g_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0); f = f if g_ @ n > 0 else f[:, ::-1]
     x = np.array([c_[3] for c_ in cols]); sv = np.tile(rows * .99, m); K.parts.append(((v, np.vstack([f, f[:, ::-1] + m * k]), np.c_[np.r_[sv, sv] + 2 * K.T(pal), np.r_[np.repeat(x * .96, k), np.repeat(x * .60, k)]]), 8, bn, True))
-fan(2, [(t * .92, lerp(.80, .98, t), lerp(.60, .14, t), .50 + .27 * np.sin(np.pi * (.15 + .62 * t))) for t in np.linspace(0, 1, 9)], .004, 'page')
-fan(1, [(t, lerp(-.80, -.45, t) + .7 * t ** 3, lerp(.66, .80, t), .47 + .05 * t) for t in (np.arange(8) + .4) / 8], -.006, 'page')
-for seg, n9 in ((0, 4), (1, 5), (2, 4)):      # one short row of small feathers over the roots, lifted clear of the sail so that it throws little baked shade
-    for i in range(n9): t = (i + .4) / n9; plume(seg, min(t, .98), (.55, -.45, .90)[seg], (.82, .88, .42)[seg], .125 * (1 - .2 * t * (seg == 2)), .046, 'cov', .046, -.01)
+def lit7(f):      # a low glow of the feather's own colour: the shade baked in the open wing must not turn black when it folds
+    def g(p, t, x, P, N): c, hm, ro, e = f(p, t, x, P, N); return c, hm, ro, np.maximum(e, c * .08)
+    return g
+def covert(row):
+    def g(p, t, x, P, N):
+        n = noise3(P, 40., 2) - .5; c = ramp([['#d85a14', '#f8801e', '#ffa838', '#ffd27a'], ['#e8661a', '#ff9428', '#ffc468', '#fff0c8']][row], np.clip(t + .12 * n, 0, 1)); seam = smooth(.55, .96, x) * smooth(.15, .6, t); c = mix(c, X_('#d8501a'), seam * .65); c = mix(c, X_('#fff4d8'), smooth(.14, .02, x) * smooth(.3, .8, t) * .5); return c, .001 * n, np.full(len(t), .85), c * .08
+    return g
+F.fn('wpage', lit7(F.fns['page'])); F.fn('wpageb', lit7(F.fns['pageb'])); F.fn('wcovs', covert(0)); F.fn('wcovl', covert(1))
+def sheet(seg, t0, t1, n_, L_, side, lay, pal):
+    """One row of coverts rooted on an arm bone: it starts at the leading edge, wraps over the arm and lies on the root of the sail, with a softly scalloped edge. side +1 = upper face, -1 = under face."""
+    cols = []
+    for i in range(2 * n_ + 1):
+        t = lerp(t0, t1, i / (2 * n_)); p_, ax, tr, bn = arm(seg, t); r = float(np.interp(t, [0, 1], ((.040, .024), (.024, .018), (.018, .006))[seg])) if 0 <= t <= 1 else (.020, .014, .006)[seg]
+        a, e_ = ((0., 0), (1., 0))[0]; nn = unit(np.cross(tr, ax)); nn = (nn if nn @ face > 0 else -nn) * side; d = unit(ax * (.45, -.55, .80)[seg] + tr * (.89, .84, .60)[seg]); ll = L_ * (1. if i % 2 else .80)
+        cols.append([p_ - tr * (r + .006) - d * .008, p_ + d * ll * .48 + nn * (r * .75 + lay), p_ + d * ll + nn * (lay * .75 + .004)])
+    G = np.array(cols); m = len(G); I = np.arange(m * 3).reshape(m, 3); o = I[:-1, :-1].ravel(); f = np.vstack([np.c_[o, o + 3, o + 1], np.c_[o + 1, o + 3, o + 4]]); v = G.reshape(-1, 3)
+    g_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]).sum(0); f = f if g_ @ nn > 0 else f[:, ::-1]
+    xv = np.repeat(np.where(np.arange(m) % 2 == 1, 0., .96), 3); K.parts.append(((v, f, np.c_[np.tile([0, .5, .99], m) + 2 * K.T(pal), xv]), 8, bn, True))
+fan(2, [(t * .92, lerp(.93, .99, t), lerp(.33, .09, t), .50 + .27 * np.sin(np.pi * (.15 + .62 * t))) for t in np.linspace(0, 1, 9)], .004, 'wpage')
+fan(1, [(t, lerp(-.94, -.88, min(t, 1)) + 1.1 * min(t, 1) ** 5, lerp(.34, .46, min(t, 1)), .29 + .08 * t) for t in np.linspace(0, 1.20, 10)], -.006, 'wpage')      # it reaches a fifth past the wrist, under the hand's sail
+fan(0, [(t, lerp(-.55, -.80, (t - .35) / .85), .50, .32) for t in np.linspace(.35, 1.20, 5)], -.015, 'wpageb')      # and this one a fifth past the elbow
+for side in (1, -1):
+    for seg, t0, t1, n_ in ((0, .10, 1.12, 4), (1, -.08, 1.10, 5), (2, -.10, .92, 4)):
+        L_ = (.16, .16, .14)[seg]
+        sheet(seg, t0, t1, n_, L_, side, .016 + (.004 if side < 0 else 0), 'wcovl')
+        sheet(seg, t0 + .06, t1 - .06, n_ - 1, L_ * .58, side, .028 + (.004 if side < 0 else 0), 'wcovs')
 # ================= crest: the same fire as the tail, grown out of the crown
 F.stuff('flame', ['#ffd858', '#ff9c10', '#f25806', '#c82404', '#860c08', '#46060e'], glow=(.34, .16), dense=1., streak=.45, rag=.75, root=.05)
 def tongue_(p, d, up, L_, w, bone, tip=None, curl=.12, mirror=False):
@@ -89,8 +111,8 @@ for x9, at9, up, L_, w, side in ((0, .09, .46, .40, .024, 0), (0, .03, .30, .56,
     p, n = K.hit(h(0, at9 * .8, -.05 + at9), V(x9, 1, -.1), .3); tongue_(p - n * .016, (x9 * .45, up, -1), (0, 1, .25), L_ * 1.12, w * 1.5, 'crest', curl=.20 if x9 % .4 < .2 else .10, mirror=bool(side))
 # ================= the streak: a line of ember light from the corner of the beak through the eye up into the crest
 def snap(pts, off): return [p + n * off for p, n in (K.hit(h(0, q[1] * .5, q[2] * .3), h(*q) - h(0, q[1] * .5, q[2] * .3), .4) for q in pts)]
-S1 = snap([(.066, -.016, .204), (.080, .008, .202), (.096, .028, .192), (.108, .036, .176)], .006); S2 = snap([(.130, .040, .052), (.130, .050, .010), (.120, .068, -.034), (.096, .090, -.072), (.066, .114, -.104), (.032, .138, -.128)], .006)
-LN = [(catmull(S1, 40), np.linspace(.0008, .0034, 40)), (catmull(S2, 90), np.interp(np.linspace(0, 1, 90), [0, .25, .6, 1], [.0040, .0054, .0038, .0006]))]
+S1 = snap([(.094, .018, .194), (.101, .028, .189), (.106, .034, .182), (.110, .037, .172)], .006); S2 = snap([(.130, .040, .052), (.130, .050, .010), (.120, .068, -.034), (.096, .090, -.072), (.066, .114, -.104), (.032, .138, -.128)], .006)
+LN = [(catmull(S1, 40), np.linspace(.0004, .0032, 40)), (catmull(S2, 90), np.interp(np.linspace(0, 1, 90), [0, .25, .6, 1], [.0040, .0054, .0038, .0006]))]
 LP = np.vstack([q for q, _ in LN]); LW = np.hstack([w for _, w in LN]); SLT = cKDTree(LP)
 def glowline(P):      # 1 on the line, 0 beside it
     d, j = SLT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]]); return smooth(LW[j] * 1.25, LW[j] * .45, d), smooth(LW[j] * 2.6, LW[j] * 1.2, d)
@@ -129,7 +151,7 @@ def bc(P, N): return (P[:, 1] > .435) & (K.hp(P)[:, 1] < -.12) & (P[:, 2] > -.40
 def bd(P, N): z = smooth(.64, .54, P[:, 1])[:, None]; return lerp(V(0, -.25, -1.) + 0 * P, V(0, -1., -.10) + 0 * P, z) + N * .03
 F.fn('hla', strand(['#a83a14', '#ee7c28', '#ffb850'], hot='#ffd890', lines=3)); F.fn('hlb', strand(['#c8641e', '#f8a844', '#ffe0a0'], hot='#fff0c8', lines=3))
 n9 = len(K.parts)
-pelt(K, (0, .43, -.42), (.30, 1.02, .62), bc, bd, lambda P, N: np.interp(P[:, 1], [.44, .56, .72, .95], [.037, .065, .085, .054]), lambda P, N: np.interp(P[:, 1], [.44, .56, .72, .95], [.0136, .0210, .0262, .0178]), lambda P, N: nearbone(K, P), lambda P, N: np.where(N[:, 1] + .5 * (noise3(P, 14., 2) - .5) < -.30, 'hlb', 'hla'), lift=.035, width=.38, sag=.02, m=3, sway=.10, n0=200000, name='coat')
+pelt(K, (0, .43, -.42), (.30, 1.02, .62), bc, bd, lambda P, N: np.interp(P[:, 1], [.44, .56, .72, .95], [.037, .065, .085, .054]), lambda P, N: np.interp(P[:, 1], [.44, .56, .72, .95], [.0142, .0219, .0273, .0185]), lambda P, N: nearbone(K, P), lambda P, N: np.where(N[:, 1] + .5 * (noise3(P, 14., 2) - .5) < -.30, 'hlb', 'hla'), lift=.035, width=.38, sag=.02, m=3, sway=.10, n0=200000, name='coat')
 lean(n9)
 # ================= the comet: one broad body of fire from the rump that narrows to nothing, tongues grown out of its edges and sides
 TP = catmull([V(0, .715, -.20), V(.015, .725, -.42), V(.06, .745, -.70), V(.14, .815, -.98), V(.20, .955, -1.21), V(.20, 1.160, -1.36), V(.14, 1.350, -1.50), V(.06, 1.450, -1.70), V(.0, 1.475, -1.94)], 72); TT = unit3(np.gradient(TP, axis=0)); UU_ = np.linspace(0, 1, 72)

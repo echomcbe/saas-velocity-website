@@ -34,16 +34,14 @@ def cl_(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; return np.min([np.linalg.norm(
 face_free = lambda P: (np.linalg.norm((P - K.h(0, -.03, .17)) / V(1.0, 1.05, 1.25), axis=1) > .33 * H) & ~((P[:, 1] < .92) & (P[:, 2] > 1.0))
 def cloudc(P):
     li = noise3(P, 4.2, 3) - .5; d = np.sort(np.stack([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - c) / r, axis=1) for c, r in MC]), 0); hollow = smooth(.30, .0, d[1] - d[0]); y = P[:, 1] + .40 * li - .22 * hollow; return ramp(['#12112e', '#22215a', '#3c3880', '#6a62b4', '#a9a0e0', '#e8e2ff'], np.clip((y - 1.20) / 1.15, 0, 1))
-def inner(P, t, a): d = np.sort(np.stack([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - c) / r, axis=1) for c, r in MC]), 0); k = np.maximum(smooth(.58, .76, noise3(P, 3.0, 2)), smooth(.22, .0, d[1] - d[0]) * smooth(.45, .62, noise3(P, 2.2, 2))) * smooth(1.15, 1.45, P[:, 1]); return ramp(['#6a5cff', '#c8b4ff', '#ffe9a0'], np.clip(noise3(P, 6., 2) * 1.6 - .3, 0, 1)) * (k * (.85 - .55 * t))[:, None]
+def inner(P, t, a): d = np.sort(np.stack([np.linalg.norm((np.c_[np.abs(P[:, 0]), P[:, 1:]] - c) / r, axis=1) for c, r in MC]), 0); k = np.maximum(smooth(.58, .76, noise3(P, 3.0, 2)), smooth(.22, .0, d[1] - d[0]) * smooth(.45, .62, noise3(P, 2.2, 2))) * smooth(1.15, 1.45, P[:, 1]); return ramp(['#9a6cff', '#ffd9a0', '#fff6c8'], np.clip(noise3(P, 6., 2) * 1.6 - .3, 0, 1)) * (k * (1.35 - .65 * t))[:, None]
 F.fn('cloud_', living(cloudc, .20, .26, inner))
 P, N = scatter_skin(K, 60000, (0, .60, -.62), (.66, 2.60, 1.22), .080, lambda P, N: (cl_(P) < 1.16) & face_free(P), 4)
 def flow(p): return unit(V(p[0] * .25 + .10 * np.sin(p[1] * 9 + p[2] * 4), .55 * smooth(1.45, 1.95, p[1]) - .45 * smooth(1.45, 1.05, p[1]) + .12 * np.sin(p[2] * 11), -.75))
 bnm = lambda p: 'neck' if p[2] > .62 else 'chest'
-print('locks', lay(K, F, P, N, flow, lambda p: .20 + .06 * smooth(1.5, 2.2, p[1]), 'cloud_', bnm, 1, lift=.09, wide=.36, eye=(EC, ER * 1.3), camber=.22))
+print('locks', lay(K, F, P, N, flow, lambda p: .20 + .06 * smooth(1.5, 2.2, p[1]), 'cloud_', bnm, 1, lift=.11, wide=.27, eye=(EC, ER * 1.3), camber=.22))
 P2, N2 = scatter_skin(K, 30000, (0, 1.45, -.62), (.66, 2.60, .85), .17, lambda P, N: (cl_(P) < 1.14), 9)
 print('plumes', lay(K, F, P2, N2, flow, lambda p: .26 + .08 * np.sin(p[2] * 13), 'cloud_', bnm, 2, lift=.26, wide=.22, camber=.3))
-P3, N3 = scatter_skin(K, 30000, (0, .55, .95), (.20, 1.45, 1.55), .060, lambda P, N: (np.linalg.norm(P - K.h(0, .14, .08), axis=1) < .14) & (np.linalg.norm(P - EC, axis=1) > ER * 1.8), 11)
-lay(K, F, P3, N3, lambda p: unit(V(p[0] * .8, .5, -.6)), lambda p: .17, 'cloud_', lambda p: 'head', 3, lift=.30, wide=.16)
 for i in range(10):
     a = 2 * np.pi * i / 10; d = unit(V(np.cos(a) * .35, -1, np.sin(a) * .35 - .15)); p = K.tail[-2] + V(np.cos(a) * .015, 0, np.sin(a) * .015)
     lay(K, F, p[None], unit(V(np.cos(a), 0, np.sin(a)))[None], lambda q, d=d: d, lambda q: .34, 'cloud_', lambda q: 'tail4', 20 + i, lift=.1, wide=.24, mirror=False, lean=True)
@@ -55,8 +53,18 @@ for p, n in zip(P4, N4):
     d = unit(flow(p) - n * (flow(p) @ n) + n * .35); q = unit(np.cross(d, n)); u_ = np.linspace(0, 1, 4)[:, None, None]; x_ = np.linspace(-1, 1, 3)[None, :, None]; L_ = .24 * g.uniform(.8, 1.3)
     F.pane('veil_wisp', p + d * L_ * u_ + n * (.10 * np.sin(np.pi * u_)) + q * x_ * .11, np.stack(np.meshgrid(np.linspace(0, 1, 3), np.linspace(0, 1, 4)), -1), bnm(p), True)
 F.fn('shag_', living(lambda P: ramp(['#15153a', '#262660', '#3a3a7e'], np.clip(.5 + noise3(P, 7., 3) - .5 + .3 * (P[:, 1] - .9), 0, 1)), .10, .30))
-P5, N5 = scatter_skin(K, 40000, (0, .45, .20), (.66, 1.50, 1.15), .080, lambda P, N: (cl_(P) >= 1.08) & face_free(P) & (np.linalg.norm(P - EC, axis=1) > .25), 23)
-print('shag', lay(K, F, P5, N5, lambda p: unit(V(p[0] * .1, -1, -.2)), lambda p: .17, 'shag_', lambda p: 'neck' if p[2] > .62 else 'chest', 5, lift=.14, wide=.28, lean=True))
+P5, N5 = scatter_skin(K, 40000, (0, .45, .20), (.66, 1.50, 1.15), .080, lambda P, N: (cl_(P) >= 1.08) & face_free(P) & (P[:, 2] < .98) & (np.linalg.norm(P - EC, axis=1) > .34), 23)
+print('shag', lay(K, F, P5, N5, lambda p: unit(V(p[0] * .1, -1, -.2)), lambda p: .10 + .10 * smooth(.95, .70, p[2]), 'shag_', lambda p: 'neck' if p[2] > .62 else 'chest', 5, lift=.07, wide=.17))
+F.fn('arc_', lambda p, t, x, P, N: (np.tile(hexc('#fff6d0'), (len(t), 1)), 0 * t, 0 * t + .7, np.tile(hexc('#ffd860'), (len(t), 1))))
+def out(th, y, z):      # a point just outside the cloud, seen from the middle of the hump
+    d = unit(V(np.sin(th), y, z)); c0 = V(0, 1.72, .15); r = 1.2
+    while r > .2 and cl_((c0 + d * r)[None])[0] > 1.16: r -= .02
+    return c0 + d * r
+for j, path in enumerate((((.15, .95, .5), (.55, .55, .65), (.85, .2, .55), (1.25, .05, .3)), ((.9, .8, -.2), (1.45, .35, .05), (1.65, .0, -.3)), ((-.1, .7, .75), (-.6, .5, .6), (-1.0, .1, .5), (-1.35, -.1, .2)))):
+    pts = [out(*q) for q in path]; q_ = [pts[0]]
+    for a_, b_ in zip(pts[:-1], pts[1:]):
+        for u in (.33, .66, 1.): q_.append(lerp(a_, b_, u) + g.normal(0, .045, 3) * (u < 1))
+    q_ = np.array(q_); F.tube(q_, np.linspace(.015, .002, len(q_)), 'arc_', 'chest', seg=5, raw=True); F.ribbon('halo', q_, .07, 'chest', cross=2)
 def cloudskin(A, N, q, P): on = smooth(1.22, 1.02, cl_(P)) * face_free(P); li, _ = boil(P, N, .28); return on, ramp(['#17163c', '#2e2c6a', '#514c9c', '#8c84d0', '#cbc4f4'], np.clip((P[:, 1] - .85) / 1.35 + .4 * li - .08, 0, 1)), .05
 def muzzle(A, N, q, P): return smooth(1.25, .75, np.linalg.norm((P - K.h(0, -.11, .30)) / V(.13, .10, .13), axis=1)), hexc('#b9b4dc'), 0.
 def star(A, N, q, P):
@@ -64,7 +72,7 @@ def star(A, N, q, P):
 K.coat('#3c3e7c', '#2c2d66', '#222254', 'fur', .040, 1.0, marks=[cloudskin, muzzle], legs='#232350', nose='#2a2244', mouthc='#1a1020', tone=.24, gap=.35)
 _h0 = K._hard
 def hard(k, P, sv, N, ed):
-    if k == 2: e = smooth(.09, .0, P[:, 1]); c = mix(np.tile(hexc('#141232'), (len(P), 1)), hexc('#ffd84a'), e * .85); return c, 0 * e, np.full(len(P), .55), hexc("#ffcf2e")[None] * (e * .35)[:, None]
+    if k == 2: e = smooth(.035, .0, P[:, 1]); c = mix(np.tile(hexc('#1a1530'), (len(P), 1)), hexc('#ffd84a'), e * .85); return c, 0 * e, np.full(len(P), .55), hexc("#ffcf2e")[None] * (e * .35)[:, None]
     return _h0(k, P, sv, N, ed)
 K._hard = hard
 K.pose = {'chest': [.02, .03, 0], 'neck': [.06, .10, 0], 'head': [.06, .20, .05], 'tail0': [-.12, 0, 0]}

@@ -48,7 +48,7 @@ def lathe(K, name, prof, at, R, bone, seg=24, mirror=False, tex=None):
 
 K = Frost('ice_07'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.random.default_rng(7); K.shade = (.62, .66, .92)
 tn('h0', ['#f6faff', '#ffffff', '#ffffff', '#c4e2fa'], barbs=.08, glow=.05); tn('h1', ['#f2f8ff', '#ffffff', '#c6e6fb', '#86b6f0', '#7c5cd0'], barbs=.08, glow=(.04, .08)); tn('h2', ['#e6f2ff', '#bfe2fb', '#80b4f0', '#7462d6', '#4e2aa8'], barbs=.08, glow=(.02, .08)); tn('hh', ['#cfdcf6', '#eef6ff', '#ffffff', '#cfe8fa'], barbs=.15); tn('fr', ['#ffffff', '#eef7ff', '#bfdcf6'], barbs=.2)
-tn('leg', ['#8c92c8', '#b7c6ee', '#e8f4ff'], barbs=.2); tn('horn', ['#1c1838', '#3f3a76', '#8fa2d8', '#f4fbff'], rings=9, rough=.32); tn('hoof', ['#1a1630', '#3b3668', '#6a68a0'], rings=3, rough=.3)
+tn('leg', ['#8890cc', '#9aa6de', '#c4d6f6'], barbs=.2); tn('horn', ['#1c1838', '#3f3a76', '#8fa2d8', '#f4fbff'], rings=9, rough=.32); tn('hoof', ['#1a1630', '#3b3668', '#6a68a0'], rings=3, rough=.3)
 tn('icic', ['#3f9fe0', '#6cd0f6', '#a6ecff', '#ffffff', '#58b8f0', '#d8faff'], glow=(.14, .34), rough=.08); tn('cord', ['#3c3a68', '#8d92bc', '#cfd6ee'], rings=14, rough=.4); tn('silver', ['#e8eefc', '#8f9cbc', '#eef4ff'], rough=.22); tn('lid', ['#3a3560', '#6d6a9c', '#8f93c0'])
 H = 1.02; hc = V(0, 1.22, 1.24); K.H, K.hc, K.S, K.L = H, hc, 1.7, .7; h = K.h; K.nb = V(0, 1.45, .70); K.nk = [K.nb, hc]; K.tail = [V(0, 1.40, -1.08), V(0, .9, -1.35)]
 B('root', None, [0, 0, 0]); B('hips', 'root', V(0, 1.2, -.6)); B('spine', 'hips', V(0, 1.3, -.1)); B('chest', 'spine', V(0, 1.4, .35)); B('neck', 'chest', K.nb); B('head', 'neck', h(0, .02, -.16)); B('jaw', 'head', h(0, -.12, .04))
@@ -58,35 +58,35 @@ b.cap('tail0', V(0, 1.45, -.95), V(0, 1.30, -1.24), .10, .07, .08); b.cap('tail1
 K.limb('f', 'chest', [(.30, 1.10, .46), (.36, .60, .54), (.38, .17, .58)], [.215, .150, .112], None, bulge=(1.1, 1.05)); K.limb('b', 'hips', [(.30, 1.12, -.66), (.36, .60, -.78), (.37, .17, -.68)], [.235, .145, .110], None, bulge=(1.15, 1.05))
 for n_, x, z in (('fbR', .385, .60), ('bbR', .375, -.66)):      # broad cloven hooves
     K.b.cap(n_, V(x, .20, z - .02), V(x, .12, z + .01), .115, .135, .03)
-    for g_ in (-1, 1): K.hard2([V(x + g_ * .062, .175, z - .02), V(x + g_ * .070, .105, z + .035), V(x + g_ * .075, .045, z + .075), V(x + g_ * .075, .004, z + .085)], [.070, .092, .105, .096], 'hoof', n_, n=8, seg=9, flat=.92)
+    for g_ in (-1, 1): K.hard2([V(x + g_ * .062, .175, z - .02), V(x + g_ * .070, .105, z + .035), V(x + g_ * .075, .045, z + .075), V(x + g_ * .075, .004, z + .085)], [.070, .092, .105, .096], 'hoof', n_, n=7, seg=8, flat=.92)
 e, cc = K._e, K._c; e('head', (0, .05, .0), (.175, .175, .21), .06); cc('head', (0, .04, .08), (0, -.15, .33), .142, .108, .07); e('head', (0, -.185, .355), (.132, .088, .086), .05); e('jaw', (0, -.215, .22), (.084, .054, .15), .05); cc('head', (.045, .115, .10), (.160, .090, .06), .036, .034, .05); e('head', (.060, -.165, .425), (.040, .034, .036), .025); b.ell('head', h(.066, -.166, .452), V(.026, .020, .026) * H, .010, rot(0, 30, 35), -1); b.cut('jaw', h(0, -.226, .36), np.array([.112, .004, .10]) * H, .006, rot(4))
 b.slab('head', h(.16, .08, -.04), h(.34, .03, -.06), .046, .056, unit(V(.1, -.4, 1)), .35, .03)
 EY = V(.140, .030, .128)
-orb(K, tuple(EY), (.74, .04, .66), .0600, ['#fff0c0', '#e8a640', '#6a3c40', '#221434'], pupil=.52, opn=.88)
+orb(K, tuple(EY), (.74, .04, .66), .0680, ['#fff0c0', '#e8a640', '#6a3c40', '#221434'], pupil=.55, opn=.92)
 K.hard2([h(.12, .17, -.03), h(.32, .20, -.04), h(.58, .30, .02), h(.73, .56, .08), h(.67, .87, .14), h(.52, 1.04, .18)], np.array([.092, .088, .072, .052, .027, .003]) * H, 'horn', 'head', n=26, seg=11)
 hq = lambda P: (P - hc) / H
 def is_head(P): q = hq(P); return (q[:, 2] > -.20) & (q[:, 1] < .30) & (np.abs(q[:, 0]) < .30)
 def is_leg(P): return (P[:, 1] < .86) & (np.abs(P[:, 0]) > .16) & (((np.abs(P[:, 2] - .54) < .30)) | (np.abs(P[:, 2] + .72) < .34))
 bone_of = lambda P: np.select([P[:, 2] > .62, P[:, 2] > .15, P[:, 2] > -.40], ['neck', 'chest', 'spine'], 'hips')
 # ---------------------------------------------------------------- the long hair: parted along the back, falls to the knee, the legs stay free
-P = roots(K, (0, .80, -1.22), (.75, 2.15, .92), lambda P, N: ~is_head(P) & ~is_leg(P) & (P[:, 1] > .86) & ~((P[:, 2] > .62) & (P[:, 1] < 1.30) & (P[:, 0] < .20)), .059, seed=11)
+P = roots(K, (0, .80, -1.22), (.75, 2.15, .92), lambda P, N: ~is_head(P) & ~is_leg(P) & (P[:, 1] > .86) & ~((P[:, 2] > .62) & (P[:, 1] < 1.30) & (P[:, 0] < .20)), .070, seed=11)
 N = grads(K.base, P); n_ = len(P); D = np.c_[np.sign(P[:, 0]) * .75, np.full(n_, -.75), np.where(P[:, 2] > .5, -.25, -.45) + rg.normal(0, .07, n_)]
 bottom = .60 + .10 * noise3(P * V(1, 1, 3.), 2.2, 3) + .30 * smooth(.45, .85, P[:, 2]) + rg.uniform(-.07, .08, n_)      # where each lock may end: higher in front, so the forelegs show
 L = np.clip((P[:, 1] - bottom) * 1.20 + .14, .34, .95) * rg.uniform(.85, 1.12, n_); u = rg.random(n_); low = P[:, 1] < 1.25
 pal = np.where(low, np.where(u < .5, 'h2', 'h1'), np.where(P[:, 1] < 1.66, np.where(u < .75, 'h1', 'h0'), np.where(u < .3, 'h1', 'h0')))
-C = strands(K, P, D, L, rg.uniform(.030, .042, n_), pal, bone_of(P), m=5, lift=.035, grav=1.35, floor=.50, sway=.07, name='coat', clear=.016)
+C = strands(K, P, D, L, rg.uniform(.033, .046, n_), pal, bone_of(P), m=5, lift=.035, grav=1.35, floor=.50, sway=.07, name='coat', clear=.016)
 # legs: hair down to the knee, a small skirt over each hoof
 PL = roots(K, (0, .40, -1.05), (.65, .98, .90), lambda P, N: is_leg(P) & (P[:, 1] > .48) & (N[:, 0] > -.5), .095, seed=13); n3 = len(PL); zc = np.where(PL[:, 2] > -.1, .53, -.72)
 strands(K, PL, np.c_[PL[:, 0] - .36, np.full(n3, -1.), PL[:, 2] - zc], rg.uniform(.17, .27, n3), .030, 'leg', np.where(PL[:, 2] > -.1, np.where(PL[:, 1] > .60, 'faR', 'fbR'), np.where(PL[:, 1] > .60, 'baR', 'bbR')), m=4, lift=.04, grav=1.4, name='legs')
 PS = roots(K, (0, .18, -1.05), (.65, .34, .90), lambda P, N: P[:, 1] > .19, .072, seed=14); n4 = len(PS); zc = np.where(PS[:, 2] > -.1, .58, -.69)
-strands(K, PS, np.c_[PS[:, 0] - .38, np.full(n4, -1.2), PS[:, 2] - zc], rg.uniform(.10, .16, n4), .026, 'fr', np.where(PS[:, 2] > -.1, 'fbR', 'bbR'), m=4, lift=.10, grav=1.2, floor=.05, name='socks')
+strands(K, PS, np.c_[PS[:, 0] - .38, np.full(n4, -1.2), PS[:, 2] - zc], rg.uniform(.10, .16, n4), .026, 'leg', np.where(PS[:, 2] > -.1, 'fbR', 'bbR'), m=4, lift=.10, grav=1.2, floor=.05, name='socks')
 # the tail: a soft bushy plume
 PT = roots(K, (0, .60, -1.55), (.14, 1.55, -.98), lambda P, N: P[:, 2] < -1.02, .058, seed=15); n5 = len(PT)
 strands(K, PT, np.c_[PT[:, 0] * 3, np.full(n5, -.8), np.full(n5, -.6)], rg.uniform(.34, .52, n5), .030, np.where(PT[:, 1] > 1.15, 'h1', 'h2'), np.where(PT[:, 1] > 1.28, 'tail0', np.where(PT[:, 1] > 1.0, 'tail1', 'tail2')), m=5, lift=.20, grav=1.3, floor=.25, name='tail')
 # head: short soft coat flowing back, beard under the chin, a soft forelock that parts round the eyes
 free = lambda P: (np.linalg.norm((hq(P) - EY) / V(.095, .085, .11), axis=1) > 1)
-PH = roots(K, (0, .80, .95), (.40, 1.62, 1.75), lambda P, N: is_head(P) & free(P) & (hq(P)[:, 2] < .34) & (hq(P)[:, 1] > -.24), .058, seed=16); n6 = len(PH); q = hq(PH)
-strands(K, PH, np.c_[q[:, 0] * 1.6, q[:, 1] * .7 - .2, np.full(n6, -1.)], lerp(.065, .20, smooth(.22, -.15, q[:, 2])), .021, np.where(q[:, 1] > .05, 'hh', 'fr'), 'head', m=4, lift=.06, grav=.5, clear=.004, name='face')
+PH = roots(K, (0, .80, .95), (.40, 1.62, 1.75), lambda P, N: is_head(P) & free(P) & (hq(P)[:, 2] < .10) & (hq(P)[:, 1] > -.20), .066, seed=16); n6 = len(PH); q = hq(PH)      # only cheeks, poll and jaw: the face itself is short sleek fur
+strands(K, PH, np.c_[q[:, 0] * 1.4, q[:, 1] * .5 - .5, np.full(n6, -1.)], lerp(.10, .22, smooth(.10, -.18, q[:, 2])), .017, np.where(q[:, 1] > .05, 'hh', 'h1'), 'head', m=4, lift=.015, grav=.8, clear=.003, name='face')
 PB = roots(K, (0, .85, 1.05), (.25, 1.10, 1.55), lambda P, N: (N[:, 1] < -.3) & (hq(P)[:, 2] < .26), .040, seed=18); n7 = len(PB)
 strands(K, PB, np.tile(V(.1, -1, -.2), (n7, 1)), rg.uniform(.16, .30, n7), .022, 'h1', 'jaw', m=5, lift=.03, grav=1.2, name='beard')
 for j in range(22):      # forelock between the horns: two soft falls, out and down beside the face, never over an eye
@@ -97,10 +97,10 @@ for j in range(22):      # forelock between the horns: two soft falls, out and d
 tips = C[:, -1]; order = np.argsort(rg.random(len(tips))); chosen = []
 for i in order:
     p = tips[i]
-    if p[1] > 1.22 or p[2] > .80 or len(chosen) >= 16: continue
+    if p[1] > 1.22 or p[2] > .80 or len(chosen) >= 14: continue
     if all(np.linalg.norm(p - tips[j]) > .22 for j in chosen): chosen.append(i)
 for k, i in enumerate(chosen):
-    p = tips[i]; s_ = .070 + .030 * rg.random(); o = unit(V(p[0], 0, 0) + grads(K.base, p[None])[0] * .5); p = p + o * .025
+    p = tips[i]; s_ = .070 + .030 * rg.random(); p = p - V(0, s_ * .15, 0)
     prof = [(0.02, .25), (.14, -.12), (.36, -.30), (.42, -.75), (.66, -1.15), (.34, -1.20), (.12, -1.55), (.0, -2.30)]
     a = np.arange(6) / 6 * TAU; pr = np.array(prof) * s_ * 1.15; v = (p + np.stack([pr[:, :1] * np.cos(a), np.tile(pr[:, 1:], (1, 6)), pr[:, :1] * np.sin(a)], -1)).reshape(-1, 3); f = np.array([z for r in range(len(pr) - 1) for q_ in range(6) for z in ([r * 6 + q_, r * 6 + (q_ + 1) % 6, (r + 1) * 6 + q_], [r * 6 + (q_ + 1) % 6, (r + 1) * 6 + (q_ + 1) % 6, (r + 1) * 6 + q_])])
     K.parts.append(((v, f, np.c_[np.repeat(np.linspace(0, 1, len(pr)), 6) * .999 + 2 * K.T('icic'), np.zeros(len(v))]), 8, str(bone_of(p[None])[0]), True))
@@ -125,10 +125,10 @@ R_ = rot(-20, 0, 6); lathe(K, 'bell', [(r * BR, (y - 1.) * BH) for r, y in prof]
 K.ringof(bt + V(0, .035, 0), .048, .014, 'silver', 'veil0', axis=(.2, 0, 1), n=18)
 clap = bt + R_ @ V(0, -BH * 1.02, 0); Beast.ball(K, clap, .052, 'icic', 'veil0', mirror=False)
 for g_ in (-1, 1): K.rope(line([bt + V(g_ * .035, .045, 0), bt + V(g_ * .17, .09, -.07), bt + V(g_ * .25, .30, -.20), bt + V(g_ * .19, .52, -.36)], 12), [.024, .026, .022], 'cord', 'neck', seg=6)
-K.coat('#dbe6fa', '#c2d2f2', '#aebcea', 'fur', .04, .5, tone=.10, gap=.22, nose='#4a3f6e', mouthc='#2a2350', legs='#7d86c0', marks=[K.m_head('#eef5ff', (0, .08, .12), (.17, .20, .24), .6), K.m_head('#8a84b4', (0, -.19, .40), (.15, .10, .11), .35), K.m_head('#3a3264', (.062, -.165, .455), (.034, .028, .03), .5), K.m_head('#6a6ab0', (.140, .045, .128), (.075, .055, .07), .5)])
-K.nz = .5; K.pose = dict(head=[.0, .40, .06], neck=[.02, .16, 0]); K.extra = dict(lid='#7f86bc')
+K.coat('#dbe6fa', '#c2d2f2', '#aebcea', 'fur', .04, .5, tone=.10, gap=.22, nose='#4a3f6e', mouthc='#2a2350', legs='#7d86c0', marks=[K.m_head('#eef5ff', (0, .08, .12), (.17, .20, .24), .6), K.m_head('#b9c4ea', (0, -.04, .34), (.09, .14, .10), .8), K.m_head('#8a84b4', (0, -.19, .40), (.15, .10, .11), .35), K.m_head('#3a3264', (.062, -.165, .455), (.034, .028, .03), .5), K.m_head('#6a6ab0', (.140, .045, .128), (.075, .055, .07), .5)])
+K.nz = .5; K.pose = dict(root=[0, -.42, 0], head=[.0, .50, .07], neck=[.02, .28, 0]); K.extra = dict(lid='#7f86bc')
 from wonder import wonder
 wonder(K, trace='frost', power='icic', reach=.4)
 from solid import solid; solid(K)
 from fairykit import follow; follow(K)      # feathers, fur and scales bend with the skin
-K.save(res=.0105, tris=5500)
+K.save(res=.0105, tris=4600)

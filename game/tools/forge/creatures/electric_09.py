@@ -1,80 +1,81 @@
-"""ELECTRIC 9. TEMPETREL, the bird who walks ahead of weather.
-Power: his shadow. It is not dark and it does not lie down: it stands behind him as the storm that will be here in an hour, wide wings of boiling cloud, rain under them, lightning inside. Everything It Warned You About: he steps politely aside and lets it pass.
-One idea: the smallest one in the storm is the only one who is not worried.
-Impossible body: a bird no longer than your arm throws a thundercloud with wings, and every step of his webbed feet is light.
-Face: a petrel's: small dark eyes, a hooked bill with a tube on it, always a little to one side.
-Differs from the class: the smallest, the only bird that walks; two sizes at once, the tiny dark drop in front and the vast soft wings behind.
-Motif: the fork (tail, bolt, wings). 60 rain violet, 25 charcoal, 10 electric blue and white, 5 pale gold."""
+"""ELECTRIC 09. TEMPETREL, the bird who leaves its wingbeats standing.
+Power: a wingbeat of his is a sheet of lightning, and it does not go out at once. The last six stand behind him in the air, the newest with a white heart, the oldest only a few threads that still glow.
+One idea: you do not see a bird that flies, you see its flight.
+Impossible body: a slim streak of night with storm light running through it, and a row of old wings opening behind it like a hand of cards.
+Face: a stern frontal gaze under a brow of small feathers that stand up with charge; dark bill, only its cutting edge glows.
+Differs from the class: the only one made of a row; no cloud, no fur, nothing round. Pairs one and two beat (the game lets the second follow the first), the older ones stand.
+Motif: the branching vein (sails, body, tail). 45 blue light, 30 violet, 15 white, 10 white gold."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from electric_a_kit import *
 from wonder import wonder
-K = Beast('electric_09'); GLOW = '#4aa8ff'; F = Volt(K); g = np.random.default_rng(9)
-H = .37; K.bird(ht=.330, body=(.080, .078, .245), pitch=5, neck=[(0, .378, .215), (0, .415, .270)], head=(0, .448, .325), H=H, legs=.62, legr=.20, foot=.16, stance=1.55, nr=(.074, .062, .058), knee=.03)
+K = Beast('electric_09'); GLOW = '#6fa8ff'; F = Volt(K, ('#3f6cff', '#cfe4ff')); g = np.random.default_rng(9)
+H = .33; Y = .56; K.lift = .34; K.bird(ht=Y, body=(.050, .054, .185), pitch=4, neck=[(0, Y + .030, .160), (0, Y + .052, .205)], head=(0, Y + .072, .262), H=H, legs=0, nr=(.056, .054, .056))
 b, B = K.b, K.b.bone; h = K.h
-b.ell('head', h(0, .020, .0), V(.140, .118, .225) * H, .03); b.ell('head', h(.055, -.030, .075), V(.080, .075, .130) * H, .03); b.ell('chest', V(0, .325, .165), V(.070, .072, .105), .04)
-K.pal('beak', ['#7482b4', '#3c4672', '#161a32'], rough=.5); K.pal('tube', ['#8f9cca', '#4a5684'], rough=.5)
-K.beak([(.020, .135), (.016, .300), (.002, .420), (-.036, .480), (-.096, .488)], r=(.136, .118, .200), width=.036, low=[(-.020, .13), (-.026, .30), (-.050, .425)], lowr=.8)
-K.hard2([h(0, .026, .190), h(0, .043, .280), h(0, .036, .330)], [.0088, .0085, .0074], 'tube', 'head', n=10, seg=10)   # the tube nose of a petrel
-b.cap('head', h(0, .000, .150), h(0, -.004, .262), .056 * H, .037 * H, .03 * H); b.cap('head', h(.045, .085, .170), h(.150, .080, .020), .022 * H, .028 * H, .02 * H); EG = unit(V(.86, .10, .50)); ER = .050 * H; K.freeze(); pe, ne = K.hit(h(0, .032, .070), V(1, .05, .25), .3); EC = pe - ne * ER * .35; ball_eye(F, 'eye_', EC, EG, ER, ('#0c1026', '#1c2a5a', '#3f6ab8'), rim='#05060e', white='#0a0c18', pupil=(.62, .62), size=1.15, glow=.25)
-# ------------------------------------------------------------ feathers: matt charcoal, rain violet, one white edge
-K.pal('prim', ['#4a5088', '#3a3f70', '#2c3058', '#4f8fe0'], rim='#a8c8f8', rimw=.09, rough=.75); K.pal('sec', ['#6a70a8', '#4e5388', '#3c4070'], rim='#c4cef0', rimw=.10, rough=.8); K.pal('cov', ['#8088c0', '#666ca4', '#8a92cc'], rough=.85); K.pal('fluff', ['#30324c', '#4b4e74', '#8a90bc'], rough=.9); K.pal('white', ['#cfd8f2', '#ffffff'], rough=.9)
-WA, WE, WW, WT = V(.056, .362, .110), V(.205, .455, .095), V(.430, .510, .150), V(.640, .540, .075); WB, WO = V(.12, -.28, -.95), V(.90, .16, -.40); WN = V(-.18, .90, .40)
-K.wing(WA, WE, WW, WT, prim=0, sec=0, back=tuple(WB), out=tuple(WO), arm=.015, face=tuple(WN), cov=0)
-def p_quill(lit, cs):   # a real feather: pale shaft, slanting barbs, a lighter narrow edge, dark towards the root
-    def f(p, t, x, P, N):
-        u = x * 2 - 1; a = np.abs(u); br = .5 + .5 * np.cos((t * 58 - a * 7.) * 2 * np.pi); n1 = noise3(P, 22., 3) - .5; c = ramp(cs, np.clip(.08 + .74 * t ** 1.3 + .16 * a + .22 * n1 + .10 * (br - .5), 0, 1)); sh = smooth(.075, .030, a) * smooth(1., .80, t); c = mix(c, hexc('#aab6ea'), sh * .75); c = mix(c, hexc('#c3d2ff'), smooth(.93, .99, a) * smooth(.15, .5, t) * .55); c = c * (.80 + .20 * smooth(.0, .30, t))[:, None]
-        e = 0 * P
-        if lit: g_ = smooth(.05, .25, t) * smooth(1., .75, t); e = hexc('#eaf4ff')[None] * (sh * g_)[:, None] + hexc('#3f7cff')[None] * (np.exp(-(a / .22) ** 2) * g_ * .55)[:, None]; c = mix(c, hexc('#eaf4ff'), sh * g_)
-        return c, .0010 * (br - .5) + .0014 * sh, np.full(len(t), .78), e
+# ------------------------------------------------------------ the head: brow, bill, gaze
+b.ell('head', h(0, .020, -.02), V(.140, .115, .200) * H, .03); b.ell('head', h(.060, -.035, .070), V(.070, .070, .110) * H, .03)
+K.pal('beak', ['#3a3670', '#24214e', '#15132f'], rim='#9cc8ff', rimw=.05, rough=.35)
+K.beak([(.040, .135), (.046, .250), (.026, .350), (-.026, .415), (-.096, .425)], r=(.130, .112, .205), width=.046, low=[(-.030, .13), (-.036, .25), (-.056, .345)], lowr=.8); b.cap('head', h(0, .004, .120), h(0, .000, .235), .068 * H, .046 * H, .03 * H)
+b.cap('head', h(.030, .066, .230), h(.140, .104, .050), .024 * H, .034 * H, .016 * H); b.cap('head', h(.140, .104, .050), h(.128, .110, -.14), .034 * H, .026 * H, .04 * H)      # the brow: one line from the bill to the back of the skull
+K.freeze(); EG = unit(V(.56, -.02, .83)); ER = .050 * H; EC = seat(K, h(.03, .034, .105), EG, ER); socket(K, 'head', EC, EG, ER, (1.04, .56), lid=1.22, k=.008); K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#5a4a9a', '#ffe2a0', '#fffdf0'), rim='#120e30', white='#17133a', pupil=(.30, .46), size=1.0, glow=1.3)
+def p_edge(p, t, x, P, N): e = np.sin(np.pi * np.clip(t, .03, 1)) ** .5; return np.tile(hexc('#dcecff'), (len(t), 1)), 0 * t, 0 * t + .6, hexc('#a8d0ff')[None] * e[:, None]
+F.fn('edge', p_edge); F.tube([h(.050, -.006, .130), h(.047, .000, .230), h(.034, -.018, .325), h(.014, -.066, .392), h(.0, -.106, .424)], [.0016, .0024, .0022, .0018, .0008], 'edge', 'head', seg=6, m=16, mirror=True)      # the cutting edge of the bill
+def p_charge(p, t, x, P, N): a = np.abs(x * 2 - 1); c = ramp(['#2a2266', '#4a3ea8', '#7f8cf4', '#f2f7ff'], t ** .9); q = smooth(.20, .05, a) * smooth(.1, .5, t); return mix(c, hexc('#ffffff'), q * .8), 0 * t, 0 * t + .7, hexc('#9fc0ff')[None] * (smooth(.45, 1., t) * .6 + q * .6)[:, None]
+F.fn('charge', p_charge)
+for i in range(11):      # small feathers, all on end: low at the bill, highest over the eye, falling to the neck
+    t = i / 10; q = V(lerp(.026, .128, min(1, t * 1.7)), .10, lerp(.215, -.150, t)); p, n = K.hit(h(0, .02, q[2]), V(q[0], q[1], 0), .3); l = H * (.10 + .27 * np.sin(np.pi * (.12 + .74 * t)) ** 1.3); d = unit(V(.18 + .55 * t + .10 * (-1) ** i, 1., -.22 - .75 * t)); s_ = np.linspace(0, 1, 9)
+    F.tube(p - n * .004 + d * (s_ * l)[:, None] + V(0, .0, -.22 * l) * (s_ ** 2)[:, None], np.interp(s_, [0, .2, .55, 1], [.55, 1., .7, .02]) * .0085, 'charge', 'head', seg=8, mirror=True, raw=True, up=(1, 0, 0), flat=.35)
+for i in range(4): t = i / 3; p, n = K.hit(h(0, .02, lerp(.13, -.12, t)), V(0, 1, 0), .3); l = H * (.20 + .16 * np.sin(np.pi * (.2 + .6 * t))); d = unit(V(0, 1, -.35 - .6 * t)); s_ = np.linspace(0, 1, 9); F.tube(p - n * .004 + d * (s_ * l)[:, None], np.interp(s_, [0, .2, .55, 1], [.55, 1., .7, .02]) * .0090, 'charge', 'head', seg=8, raw=True, up=(1, 0, 0), flat=.35)
+# ------------------------------------------------------------ the sails: sheet lightning. A tree of veins, and round it as much light as it can still hold
+SW, SH_, X0 = .66, .98, .08      # the picture in metres; the root of the sail lies at (X0, .02)
+def zig2(a, d, l, amp, r, n=26, bend=0.):   # a jagged line that wanders and curves
+    s_ = np.linspace(0, 1, n); k = np.linspace(0, 1, 8); o = np.interp(s_, k, np.r_[0, r.uniform(-1, 1, 6), 0]) * amp * l; an = np.arctan2(d[1], d[0]) + bend * s_; st = np.stack([np.cos(an), np.sin(an)], 1) * l / (n - 1); C = np.array(a) + np.r_[[[0, 0]], st[1:].cumsum(0)]; q = np.stack([-np.sin(an), np.cos(an)], 1); return C + q * o[:, None]
+def tree(seed, nb, R):   # points: x, y, half width of the core, reach of the light round it
+    r = np.random.default_rng(seed); T_ = zig2((X0, .02), (.05, 1.), .93, .020, r, 80, -.42); s_ = np.linspace(0, 1, 80); P = [np.c_[T_, .0060 * (1 - .90 * s_), R * np.interp(s_, [0, .12, .5, 1], [.45, .85, .80, .14])]]
+    for i in range(nb):
+        t = lerp(.10, .84, (i + r.uniform(.25, .75)) / nb); j = int(t * 79); l = .50 * np.sin(np.pi * (.22 + .66 * t)) * r.uniform(.86, 1.10); an = np.radians(lerp(26, 52, t) + r.uniform(-5, 5)); d = (np.cos(an), np.sin(an)); C = zig2(T_[j], d, l, .045, r, 40, .30); q = np.linspace(0, 1, 40); P.append(np.c_[C, .0036 * (1 - .88 * q), R * np.interp(q, [0, .3, 1], [.85, .80, .10])])
+        for m in range(2 if nb > 4 else 1): k = int(lerp(12, 28, r.uniform())); a2 = an + np.radians(r.choice([-1, 1]) * r.uniform(24, 40)) + .15; D = zig2(C[k], (np.cos(a2), np.sin(a2)), l * r.uniform(.26, .42), .05, r, 20); q2 = np.linspace(0, 1, 20); P.append(np.c_[D, .0021 * (1 - .85 * q2), R * np.interp(q2, [0, 1], [.60, .06])])
+    return np.vstack(P)
+#        branches, reach, light in the sheet, sheet colour, its colour near the vein, rim
+AGE = [(10, .056, .62, '#ffd992', '#fffaf0', '#2a5cf0'), (9, .050, .54, '#86c6ff', '#f4fbff', '#2450e0'), (7, .044, .46, '#5a96ff', '#e6f3ff', '#2a44cc'), (5, .035, .38, '#4c6cf4', '#d6e4ff', '#3436bc'), (4, .024, .30, '#5a50dc', '#cfd2ff', '#402cac'), (2, .010, .16, '#6a48d0', '#d8ccff', '#4c2a9c')]
+def sheet(i):
+    nb, R, al, cs, ch, cr = AGE[i]; Pt = tree(40 + i * 3, nb, R); KD = cKDTree(Pt[:, :2])
+    def f(u, v):
+        x, y = u * SW, v * SH_; w1 = noise3(np.stack([x * 9, y * 9, 0 * x + i], 1), 1., 3) - .5; w2 = noise3(np.stack([x * 34, y * 34, 0 * x + i], 1), 1., 2) - .5; Q = np.c_[x, y]; d, j = KD.query(Q, k=14, workers=2); core = np.max(smooth(1.25, .55, d / np.maximum(Pt[j, 2], .0011)), 1); near = np.max(np.exp(-(d / (Pt[j, 2] * 3.2 + .002)) ** 2), 1); rel = np.min(d / np.maximum(Pt[j, 3], 1e-4), 1) * (1 + .75 * w1 + .55 * w2)      # 1: the torn edge
+        ins = smooth(1.02, .90, rel); rim = np.exp(-((rel - .90) / .085) ** 2) * ins; fine = np.exp(-(np.abs(noise3(np.stack([x * 15, y * 8, 0 * x + 5 + i], 1), 1., 3) - .5) / .030) ** 2) * ins * smooth(.95, .5, rel)
+        body = ins * al * (.42 + .58 * smooth(.9, .1, rel)); c = mix(np.tile(hexc(cs), (len(u), 1)), hexc(ch), np.clip(near * .75 + fine * .30, 0, 1)); c = mix(c, hexc(cr), np.clip(rim * .92, 0, 1) * (1 - core)); c = mix(c, hexc('#ffffff'), core); a = np.clip(np.max([body + fine * .16, rim * .80 * (1 - .10 * i), near * (.75 - .05 * i), core], 0), 0, 1); fade = smooth(1., .985, v) * smooth(1., .985, u) * smooth(0, .015, u)
+        e = hexc(cs) * (.34 * ins * (1 - rim))[:, None] + hexc(ch) * np.clip(core * 1. + near * .45 + fine * .15, 0, 1)[:, None]; return c, e, a * fade
     return f
-QC = ['#14173a', '#262c62', '#424b92', '#7c8cd2']; F.fn('quill', p_quill(0, QC)); F.fn('quill_l', p_quill(1, QC)); F.fn('covert', p_quill(0, ['#1b1f48', '#343a76', '#5b64a8', '#98a4dc']))
-def feather(p, d, n, l, w, bone, pal='quill', tilt=.20, sweep=0., arch=.05, m=13):
-    d = unit(d); n = unit(n - d * (n @ d)); s0 = np.cross(d, n); s_ = s0 * np.cos(tilt) + n * np.sin(tilt); n_ = np.cross(s_, d); n_ = n_ if n_ @ n > 0 else -n_; t = np.linspace(0, 1, m); W = np.interp(t, [0, .05, .18, .50, .78, .92, 1.], [.10, .30, .82, 1., .74, .34, .0]) * w; C = p + d * (t * l)[:, None] + n_ * (arch * l * 4 * t * (1 - t) * .5 - arch * l * t ** 2)[:, None] + s0 * (sweep * l * t ** 2)[:, None]
-    X = np.array([-1., -.55, -.09, .09, .55, 1.]); of = np.where(X < 0, X * .42, X * .78); hh = np.array([-.10, .01, .05, .05, .01, -.12]); f = gridf(m, 6)      # narrow vane in front, broad one behind
-    for sg in (1, -1): v = (C[:, None] + s_ * (W[:, None] * of[None])[..., None] + n_ * (W[:, None] * hh[None] + sg * .0011 * (1 - np.abs(X)))[..., None]).reshape(-1, 3); ok = np.cross(v[f[20, 1]] - v[f[20, 0]], v[f[20, 2]] - v[f[20, 0]]) @ n_ * sg > 0; F.mesh(v, f if ok else f[:, ::-1], pal, np.repeat(t, 6), np.tile(X * .5 + .5, m), bone, True)
-bk, ot, fn_ = unit(WB), unit(WO), unit(WN); arm_ = lambda t: WA + (WE - WA) * min(1, t * 2) + (WW - WE) * max(0, t * 2 - 1)
-for i in range(10): t = i / 9; feather(lerp(WW, WT, t * .93), bk * (1 - t) + ot * t ** .85, fn_, .345 * (.74 + .26 * np.sin(np.pi * (.22 + .52 * t))), .046, 'wcR', 'quill_l' if i in (2, 5, 8) else 'quill', sweep=-.05)
-for i in range(13): t = (i + .3) / 13; feather(arm_(t), bk + ot * .20 * (t - .3), fn_, .165 * (.86 + .40 * t), .042, 'waR' if t < .5 else 'wbR', 'quill', m=9)
-for r, (l_, w_, n_f, up_) in enumerate(((.112, .032, 20, .0055), (.066, .026, 22, .0105))):      # two rows of small feathers, above and below, cover the roots
-    for i in range(n_f):
-        q = (i + .5 * r) / n_f * 1.32; p_ = arm_(q) if q < 1 else lerp(WW, WT, (q - 1) / .32 * .86); d_ = bk + ot * (.16 * (q - .3) if q < 1 else 1.25 * (q - 1) / .32)
-        for sg in (1, -1): feather(p_ + fn_ * sg * up_ - bk * .010, d_, fn_ * sg, l_, w_, 'waR' if q < .5 else 'wbR' if q < 1 else 'wcR', 'covert', tilt=.16, arch=.04, m=7)
-K.pal('fork', ['#23263e', '#2a3a72', '#3f8cff', '#e8f6ff'], rim='#eaf6ff', rimw=.16, glow=(.05, .9), rough=.6)
-T = K.tail[0]; tf = unit(V(0, .22, -1))
-for x, l in ((.055, .36), (.030, .20)): K.leaf(T + V(x * .5, .005, .03), unit(tf + V(x * 7.5, 0, 0)), (0, 1, .2), l, .034, 'fork', 'tail0', 'bolt' if l > .3 else 'feather', bend=.10, fold=.1, zig=.55 if l > .3 else 0)
-for i in range(7): a = np.radians(-75 + 25 * i); K.leaf(T + V(np.sin(a) * .040, np.cos(a) * .030, .045), unit(tf + V(np.sin(a) * .35, np.cos(a) * .2, 0)), V(np.sin(a), np.cos(a), 0), .085, .024, 'white', 'tail0', 'feather', bend=-.1, mirror=False)
-# the mantle: five ordered rows of real feathers over back and flanks, light runs along the shaft of a few
-K.pal('mant', ['#23264a', '#333868', '#4a5290', '#7f8fd0'], rim='#8f9fdc', rimw=.05, rough=.8)
-for i, z in enumerate((-.165, -.110, -.055, .0, .055, .105)):
-    for j, a in enumerate(np.radians([0, 26, 52, 78] if i % 2 else [13, 39, 65, 90])):
-        p, n = K.hit(V(0, .332, z), V(np.sin(a), np.cos(a), 0), .3); d = unit(V(.10 * np.sin(a), -.05, -1)); d = unit(d - n * (d @ n)); l = lerp(.098, .066, i / 5); K.leaf(p - n * .0015, unit(d + n * .10), n, l, .0215, 'mant', 'spine' if z > -.08 else 'hips', 'feather', bend=-.05, fold=.10, thick=.002, mirror=a > .01)
-        if (i * 3 + j) % 5 == 1: q = np.linspace(.12, .92, 12); dd = unit(d + n * .10); F.tube(p + dd * (q * l)[:, None] + n * (.0042 - .05 * l * q ** 2)[:, None], np.linspace(.0017, .0006, 12), 'vcore', 'spine' if z > -.08 else 'hips', seg=4, mirror=a > .01, raw=True, t=(.2, 1))
-# webbed feet that light up
-K.pal('web', ['#0f1738', '#1a3272', '#2b58b8'], rim='#6fb4ff', rimw=.07, glow=(.05, .40), rough=.6); FJ = K.b.bones[K.b.names['bcR']][2] if 'bcR' in K.b.names else None; print('foot bone', FJ, [n for n in K.b.names if n.startswith('b')])
-x_, z_ = K.bleg[-1][0], K.bleg[-1][2]; fb = [n for n in K.b.names if n.startswith('b') and n.endswith('R')][-1]
-LG = [V(*q) for q in K.bleg]; K.pal('shin', ['#1a2448', '#2a3a78', '#4f7fe0'], rough=.55)
-for i, (nm, r0, r1) in enumerate((('bbR', .0125, .0085), ('bcR', .0085, .0080))): a_, z2 = LG[i + 1], LG[i + 2] if i + 2 < len(LG) else V(x_, .02, z_); F.tube(even(np.array([a_, lerp(a_, z2, .5), z2]), 10), np.linspace(r0, r1, 10), 'shin', nm, seg=10, mirror=True, raw=True); K.ball(a_, r0 * 1.12, 'shin', nm, True)      # clean thin shins with a small joint
-K.leaf(V(x_, .020, z_ - .016), (.12, -.05, 1), (0, 1, 0), .125, .066, 'web', fb, 'fan', bend=-.03, fold=.06, thick=.005)
-for a in (-.30, .10, .50): F.tube(even(np.array([V(x_, .026, z_ - .012), V(x_ + np.sin(a) * .060, .027, z_ - .012 + np.cos(a) * .060), V(x_ + np.sin(a) * .116, .015, z_ - .012 + np.cos(a) * .116)]), 8), np.linspace(.0085, .0030, 8), 'shin', fb, seg=8, mirror=True, raw=True)      # dark toes, only the web between them is lit
-# ------------------------------------------------------------ the shadow that stands up: cloud wings, one picture on a curved sheet
-XR, Y1 = 1.46, 1.66
-ARM = catmull([V(.05, .86, 0), V(.34, 1.09, 0), V(.72, 1.27, 0), V(1.00, 1.20, 0), V(1.16, .90, 0)], 60)[:, :2]; SEG = [((XR, .66), (XR, .92), .17, .25), ((XR + .07, .30), (XR, .66), .025, .16), ((XR - .11, .42), (XR - .05, .70), .02, .11), ((XR, .90), (XR + .03, 1.20), .17, .145)]
-for sg in (1, -1):
-    P_ = lambda p: (XR + sg * p[0], p[1] + (.07 * p[0] if sg < 0 else -.03 * p[0])); SEG += [(P_(ARM[i]), P_(ARM[i + 6]), lerp(.21, .07, i / 54), lerp(.21, .07, (i + 6) / 54)) for i in range(0, 54, 6)]
-    for i in range(8): t = .08 + .92 * i / 7; p = ARM[int(t * 59)]; d = unit(V(lerp(.04, .42, t ** 1.6), -1, 0))[:2]; SEG.append((P_(p), P_(p + d * lerp(.40, .48, np.sin(np.pi * t))), .135, .018))
-CP = ('#17133a', '#332a72', '#6358b4', '#a9a0e6', '#eee8ff')
-SEG += [((XR + .02, 1.10), (XR - .02, 1.42), .14, .115), ((XR - .02, 1.42), (XR - .24, 1.43), .095, .060), ((XR - .24, 1.43), (XR - .36, 1.32), .050, .022)]      # the storm has a head too, with the same hooked bill
-storm0 = softcloud(SEG, 2 * XR, Y1, CP, seed=4, rain=.42, torn=.34)
-def storm(u, v): c, e, a = storm0(u, v); A = np.abs(u * 2 * XR - XR + .045); ey = np.exp(-(((A - .052) / .020) ** 2 + ((v * Y1 - 1.435) / .012) ** 2)); c = mix(c, hexc('#ffe9a8'), np.clip(ey * 1.4, 0, 1)); return c, e + hexc('#ffd878') * (ey * .9)[:, None], a
-F.glass('storm', storm, 1792, cull=.004); nU, nV = 73, 34; U_, V_ = np.meshgrid(np.linspace(0, 1, nU), np.linspace(0, 1, nV), indexing='ij'); X_ = (U_ * 2 - 1) * XR; Y_ = V_ * Y1; Z_ = -.46 + .30 * (np.abs(X_) / XR) ** 1.7 - .10 * (V_ - .5) ** 2; G = np.stack([X_ * .87, Y_ * .89, Z_], -1); UV = np.stack([U_, V_], -1)
-B('veil1', 'root', V(0, .9, -.5)); 
-F.pane('storm', G, UV, 'veil1')      # one sheet, one bone: no seam
-F.bolt(V(-.62, 1.10, -.31), V(-.50, .56, -.27), .0070, 'veil1', forks=2, amp=.13, seed=12, fork=.32, thin=.92, deep=0)
-F.bolt(V(.55, 1.10, -.33), V(.66, .40, -.28), .0105, 'veil1', forks=3, amp=.12, seed=31, fork=.32, thin=.92, deep=1)
-# ------------------------------------------------------------ plumage
-K.coat('#3d3f62', '#2a2c48', '#23253c', 'feather', .030, 1.0, marks=[K.m_region('#93a6ea', (0, .300, .19), (.085, .11, .11), .7, .30), K.m_head('#14162a', (.13, .035, .07), (.07, .040, .10), .5), K.m_head('#5a6094', (0, .17, .02), (.10, .06, .12), .5), K.m_region('#ffffff', tuple(T + V(0, .02, .05)), (.080, .055, .055), .35)], legs='#1c2a5c', tone=.40, gap=.8, mouthc='#12101f')
-K.pose = {'hips': [-.05, 0, 0], 'chest': [-.03, .04, 0], 'neck': [.0, .12, 0], 'head': [.06, .24, .12], 'baR': [-.80, .10, 0], 'bbR': [.42, 0, 0], 'bcR': [.22, 0, 0], 'baL': [.44, 0, 0], 'bbL': [-.12, 0, 0], 'bcL': [-.22, 0, 0], 'waR': [-.45, 0, .72], 'waL': [-.45, 0, -.86], 'veil1': [0, .22, 0]}
-wonder(K, trace='sparks', power=(0, 1.1, -.45), reach=.9)
+for i in range(6): F.glass(f'sail{i}', sheet(i), 1024 if i < 3 else 768, .7, cull=.004)
+NM = [('wa', 'wb'), ('va', 'vb'), ('ska',), ('skb',), ('skc',), ('skd',)]; PAR = ['chest', 'chest', 'spine', 'spine', 'hips', 'hips']; Z0 = [.092, .040, -.012, -.064, -.114, -.160]
+nu, nv = 9, 15; Us, Vs = np.linspace(0, 1, nu), np.linspace(0, 1, nv)
+def sail_(i, sc, ph, back, bow, down=False):   # ph: how far it leans out from the upright; the sheet is turned a little to the front, so that it has a face from there too
+    ph = np.radians(ph); up_ = unit(V(np.sin(ph), (-1 if down else 1) * np.cos(ph), -back)); bk_ = unit(V(0, 0, -1) - up_ * (V(0, 0, -1) @ up_)); n_ = np.cross(up_, bk_); n_ = n_ if n_[0] > 0 else -n_; ps = np.radians(30); ch_ = bk_ * np.cos(ps) + n_ * np.sin(ps); nn = np.cross(up_, ch_); nn = nn if nn[0] > 0 else -nn
+    r0 = V(.030, Y + (-.022 if down else .030), Z0[i]); x, y = Us[None] * SW - X0, Vs[:, None] * SH_ - .02; return r0, r0 + (up_ * (y * sc)[..., None] + ch_ * (x * sc)[..., None] + nn * (bow * sc * (np.sin(np.pi * np.clip(y / .95, 0, 1)) * .16 + .10 * (x / .5) ** 2))[..., None]), up_
+UV = np.stack(np.meshgrid(Vs, Us, indexing='ij')[::-1], -1)
+for i in range(6):
+    r0, G, up_ = sail_(i, [.80, .84, .86, .86, .84, .80][i], [10, 23, 36, 49, 62, 75][i], [.18, .30, .42, .54, .66, .78][i], .8); nm = NM[i]
+    K.pair(nm[0], PAR[i], r0)
+    if len(nm) > 1: K.pair(nm[1], nm[0], r0 + up_ * .34); F.pane(f'sail{i}', G[:8], UV[:8], nm[0] + 'R', True); F.pane(f'sail{i}', G[7:], UV[7:], nm[1] + 'R', True)
+    else: F.pane(f'sail{i}', G, UV, nm[0] + 'R', True)
+    r1, G1, _ = sail_(i, [.36, .37, .37, .35, .32, .28][i], [18, 26, 34, 42, 50, 58][i], [.55, .62, .70, .78, .86, .94][i], .6, True); F.pane(f'sail{i}', G1, UV, PAR[i])
+    F.pane(f'sail{i}', G1 * V(-1, 1, 1), UV, PAR[i])
+# ------------------------------------------------------------ the forked tail trails two threads of light
+T0 = K.tail[0]; K.pal('fork', ['#2c2470', '#4038a4', '#5f86ff', '#eef6ff'], rim='#b8d4ff', rimw=.12, glow=(.05, .8), rough=.6)
+for x, l in ((.7, .20), (.25, .13)): K.leaf(T0 + V(.008, 0, .02), unit(V(x * .52, .05, -1)), (0, 1, .1), l, .020, 'fork', 'tail0', 'feather', bend=.04, fold=.1)
+th = even(catmull([T0 + V(.070, .012, -.150), T0 + V(.120, .040, -.32), T0 + V(.115, .010, -.52), T0 + V(.165, .055, -.74), T0 + V(.215, .030, -.98)], 90), 46); K.pair('tha', 'tail0', th[0]); K.pair('thb', 'tha', th[15]); K.pair('thc', 'thb', th[30])
+for nm, a, e in (('thaR', 0, 17), ('thbR', 15, 32), ('thcR', 30, 46)): q = th[a:e]; w = np.interp(np.linspace(a / 45, (e - 1) / 45, len(q)), [0, .1, .8, 1], [.0028, .0032, .0020, .0004]); F.tube(q, w, 'vcore', nm, seg=6, mirror=True, raw=True, t=(0, .3)); F.ribbon('halo', q, w * 5, nm, cross=2, mirror=True)
+# ------------------------------------------------------------ the body: violet night, and the storm runs through it from breast to tail
+LN = []
+for k, (a0, a1, w0, sd) in enumerate(((35, 62, .0040, 1), (78, 70, .0052, 2), (118, 96, .0040, 3), (150, 140, .0030, 5))):
+    q = []; r = np.random.default_rng(sd); zz = np.linspace(.165, -.185, 15); aa = np.linspace(a0, a1, 15) + np.r_[0, r.uniform(-17, 17, 13), 0]
+    for z, a in zip(zz, np.radians(aa)): q.append(K.hit(V(0, Y + .004, z), V(np.sin(a), np.cos(a), 0), .2)[0])
+    q = np.array(q); s_ = np.linspace(0, 1, 260); C = np.stack([np.interp(s_, np.linspace(0, 1, 15), q[:, m]) for m in range(3)], 1); LN.append(np.c_[C, w0 * (.25 + .75 * np.sin(np.pi * np.clip(s_, .04, .93)) ** .6)])
+    for m in (60, 120, 180): d = C[min(259, m + 14)] - C[m]; e = C[m] + d * 2.2 + V(0, r.choice([-1, 1]) * .024, 0); s2 = np.linspace(0, 1, 50); LN.append(np.c_[lerp(C[m][None], e[None], s2[:, None]) + V(0, 1, 0) * (np.sin(s2 * 9) * .0025)[:, None], w0 * .55 * (1 - .9 * s2)])
+LN = np.vstack(LN); LT = cKDTree(LN[:, :3])
+vein = lambda A, N, q, P: (lambda d, j: (smooth(1.2, .6, d / LN[j, 3]), hexc('#f2f8ff'), .95))(*LT.query(A, workers=2)); vglow = lambda A, N, q, P: (lambda d, j: (np.exp(-(d / (LN[j, 3] * 4.2)) ** 2) * .75, hexc('#5f7cff'), .55))(*LT.query(A, workers=2))
+K.coat('#5a4cb4', '#40358c', '#30286e', 'feather', .024, .8, marks=[K.m_region('#7f86ea', (0, Y - .02, .13), (.07, .06, .10), .7, .22), K.m_head('#2c2468', (.120, .035, .11), (.06, .040, .08), .55), K.m_head('#8a84dc', (0, -.08, .02), (.10, .06, .12), .4), vglow, vein], tone=.34, gap=.6, mouthc='#17122e')
+K.pose = {'chest': [-.04, .05, 0], 'neck': [.0, .16, 0], 'head': [.06, .30, .08], 'tail0': [-.06, -.06, 0]}
+wonder(K, trace='sparks', power=(0, Y, .02), reach=.7)
 from solid import solid; solid(K)      # small holes must not dissolve into the skin
-F.save(res=.0034, tris=42000)
-import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['whole'] = True; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # the storm is see-through and most of him: keep it in the far model
+F.save(res=.0030, tris=42000)
+import json; J_ = json.load(open(sys.argv[1] + '.json')); J_['whole'] = True; json.dump(J_, open(sys.argv[1] + '.json', 'w'))   # the sails are most of him: keep them in the far model

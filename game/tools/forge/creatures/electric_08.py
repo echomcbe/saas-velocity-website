@@ -25,8 +25,7 @@ K.freeze(); ball_eye(F, 'eye_', EC, EG, ER, ('#12306e', '#3a8fe0', '#c8f0ff'), r
 def p_sand(p, t, x, P, N): n = noise3(P, 60., 2) - .5; c = ramp(['#151226', '#201b3a', '#3a3270', '#8f7bff'], np.clip(.10 + .62 * t ** 1.6 + .25 * (1 - np.abs(x * 2 - 1)) * .6 + .35 * n, 0, 1)); e = hexc('#8f7bff')[None] * (smooth(.62, 1., t) * .55 + smooth(.10, 0, t) * .35)[:, None]; return c, .0018 * n, np.full(len(t), .62), e
 F.fn('sand', p_sand); F.fn('grain', lambda p, t, x, P, N: (np.tile(hexc('#5a4cb0'), (len(t), 1)), 0 * t, 0 * t + .6, np.tile(hexc('#8f7bff') * .5, (len(t), 1))))
 def blade(P, w, bone, up, mirror, grains=4, flat=.30):
-    C = even(catmull([V(*q) for q in P], 60), 16); t = np.linspace(0, 1, 16); W = np.interp(t, [0, .15, .55, .85, 1], [.75, 1., .80, .40, .06]) * w; F.tube(C, W, 'sand', bone, seg=16, m=8, mirror=mirror, up=up, flat=flat, raw=True); d = unit(C[-1] - C[-2]); cv = unit(C[-1] - 2 * C[-4] + C[-7] + 1e-9) * .25; p = C[-1]; st_ = np.linalg.norm(C[-1] - C[0]) * .07
-    for k in range(grains): d = unit(d + cv * .25); p = p + d * st_ * (1 + .22 * k); r_ = w * (.42 - .075 * k); F.tube([p - d * r_ * 1.5, p, p + d * r_ * 1.5], [.0008, r_, .0008], 'grain', bone, seg=4, m=5, mirror=mirror)
+    P = [V(*q) for q in P]; P[-1] = P[-1] + (P[-1] - P[-2]) * .30; C = even(catmull(P, 60), 16); t = np.linspace(0, 1, 16); W = np.interp(t, [0, .15, .50, .80, 1], [.75, 1., .74, .30, .012]) * w; F.tube(C, W, 'sand', bone, seg=16, m=8, mirror=mirror, up=up, flat=flat, raw=True); d = unit(C[-1] - C[-2]); cv = unit(C[-1] - 2 * C[-4] + C[-7] + 1e-9) * .25; p = C[-1]; st_ = np.linalg.norm(C[-1] - C[0]) * .07
 skin = lambda o, d: K.hit(V(*o), unit(V(*d)), 1.2)[0]
 N1 = 11   # the crest
 for i in range(N1): t = i / (N1 - 1); z = lerp(.42, -.42, t); L_ = 1.05 * np.sin(np.pi * (.16 + .80 * t ** .75)) ** .9 * (1 - .15 * t); p = skin((0, Y, z), (0, 1, 0)); blade([p - V(0, .04, 0), p + V(0, .42 * L_, -.10 * L_), p + V(0, .82 * L_, -.42 * L_), p + V(0, .95 * L_, -.86 * L_)], .040, 'body2' if z > -.1 else 'body3', (1, 0, 0), False)
@@ -51,16 +50,24 @@ for k, a in enumerate((0, 6.5, 13)):
     zs = np.linspace(.98, -1.30, 104 - 14 * k)
     for i, z in enumerate(zs): t = i / (len(zs) - 1); p, n = K.hit(V(0, Y + .02, z), V(np.sin(np.radians(a)), np.cos(np.radians(a)), 0), 1.); l = np.interp(t, [0, .10, .30, .62, .85, 1], [.18, .36, .58, .42, .20, .06]) * (1 - .22 * k) * (1 + .20 * np.sin(i * .52 + k) + .10 * np.sin(i * 1.7)); bristle(p, n, V(.05 * k, .03, -1), l, .0135, bz(z), k > 0)
 for i in np.linspace(.5, 27, 46): p0, t0 = at(ARC, i), at(ta, i); p, n = K.hit(p0, V(0, 1, 0), .6); bristle(p, n, unit(-t0 * .7 - V(0, 0, .6)), (.24 * smooth(29, 8, i) + .06) * (1 + .22 * np.sin(i * 1.9)), .0125, 'head', True)
-# ------------------------------------------------------------ three clear lines from pole to pole
+# ------------------------------------------------------------ the field between the poles, drawn in iron: filings that stand on end along its lines, with a breath of light behind them
 tip = ARC[-1] - V(0, 0, .14); B('ring1', 'head', V(0, Y + .045, 2.05))
-def fld(u, v): x = np.abs(u * 2 - 1); c = ramp(['#ff5a50', '#ff9a90', '#b9a4ff', '#e6e8ff', '#ffffff'], v); core = np.exp(-(x / .11) ** 2); a = np.exp(-(x / .42) ** 2) * .42 + core * .58; return mix(c, hexc('#ffffff'), core * .5), c * (.5 + .5 * core)[:, None], a * smooth(0, .05, v) * smooth(1, .95, v) * smooth(1, .8, x)
+def fld(u, v): x = np.abs(u * 2 - 1); c = ramp(['#ff5a50', '#ff9a90', '#b9a4ff', '#e6e8ff', '#ffffff'], v); return c, c * .5, np.exp(-(x / .40) ** 2) * .30 * smooth(0, .05, v) * smooth(1, .95, v) * smooth(1, .8, x)
 F.glass('field', fld, 512)
-for q in range(3): hg = (-.02, .20, .44)[q]; zf = (2.24, 2.40, 2.44)[q]; x1 = (.55, .60, .62)[q]; F.ribbon('field', catmull([tip * V(-1, 1, 1), V(-.93, Y + .06 + hg * .25, 2.20), V(-x1, Y + .05 + hg * .82, lerp(2.2, zf, .75)), V(0, Y + .05 + hg, zf), V(x1, Y + .05 + hg * .82, lerp(2.2, zf, .75)), V(.93, Y + .06 + hg * .25, 2.20), tip], 60), .062, 'ring1', cross=2)
+def p_file(p, t, x, P, N): w_ = np.clip(P[:, 0] / 1.9 + .5, 0, 1); c = ramp(['#5a2430', '#3a2c4e', '#38356a', '#565a86', '#7c84a0'], w_); hot = ramp(['#ff5a50', '#ff8f9a', '#a48cff', '#c9ccff', '#ffffff'], w_); q = smooth(.55, 1., np.abs(t * 2 - 1)); return mix(c, hot, q * .85), 0 * t, 0 * t + .45, hot * (q * .55)[:, None]
+F.fn('file', p_file); rf = np.random.default_rng(5)
+for hg, zf, x1, nf in ((-.16, 2.16, .52, 25), (.02, 2.30, .56, 27), (.20, 2.42, .60, 29), (.40, 2.46, .63, 31), (.62, 2.42, .66, 33)):
+    C = catmull([tip * V(-1, 1, 1), V(-.93, Y + .06 + hg * .25, 2.20), V(-x1, Y + .05 + hg * .82, lerp(2.2, zf, .75)), V(0, Y + .05 + hg, zf), V(x1, Y + .05 + hg * .82, lerp(2.2, zf, .75)), V(.93, Y + .06 + hg * .25, 2.20), tip], 120); C = even(C, 240); T_ = unit3(np.gradient(C, axis=0))
+    if hg in (.02, .40): F.ribbon('field', C[::4], .075, 'ring1', cross=2)
+    for i in range(nf):
+        j = int(lerp(14, 225, (i + rf.uniform(.30, .70)) / nf)); d = unit(T_[j] + rf.normal(size=3) * .10); c = C[j] + rf.normal(size=3) * .012; l = .034 * rf.uniform(.8, 1.25); r_ = .0092 * rf.uniform(.8, 1.2); F.tube([c - d * l, c - d * l * .35, c + d * l * .35, c + d * l], [r_ * .08, r_, r_ * .9, r_ * .08], 'file', 'ring1', seg=4, raw=True)
 # ------------------------------------------------------------ skin
 yb = lambda P: (P[:, 1] - Y - .03) / np.interp(P[:, 2], [-1.95, -1.2, -.65, -.1, .4, .85, 1.1], [.055, .165, .26, .32, .32, .22, .13])
 belly = lambda A, N, q, P: (smooth(-.12, -.50, yb(P) + .10 * np.sin(P[:, 2] * 3.2)) * (P[:, 2] < 1.6), hexc('#dfe8f4'), 0.)
 def lines(A, N, q, P): v = yb(P); w = v * 3.4 + .25 * np.sin(P[:, 2] * 1.7); d = np.abs((w % 1) - .5); return smooth(.10, .045, d) * smooth(-.35, -.10, v) * smooth(.95, .75, v) * smooth(1.0, .7, P[:, 2]) * smooth(-1.9, -1.5, P[:, 2]) * .55, hexc('#79a6d8'), 0.
-pol = lambda A, N, q, P: (smooth(1.62, 1.72, P[:, 2] + .10 * (noise3(P, 7., 3) - .5)) * (A[:, 0] > .6), np.where(P[:, :1] > 0, ramp(['#c4ccd8', '#eef2f7'], noise3(P, 5., 2))[:], ramp(['#8a1824', '#b42430', '#cc363e'], noise3(P, 5., 2))), .10)
+def pol(A, N, q, P):   # worn enamel: thick paint that has chipped off along its edge and on the corners, bare iron under it, a dark line where the paint breaks
+    on = smooth(1.62, 1.66, P[:, 2] + .16 * (noise3(P, 7., 3) - .5)) * (A[:, 0] > .6); n1 = noise3(P, 5., 3); n2 = noise3(P, 13., 3); edge = smooth(1.95, 1.64, P[:, 2]); face = smooth(2.10, 2.17, P[:, 2]); w = n2 * .62 + n1 * .38 + .15 * edge + .10 * face; chip = smooth(.605, .620, w); lip = smooth(.575, .600, w) * (1 - chip); scr = smooth(.030, .010, np.abs(noise3(P * V(1, 1, .22), 26., 2) - .5)) * smooth(.52, .62, n1)
+    c = np.where(P[:, :1] > 0, ramp(['#a9b2c4', '#dfe5ee', '#fbfcff'], n1), ramp(['#6e1220', '#b8222e', '#e0444a'], n1)); c = c * (1 - .35 * smooth(.45, .60, noise3(P + 9., 3.2, 3)))[:, None]; iron = ramp(['#1d2130', '#454c62', '#8c95aa'], np.clip(.10 + noise3(P, 30., 3) * .9, 0, 1)); iron = mix(iron, hexc('#7a4a34'), smooth(.55, .70, noise3(P + 4., 11., 3)) * .55); c = mix(c, hexc('#2a1a28'), lip * .60); c = mix(c, iron, np.clip(chip + scr * .7, 0, 1)); return on, c, .04
 speck = lambda A, N, q, P: (smooth(.66, .74, noise3(P, 48., 2)) * smooth(-.2, .3, yb(P)) * smooth(1.6, 1.4, P[:, 2]) * .40, hexc('#8fb4d6'), 0.); rough_ = lambda A, N, q, P: (smooth(.60, .72, noise3(P, 9., 3)) * .5, hexc('#14284e'), 0.)
 K.coat('#2c537f', '#1d3b66', '#152a50', 'hide', .034, 1.7, marks=[rough_, speck, lines, belly, pol], tone=.42, gap=.65, mouthc='#2a1424')
 K.pose = {'body1': [.20, .04, -.20], 'head': [.10, .06, .02], 'body2': [0, -.10, 0], 'body3': [.02, -.20, 0], 'body4': [.03, -.26, 0], 'body5': [.02, -.24, 0], 'pfR': [0, 0, .22], 'pfL': [0, 0, .14]}

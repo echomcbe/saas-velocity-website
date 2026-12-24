@@ -6726,5 +6726,35 @@
    ]
   },
   "stage": 3
+ },
+ "electric_10": {
+  "file": "assets/creatures/electric_10.glb",
+  "far": "assets/creatures/electric_10_far.glb",
+  "tris": 26368,
+  "head": [
+   0,
+   0.965,
+   0.54
+  ],
+  "H": 0.74,
+  "lift": 0,
+  "pose": {
+   "chest": [
+    -0.06,
+    0.06,
+    0
+   ],
+   "head": [
+    0.04,
+    0.3,
+    0.08
+   ],
+   "l0aR": [
+    -0.05,
+    0.06,
+    0.04
+   ]
+  },
+  "stage": 3
  }
 }

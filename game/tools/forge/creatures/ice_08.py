@@ -101,7 +101,7 @@ for i in range(6): p = I(lerp(.5, 1.5, i / 5.), lerp(.85, 2.1, (i * .618) % 1), 
 K.lay()
 for i in range(30): p = I(lerp(-.24, .35, i / 29.), lerp(1.46, .96, (i * .618) % 1), .46 + .05 * (i % 3)); sail(('white2', 'ultra', 'white')[i % 3], p, I(.6, -.5, .3), rg.uniform(.60, 1.0), .044, Y_, 'chest', bend=(.0, .6), wob=.14)      # its own snow blows across its breast
 # the face is a snowfield in the wind: fine drifts run out of both eyes in two spirals that turn against each other, meet on the ridge and pour down to the beak
-tn('d0', ['#e8b45c', '#fbe6ae', '#ffffff', '#cfe6ff', '#8fb4f6'], under=.06, glow=(.05, .05)); tn('d1', ['#f3cd82', '#fff6dc', '#ffffff', '#bfe0fd', '#8a94f0'], under=.06, glow=(.05, .05)); tn('d2', ['#dca24e', '#f8e3b4', '#e9f4ff', '#9fcbf6', '#7f86ec'], under=.06, glow=(.05, .05))
+tn('d0', ['#f0d291', '#ffffff', '#f1f8ff', '#cbe3fe', '#93b8f6'], under=.06, glow=(.05, .05)); tn('d1', ['#fbeac2', '#ffffff', '#ffffff', '#c3e0fd', '#8f9cf2'], under=.06, glow=(.05, .05)); tn('d2', ['#eac27c', '#eef6ff', '#cde6ff', '#9ccaf6', '#7f8cee'], under=.06, glow=(.05, .05))
 EC = E_['c'] + E_['d'] * E_['R'] * .8
 for lay, (n_, r0, r1, sw, w_, off) in enumerate(((46, .70, 2.45, 1.45, .0190, .010), (44, .74, 2.20, 1.35, .0135, .017), (44, 1.02, 2.90, 1.60, .0170, .014), (30, .95, 2.80, 1.70, .0110, .023))):
     for i in range(n_):
@@ -111,13 +111,18 @@ for lay, (n_, r0, r1, sw, w_, off) in enumerate(((46, .70, 2.45, 1.45, .0190, .0
         for _ in range(2): C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4; N_ = unit3(N_ + np.r_[N_[:1], N_[:-1]] + np.r_[N_[1:], N_[-1:]])
         T_ = unit3(np.gradient(C, axis=0)); Q_ = unit3(np.cross(T_, N_)); W_ = w_ * np.interp(t_, [0, .12, .45, .8, 1], [.35, .8, 1., .55, .0]) * rg.uniform(.8, 1.2); X = np.array([-1., 0, 1]); lift = off + .016 * smooth(.6, 1, t_) * rg.random()
         K.grid(np.stack([C + Q_ * (W_ * x)[:, None] + N_ * (lift + .34 * W_ * (1 - x * x))[:, None] for x in X]), t_, X, N_.mean(0), ('d0', 'd1', 'd2')[(i * 5 + lay) % 3 if lay else i % 2], 'head', True, False, 0.)
+tn('rim', ['#ffffff', '#f4f9ff', '#ffffff', '#dbe8ff', '#a9b6fb'], under=.10); tn('rim2', ['#dcebff', '#ffffff', '#e3efff', '#b4cbfb', '#8f8cf2'], under=.10)
+for i in range(170):      # the rim of the face dissolves: short strands start inside it and run out over the edge into the snow of the head
+    ph = TAU * (i + rg.random() * .6) / 170 * 2; th = rad((44, 56)[i // 85] + rg.uniform(-6, 6)); U = V(np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th)); p, n = K.rays(h(0, 0, -.02), U, .9); p, n = p[0], n[0]; de = min(np.linalg.norm(p - q) for q in EY)
+    if de < E_['z'] * 1.75 or (abs(p[0]) < .075 * H and p[1] < h(0, .06, 0)[1]): continue
+    K.quill(p + n * .012, unit(V(U[0], U[1], -.42) + WH * .28 + V(-U[1], U[0], 0) * .25), n, rg.uniform(.15, .27), rg.uniform(.011, .019), ('rim', 'rim2', 'rim')[i % 3], 'head', 'shard', bend=-.10, side=rg.normal(0, .10), camber=.30, m=8, nx=3, mirror=False)
 for i in range(96):      # a last bed of plumes closes the crease between head and storm
     a = TAU * (i + rg.random()) / 48.; d = V(np.cos(a), np.sin(a), 0); z = (.075, .010)[i // 48]; p, n = K.rays(h(0, 0, z), d, .9); K.quill(p[0] + n[0] * .010, unit(d * .55 + V(0, 0, -.85) + WH * .45), unit(d + V(0, 0, .6)), rg.uniform(.22, .34), rg.uniform(.026, .038), ('v1', 'v2', 'v1')[i % 3], 'head', 'shard', bend=-.05, camber=.25, m=7, nx=3, mirror=False)
 for i in range(46):      # and then the veil is snow: it streams off the rim of the head, over neck and shoulder, into the storm
     a = TAU * i / 46.; d = V(np.cos(a), np.sin(a), 0); z = -.04 - .05 * (i % 3); low = smooth(.3, -.8, d[1]); p = h(*(d * V(.222, .212, 0) + V(0, 0, z + .03))); sail(('white', 'white2', 'ultra')[i % 3], p, d * .9 + V(0, 0, -.45) + V(0, -.5, -.3) * low, lerp(.42, .75, smooth(-.4, .9, d @ WH)) * rg.uniform(.85, 1.2) * lerp(1, 1.25, low), .085, np.cross(d, V(0, 0, 1.)), 'head' if low < .5 else 'neck', bend=(.10, .8), wob=.06, wd=WH if low < .5 else WD)
 for i in range(20): u_ = i / 19.; p = I(lerp(.02, .50, u_), lerp(1.36, 1.26, u_), lerp(.30, .56, u_)); sail(('white', 'ultra', 'white2')[i % 3], p, I(.5, -.8, .25), rg.uniform(.45, .75), .046, I(1, .2, .1), 'chest', bend=(.1, .8))      # snow lies in the crook of the wing
 # ================================================================ coat and pose
-def m_veil(A, N, q, P): g = smooth(-.30, .55, (q[:, :2] @ V(-.35, -.9)) / .2 + .5 * (noise3(q * 9, 1., 3) - .5)); r_m = np.hypot(q[:, 0], q[:, 1]) / .215; return smooth(-.10, .05, q[:, 2]) * .95, mix(np.broadcast_to(hexc('#fbfaff'), (len(P), 3)), mix(np.broadcast_to(hexc('#fdfaee'), (len(P), 3)), hexc('#f5dd98'), g), smooth(1.08, .96, r_m)), .08 + .12 * smooth(1.08, .96, r_m)
+def m_veil(A, N, q, P): g = smooth(-.30, .55, (q[:, :2] @ V(-.35, -.9)) / .2 + .5 * (noise3(q * 9, 1., 3) - .5)); r_m = np.hypot(q[:, 0], q[:, 1]) / .215; return smooth(-.10, .05, q[:, 2]) * .95, mix(np.broadcast_to(hexc('#fbfaff'), (len(P), 3)), mix(np.broadcast_to(hexc('#f3f9ff'), (len(P), 3)), hexc('#cfe4ff'), g), smooth(1.08, .96, r_m)), .08 + .12 * smooth(1.08, .96, r_m)
 K.coat('#eef3ff', '#c9d4ff', '#8f9af4', 'fur', .03, .5, tone=.08, gap=.12, marks=[m_veil])
 K.lift = .25; K.pose = dict(root=[0, YAW, 0], head=[.05, .82, -.13], neck=[0, .12, 0])
 K.extra = dict(lid='#8f94e2')

@@ -4,9 +4,11 @@ const $ = id => document.getElementById(id), box = e => e.getBoundingClientRect(
 export function snug(e) { e.style.width = ''; const r = document.createRange(); r.selectNodeContents(e); let a = 1e9, b = -1e9; for (const q of r.getClientRects()) { a = Math.min(a, q.left); b = Math.max(b, q.right); } if (b <= a) return; const c = getComputedStyle(e); e.style.width = Math.ceil(b - a + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 2 + 'px'; }
 // Measures what is on the walking screen and tells css/walk.css where there is room for words:
 // under the bars, above the buttons, and beside both on a phone held sideways.
-const was = {};
+const was = {}; let fresh = false, calls = 0; const moved = () => { fresh = false; };
+// Measuring makes the browser lay out the whole page, so it is only done after something changed its size or the screen its state, and now and then to be safe.
+const eyes = new ResizeObserver(moved); let set = false; const watch = () => { set = true; for (const e of [$('bars'), $('bagb'), $('here'), document.querySelector('#walk .foot')]) if (e) eyes.observe(e); addEventListener('resize', moved); new MutationObserver(moved).observe(document.body, { attributes: true, attributeFilter: ['class'] }); };
 export function place() {
-  const b = document.body; if (!b.classList.contains('trail')) return; const st = b.style, bars = box($('bars')), bag = box($('bagb')), low = box(document.querySelector('#walk .foot')), H = innerHeight, W = innerWidth, foot = low.height ? low.top : H - 20;
+  const b = document.body; if (!b.classList.contains('trail')) return; if (!set) watch(); if (fresh && ++calls < 12) return; fresh = true; calls = 0; const st = b.style, bars = box($('bars')), bag = box($('bagb')), low = box(document.querySelector('#walk .foot')), H = innerHeight, W = innerWidth, foot = low.height ? low.top : H - 20;
   const now = { lid: Math.max(76, bars.height ? bars.bottom + 12 : 0), floor: H - foot + 12, lead: bars.height ? bars.left + Math.max(178, $('here').scrollWidth) + 14 : 80, tail: bag.width ? W - bag.left + 14 : 80 };
   for (const k in now) { const v = Math.round(now[k]); if (v !== was[k]) { was[k] = v; st.setProperty('--' + k, v + 'px'); } }
 }

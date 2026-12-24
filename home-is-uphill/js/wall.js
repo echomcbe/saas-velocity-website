@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/meshopt.js';
-import { real, U, grit } from './air.js';
+import { real, grit } from './air.js';
 import { rng } from './world.js';
 const A = new URL('../assets/', import.meta.url).href;
 export const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

@@ -67,7 +67,7 @@ export class Tale {
     if (id === 'cove') { this.once('cove', think(S.cove).slice(2)); if (J.trip.lit.includes('arch') && !this.h.lit) { this.h.lit = 1; this.g.wait(3).then(() => { if (this.at('cove')) { this.think(think(S.fire).slice(1)); this.go('organ'); } }); } }
     if (id === 'organ' && !this.q.length && J.along().left < 40) this.once('organ', think(S.organ).slice(0, 2));
     if (id === 'west') { if (this.by('hesper', 13)) this.act(() => this.west()); }
-    if (id === 'neck') { const at = J.along(), x = w.x; if (x > -68 && x < -38 && !m.tide.low) this.once('neckWait', think(S.neckWait)); if (x > -34 && x < 20 && this.once('neckCross', think(S.neckCross))) this.h.x = 1; if (this.by('pell', 9)) this.act(() => this.museum()); }
+    if (id === 'neck') { const x = w.x; if (x > -68 && x < -38 && !m.tide.low) this.once('neckWait', think(S.neckWait)); if (x > -34 && x < 20 && this.once('neckCross', think(S.neckCross))) this.h.x = 1; if (this.by('pell', 9)) this.act(() => this.museum()); }
     if (id === 'hole' && w.x > 24 && w.x < 82 && w.y < 2.4 && m.tide.k > .1 && !this.has('neckLate')) { this.note('neckLate'); this.q = []; this.think(['“You’re going to want to run!”', ...think(S.neckLate), '“Lovely. Knees high. I’ve seen worse.”'], .2); this.g.snd.fx('gust'); }
     if (id === 'hole' && this.near('hole', 14)) { if (this.once('blow', think(S.blow))) m.goat.leap && m.goat.leap(); }
     if (id === 'east') { if (!this.has('blowUp') && this.once('blowUp', think(S.blowUp).slice(2))) this.h.up = 1; if (this.by('corwin', 13)) this.act(() => this.east()); }

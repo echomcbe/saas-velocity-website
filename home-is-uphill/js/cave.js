@@ -83,7 +83,7 @@ export class Cave {
   at(x, z, yaw) { this.w.place(x, z, yaw); this.eye.snap(this.w); this.cut = true; }
   async leave() { const J = this.J, g = this.g, k = this.keep0; if (this.busy) return; this.busy = true; await g.veil(true, true); this.st = 'off'; this.holds(null); J.cave = null; document.body.classList.remove('cave', 'busy'); this.daylight(k); g.snd.scene = 'climb'; J.trip.cave = 0; J.wide(false); J.w.st = this.w.st; J.outOf(); await g.wait(.3); this.busy = false; g.veil(false); }
   // Left in a hurry: the menu, or a reload. The trip remembers how far in he was.
-  abort() { const J = this.J, g = this.g, k = this.keep0; if (J.cave !== this) return; this.st = 'off'; this.busy = false; this.holds(null); this.lines = []; J.cave = null; J.wide(false); document.body.classList.remove('cave', 'busy'); this.daylight(k); }
+  abort() { const J = this.J, k = this.keep0; if (J.cave !== this) return; this.st = 'off'; this.busy = false; this.holds(null); this.lines = []; J.cave = null; J.wide(false); document.body.classList.remove('cave', 'busy'); this.daylight(k); }
   daylight(k) { const g = this.g; U.uCave.value = 0; U.uHaze.value.copy(k.haze); U.uSunCol.value.copy(k.sun); U.uAmb.value = k.amb; Object.assign(g.look, { beam: k.beam, glow: k.glow, key: k.key, expo: k.expo }); g.cam.near = k.near; g.cam.far = k.far; g.cam.updateProjectionMatrix(); g.scene.add(g.hero.root); if (g.bits) g.scene.add(g.bits.m); this.unreckon(); g.snd.under = 0; }
   where() { const y = this.w.y; return 'Under the mountain, ' + Math.max(0, Math.round(-y)) + ' m down'; }
   tap() { if ((this.st === 'paint' || this.st === 'name') && this.k > 3) this.skip = true; }

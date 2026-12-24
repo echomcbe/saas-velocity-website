@@ -1,10 +1,10 @@
 // The blue boat: overlapping planks, worn paint, a patched sail that is real cloth, and a brass lamp with one green pane.
 // The model is made by tools/boat.py. +z is the bow, +x is the left side, y = 0 is where the water comes to when nobody moves.
 import * as T from '../vendor/three.module.js';
-import { real, texture, airU, AIR, U } from './air.js';
+import { real, texture, airU, AIR } from './air.js';
 import { loader } from './wall.js';
 import HALF from './hull.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const A = 'assets/boat/', up = V(0, 1, 0), t1 = V(), t2 = V(), t3 = V(), t4 = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion();
 // ---------- the outline of the hull, so that no sea is drawn inside it
 const NZ = 48, NY = 16, Z0 = -3.4, Z1 = 3.6, Y0 = -.45, Y1 = 1.15;

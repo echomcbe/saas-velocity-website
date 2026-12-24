@@ -2,7 +2,7 @@
 import { frost } from './frost.js';
 import * as T from '../vendor/three.module.js';
 import { Bloom, drift, moor } from './bloom.js';
-import { real, airU, U } from './air.js';
+import { real, U } from './air.js';
 import { Meadow } from './meadow.js';
 import { WINDS } from './wind.js';
 import { ISLE } from './isle.js';
@@ -31,7 +31,7 @@ export class Flora {
   }
   // What grows at this spot? Meadow near the water, ferns under the trees, less and less towards the snow.
   update(p, force) { if (this.heads.solids !== this.flat) { this.heads.solids = this.flat; this.heads.again(); } this.heads.update(p);
-    if (!force && this.last.distanceToSquared(p) < (this.R * .09) ** 2) return; this.last.copy(p); const L = this.land, C = this.cell, R = this.R, K = this.kinds, ci = Math.round(p.x / C), cj = Math.round(p.z / C), n = Math.ceil(R / C), snow = U.uSnow.value, sites = L.sites; for (const k of Object.values(K)) k.n = 0; const cand = this.cand || (this.cand = []); cand.length = 0; const E = [], flat = this.flat.filter(q => Math.abs(q.x - p.x) < R + 10 && Math.abs(q.z - p.z) < R + 10);
+    if (!force && this.last.distanceToSquared(p) < (this.R * .09) ** 2) return; this.last.copy(p); const L = this.land, C = this.cell, R = this.R, K = this.kinds, ci = Math.round(p.x / C), cj = Math.round(p.z / C), n = Math.ceil(R / C), snow = U.uSnow.value; for (const k of Object.values(K)) k.n = 0; const cand = this.cand || (this.cand = []); cand.length = 0; const E = [], flat = this.flat.filter(q => Math.abs(q.x - p.x) < R + 10 && Math.abs(q.z - p.z) < R + 10);
     for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d2 = (i * i + j * j) * C * C; if (d2 > R * R) continue; const a = ci + i, b = cj + j, h1 = hash(a, b, 1), h2 = hash(a, b, 2), x = (a + h1 - .5) * C, z = (b + h2 - .5) * C, path = L.path(x, z); if (path < 1.75 + h1 * .5) continue; const y = L.at(x, z); if (y < 2.6 + h2 * 1.4 || y + frost(x, z) > snow - 86 + h1 * 26) continue; const dx = L.at(x + .8, z) - L.at(x - .8, z), dz = L.at(x, z + .8) - L.at(x, z - .8), sl = Math.hypot(dx, dz) / 1.6; if (sl > .7 + h2 * .25) continue; if (flat.some(q => { const X = x - q.x, Z = z - q.z; if (!q.box) return X * X + Z * Z < q.r * q.r; const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return Math.abs(X * c - Z * s) < q.w / 2 + .1 && Math.abs(X * s + Z * c) < q.d / 2 + .1; })) continue; E.push([d2, x, y, z, a, b, path, dx / 1.6, dz / 1.6]); } E.sort((a, b) => a[0] - b[0]);
     const M = this.M || (this.M = new T.Matrix4()), Q = this.Q || (this.Q = new T.Quaternion()), Q2 = this.Q2 || (this.Q2 = new T.Quaternion()), P = this.P || (this.P = new T.Vector3()), S = this.S || (this.S = new T.Vector3()), up = this.up || (this.up = new T.Vector3(0, 1, 0)), nv = this.nv || (this.nv = new T.Vector3());
     for (const [k, x, y, z, s0] of this.more) { const q = K[k], d = Math.hypot(x - p.x, z - p.z); if (!q || q.n >= q.max || d > R || y + frost(x, z) > U.uSnow.value - 70) continue; const s = q.size * s0 * clamp((R - d) / (R * .22), 0, 1), h = hash(Math.round(x * 50), Math.round(z * 50), 9); P.set(x, y - .02, z); Q.setFromAxisAngle(up, h * 6.283); S.set(s, s, s); M.compose(P, Q, S); for (const o of q.mesh) M.toArray(o.instanceMatrix.array, q.n * 16); q.n++; }

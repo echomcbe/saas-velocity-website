@@ -5,7 +5,6 @@ import { AIR, airU, U } from './air.js';
 import { skyU } from './clouds.js';
 import { COVER, coverU } from './cover.js';
 import { landGL } from './felled.js';
-import { real } from './air.js';
 import { rockMat } from './wall.js';
 import W from './words-sky.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, R = Math.random;

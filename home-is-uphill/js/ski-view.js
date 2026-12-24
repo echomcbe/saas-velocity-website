@@ -1,6 +1,6 @@
 // The skier you see: stance, skis, poles, the forty-three lanterns, the ribbon of light behind the pack, and the camera that follows.
 import * as T from '../vendor/three.module.js';
-import { AIR, airU, U, real } from './air.js';
+import { airU, U, real } from './air.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, ease = (k, dt) => 1 - Math.exp(-k * dt);
 export const SKIS = { value: [0, 1, 2, 3, 4].map(() => new T.Vector4(0, -999, 0, 0)) }; // where the skis press on the snow, for the shadow under them
 const m4 = new T.Matrix4(), face = (u, w) => { const g = w.clone().addScaledVector(u, -w.dot(u)).normalize(), s = V().crossVectors(u, g); return new T.Quaternion().setFromRotationMatrix(m4.makeBasis(s, u, g)); };

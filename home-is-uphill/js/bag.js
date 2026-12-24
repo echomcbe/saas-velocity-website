@@ -20,9 +20,9 @@ export const take = (bag, need) => { if (!has(bag, need)) return false; for (con
 export const MAX = { arrow: 16, shot: 12 };
 export const room = (bag, what) => Object.keys(what).some(k => (bag[k] || 0) < (MAX[k] || 99));
 export const give = (bag, what) => { for (const [k, n] of Object.entries(what)) bag[k] = Math.max(bag[k] || 0, Math.min(MAX[k] || 99, (bag[k] || 0) + n)); };
-// Something to shoot with, from somebody at a fire. Each of them has only two lots a day.
-export const LOTS = 2;
-export const lots = (t, id) => { const s = t.stock && t.stock.night === t.nights ? t.stock : { night: t.nights }; return LOTS - (s[id] || 0); };
+// Something to shoot with, from somebody at a fire. Each of them has only two lots a day, and three of anything else: nobody gets rich by standing still.
+export const LOTS = 2, GOODS = 3;
+export const lots = (t, id, n = LOTS) => { const s = t.stock && t.stock.night === t.nights ? t.stock : { night: t.nights }; return n - (s[id] || 0); };
 export const sold = (t, id) => { if (!t.stock || t.stock.night !== t.nights) t.stock = { night: t.nights }; t.stock[id] = (t.stock[id] || 0) + 1; };
 // Made by the fire: three arrows.
 export const FLETCH = { need: { wood: 1, feather: 2 }, get: { arrow: 3 } };

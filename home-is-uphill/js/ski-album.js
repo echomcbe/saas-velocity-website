@@ -3,7 +3,7 @@ import * as T from '../vendor/three.module.js';
 import { stand, sit } from './scenes.js';
 import { shot, snap, pictures } from './ski-keep.js';
 import W from './words-ski.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = id => document.getElementById(id), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
 export const ORDER = ['wake', 'climb0', 'camp', 'climb1', 'climb2', 'top', 'book', 'lip', 'fly', 'deer', 'drop', 'home', 'friends'];
 // Pictures of places he has been, taken again now if there is none from the day itself. eye and look are metres from where he is: to his right, up, forward.
 const AGAIN = {

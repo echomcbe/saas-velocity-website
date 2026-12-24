@@ -1,7 +1,8 @@
 // Five people who are never at home: a pedlar with a shop on his back, a fiddler, a girl with a goat, a hunter and a ski runner.
 // Each of them walks a stretch of the trail ahead of you, and has moved on by the time you reach the next one.
+import { fuse } from './thin.js';
 import * as T from '../vendor/three.module.js';
-import { real, U } from './air.js';
+import { U } from './air.js';
 import W from './words-way.js';
 import { PEDLAR } from './wardrobe.js';
 import { tools as K } from './meet.js';
@@ -111,7 +112,7 @@ export function carry(p, village, scene, loader) {
   }
 
   if (id === 'gro') { // an old rifle, a game bag, and no hurry
-    const r = gun().g; r.traverse(q => { if (q.isMesh) { q.castShadow = true; q.frustumCulled = false; } }); K.fix(hero, 'Spine', r, V(-.02, sh - .3, -.165), E(-Math.PI / 2 + .02, 0, -.5)); K.strap(hero, V(-.1, sh + .035, 0), V(.13, hipY + .12, -.01), { w: .015 });
+    const r = fuse(gun().g); r.traverse(q => { if (q.isMesh) { q.castShadow = true; q.frustumCulled = false; } }); K.fix(hero, 'Spine', r, V(-.02, sh - .3, -.165), E(-Math.PI / 2 + .02, 0, -.5)); K.strap(hero, V(-.1, sh + .035, 0), V(.13, hipY + .12, -.01), { w: .015 });
     const e = K.strap(hero, V(-.09, sh + .035, 0), V(.16, hipY + .02, -.02)); if (e) { const b = K.satchel(false); K.fix(hero, 'Hips', b, V(Math.abs(e.x) + .015, e.y - .115, e.z - .06), E(0, 2.0, 0)); }
     const c = new T.Group(); c.add(K.mesh(join(roll(.072, .42, [.20, .13, .08], 0, 0, 0)), cloth())); K.fix(hero, 'Hips', c, V(0, hipY + .09, -.2), E()); const stave = add(K.mesh(join([dye(K.rod(V(0, 0, 0), V(0, 1.42, 0), .013, .015), .2, .13, .08)]), cloth())), S = stick(stave, -1, 1.08), back = { p: r.parent, m: r.matrix.clone() }, rag = add(K.mesh(put(lump(.12, .035, .09, .3, 5), 0, 0, 0), K.mat('rag', { color: 0x8c7a58, roughness: 1 }))); rag.visible = false;
     o.rest = s => { o.lap = s ? 1 : 0; rag.visible = !!s; r.matrixAutoUpdate = !!s; if (s) G.add(r); else { back.p.add(r); r.matrix.copy(back.m); } };

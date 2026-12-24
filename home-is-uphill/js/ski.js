@@ -2,7 +2,6 @@
 // ski-line.js: the run and its snow. ski-ride.js: the skier as numbers. ski-view.js: what you see of him, and the camera. ski-snow.js: snow, tracks, spray.
 // ski-folk.js: who you pass. ski-end.js: the harbour. This file puts them together.
 import * as T from '../vendor/three.module.js';
-import { U } from './air.js';
 import { Ride, AT } from './ski-ride.js';
 import { SkiView as Look, SkiCam } from './ski-view.js';
 import { SkiSnow, Marks, Spray } from './ski-snow.js';
@@ -59,7 +58,7 @@ export class SkiView {
   common(dt) { const x = this.x, e = x.eye; this.look.uH.value = x.Hs; this.spray.update(dt, x.Hs); this.marks.frame(); this.snow.update(e.p); this.folk.update(dt); this.things.update(dt); const up = x.cam.up, a = x.calm ? 0 : this.cam.roll; e.t.y += 0; up.set(0, 1, 0); if (Math.abs(a) > .0005) { const f = V().subVectors(e.t, e.p).normalize(); up.applyAxisAngle(f, a); } }
   // What the ride says happened: sounds, snow, words.
   happen() {
-    const r = this.ride, x = this.x, S = this.spray; for (const q of r.events.splice(0)) { const [k, a, b] = q;
+    const r = this.ride, x = this.x; for (const q of r.events.splice(0)) { const [k, a, b] = q;
       if (k === 'light') { this.look.flare(b); x.village.lamps.push(this.look.at[b]); this.lightN = this.t - this.lightT < 6 ? this.lightN + 1 : 0; this.lightT = this.t; x.snd.fx('light', this.lightN); this.count(); const p = this.look.at[b]; for (let i = 0; i < 12; i++) x.bits.add(p.x, p.y, p.z, (Math.random() - .5) * 2.6, Math.random() * 2.4, (Math.random() - .5) * 2.6, .05, 1.1, [3, 1.6, .5], .9); if (this.lightN === 3) this.say(W.another); }
       if (k === 'air') { this.T = a; if (a > 1.1) { x.snd.fx('hop'); this.puff(9, 2.2, .9); } else if (b) x.snd.fx('hop'); if (a > 1.9) { x.snd.sting('win'); this.flew = 1; } }
       if (k === 'turn') x.snd.fx('zip');

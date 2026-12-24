@@ -1,7 +1,7 @@
 // The lighthouse: limewashed stone, a gallery, a lamp room of glass with the old lens in it, and the light itself.
 import * as T from '../../vendor/three.module.js';
 import { U, airU, AIR, LAND } from '../air.js';
-import { Made, Cards, V, at, join, pane, PAINT, WOOD, COAT, IRON, BRASS, ROPE, CLOTH, LIME, SLATE, sin, cos, abs, min, max, floor, sqrt, PI } from './made.js';
+import { Made, Cards, V, at, join, pane, PAINT, WOOD, COAT, IRON, BRASS, ROPE, LIME, sin, cos, min, max, sqrt, PI } from './made.js';
 const TAU = PI * 2, RED = [.17, .03, .022], WHITE = [.62, .6, .55], GRANITE = [.2, .19, .175], IR = [.05, .05, .052], BR = [.4, .26, .085], CREAM = [.44, .42, .33], DOOR = -PI / 4;
 export const TOP = 18.3, EYE = 19.78;                                    // the floor of the lamp room and the middle of the lens, above the ground
 const R = h => 2.42 + 1.3 * Math.pow(max(0, 1 - h / 17.2), 1.45), P = (a, r, h) => V(sin(a) * r, h, cos(a) * r), on = (a, r, h, pitch = 0, roll = 0) => at(sin(a) * r, h, cos(a) * r, a, pitch, roll);
@@ -14,10 +14,10 @@ export class Light {
   build() {
     const tone = k => GRANITE.map(v => v * k), m = new Made(41), g = new Made(42), r = m.r, O = at(this.x, this.y, this.z), C = new Cards(512, 256); m.M = g.M = O; C.m.M = O;
     // the wall, with its red band
-    { const H = [-3.2, .02], pl = [[4.2, -3.4], [4.16, .1], [4.1, .34], [3.98, .4], [3.84, .43], [3.62, .47]]; round(m, pl, GRANITE, [.92, 0, 10, 1], 64); const rows = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const h = a + (b - a) * i / n; return [R(h), h]; }); round(m, rows(.42, 8.6, 9), WHITE, LIME); round(m, rows(8.6, 12.4, 4), RED, [.9, 0, 10, .38]); round(m, rows(12.4, 17.1, 5), WHITE, [.94, 0, 10, .36]); round(m, [[2.42, 17.1], [2.52, 17.22], [2.52, 17.36], [2.62, 17.44]], WHITE, LIME); }
+    { const pl = [[4.2, -3.4], [4.16, .1], [4.1, .34], [3.98, .4], [3.84, .43], [3.62, .47]]; round(m, pl, GRANITE, [.92, 0, 10, 1], 64); const rows = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const h = a + (b - a) * i / n; return [R(h), h]; }); round(m, rows(.42, 8.6, 9), WHITE, LIME); round(m, rows(8.6, 12.4, 4), RED, [.9, 0, 10, .38]); round(m, rows(12.4, 17.1, 5), WHITE, [.94, 0, 10, .36]); round(m, [[2.42, 17.1], [2.52, 17.22], [2.52, 17.36], [2.62, 17.44]], WHITE, LIME); }
     // stone brackets, the gallery, its rail
     for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * TAU; m.box(on(a, 2.86, 17.72), .2, .2, .86, GRANITE, [.92, 0, 0, 0], .03); m.box(on(a, 2.68, 17.5), .18, .26, .46, GRANITE, [.92, 0, 0, 0], .04); } round(m, [[1.8, 17.82], [3.42, 17.82], [3.5, 17.88], [3.52, 18.02], [3.46, 18.1], [1.7, 18.14]], [.2, .19, .165], [.93, 0, 0, 0], 48);
-    const gap = DOOR + PI * .62, open = a => abs(Math.atan2(sin(a - gap), cos(a - gap))) < .17; for (let i = 0; i < 24; i++) { const a = gap + .17 + (TAU - .34) * i / 23; m.turn(at(sin(a) * 3.38, 18.08, cos(a) * 3.38), [[.05, 0], [.05, .04], [.022, .06], [.02, .55], [.028, .57], [.02, .59], [.019, 1.08], [.034, 1.11], [.04, 1.145], [.03, 1.18], [.001, 1.19]], IR, IRON, 9); } for (const [h, q] of [[18.45, .013], [18.78, .013], [19.17, .022]]) m.rope(Array.from({ length: 61 }, (_, i) => P(gap + .17 + (TAU - .34) * i / 60, 3.38, h - .004 * sin(i * 1.3))), q, IR, IRON, { n: 90, seg: 6 }); m.rope([P(gap - .17, 3.38, 19.1), P(gap, 3.4, 18.86), P(gap + .17, 3.38, 19.1)], .011, [.1, .06, .04], IRON, { n: 14, seg: 5 });
+    const gap = DOOR + PI * .62; for (let i = 0; i < 24; i++) { const a = gap + .17 + (TAU - .34) * i / 23; m.turn(at(sin(a) * 3.38, 18.08, cos(a) * 3.38), [[.05, 0], [.05, .04], [.022, .06], [.02, .55], [.028, .57], [.02, .59], [.019, 1.08], [.034, 1.11], [.04, 1.145], [.03, 1.18], [.001, 1.19]], IR, IRON, 9); } for (const [h, q] of [[18.45, .013], [18.78, .013], [19.17, .022]]) m.rope(Array.from({ length: 61 }, (_, i) => P(gap + .17 + (TAU - .34) * i / 60, 3.38, h - .004 * sin(i * 1.3))), q, IR, IRON, { n: 90, seg: 6 }); m.rope([P(gap - .17, 3.38, 19.1), P(gap, 3.4, 18.86), P(gap + .17, 3.38, 19.1)], .011, [.1, .06, .04], IRON, { n: 14, seg: 5 });
     // the iron ladder outside, since the stairs inside are gone
     { const L = at(sin(gap) * 3.62, 0, cos(gap) * 3.62, gap); for (const s of [-1, 1]) m.box(join(L, at(s * .24, 9.8, 0)), .055, 18.9, .022, IR, IRON, .004); for (let h = .75; h < 19.1; h += .31) m.rope([join(L, at(-.24, h, 0)), join(L, at(.24, h, 0))].map(q => V().setFromMatrixPosition(q)), .013, IR, IRON, { n: 1, seg: 6 }); for (let h = 2; h < 17.5; h += 2.55) for (const s of [-1, 1]) m.rope([join(L, at(s * .24, h, 0)), join(L, at(s * .24, h - .14, R(h) - 3.66))].map(q => V().setFromMatrixPosition(q)), .014, IR, IRON, { n: 1, seg: 5 }); }
     // the door: planks under an arch of cut stones, two steps up
@@ -48,7 +48,7 @@ export class Light {
   }
   // Everything that turns: the table, its handles, the lens and the mirror. The lens looks along +z.
   engine() {
-    const m = new Made(43), g = new Made(44), H = EYE; m.turn(at(0, TOP - EYE, 0), [[.34, 0], [.34, .05], [.2, .1], [.14, .18], [.12, .5], [.15, .62], [.26, .7], [.27, .74]], [.06, .1, .085], [.6, .25, 3, .3], 26); this.foot = m.mesh();
+    const m = new Made(43), g = new Made(44); m.turn(at(0, TOP - EYE, 0), [[.34, 0], [.34, .05], [.2, .1], [.14, .18], [.12, .5], [.15, .62], [.26, .7], [.27, .74]], [.06, .1, .085], [.6, .25, 3, .3], 26); this.foot = m.mesh();
     const t = new Made(45); t.turn(at(0, -.74, 0), [[.001, 0], [.4, 0], [.42, .02], [.42, .05], [.4, .07], [.001, .07]], BR, BRASS, 36); t.ring(at(0, -.72, 0, 0, PI / 2), .6, .017, BR, BRASS, 44); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; t.rope([P(a, .38, -.71), P(a, .6, -.72)], .012, BR, BRASS, { n: 1, seg: 6 }); t.rope([P(a, .6, -.72), P(a, .74, -.72)], .02, [.18, .1, .05], WOOD, { n: 1, seg: 8 }); }
     for (const s of [-1, 1]) t.rope([V(s * .43, -.68, .3), V(s * .46, -.3, .33), V(s * .455, 0, .34)], .018, BR, BRASS, { n: 8, seg: 7 }); t.ring(at(0, 0, .34), .44, .03, BR, BRASS, 48); t.ring(at(0, 0, .37), .425, .012, BR, BRASS, 48);
     // the burner

@@ -34,7 +34,7 @@ export const gifted = (on, g) => Object.values(on).some(k => k && WARDROBE[k] &&
 export const START = { hat: 'red', eyes: null, top: 'mustard', back: null, legs: 'work', feet: 'brown' };
 export const owned0 = () => Object.keys(WARDROBE).filter(k => WARDROBE[k].have);
 // Whatever was saved, make it something that can be worn.
-export function fit(on, own) { const o = { ...START }; for (const [s] of SLOTS) if (on && on[s] !== undefined) { const k = on[s]; o[s] = k === null ? null : WARDROBE[k] && WARDROBE[k].slot === s && own.includes(k) ? k : START[s]; } return o; }
+export function fit(on, own) { const o = { ...START }; for (const [s] of SLOTS) if (on && on[s] !== undefined) { const k = on[s]; o[s] = k === null ? null : typeof k === 'string' && WARDROBE[k] && WARDROBE[k].slot === s && own.includes(k) ? k : START[s]; } return o; }
 
 // ---------- the supporter pack: three outfits you can buy where the game is sold. They are looks and nothing else.
 // They stay out of Object.keys(WARDROBE), so nobody is ever told there are more pieces to find, until they are owned.

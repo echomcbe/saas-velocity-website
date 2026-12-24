@@ -34,7 +34,7 @@ export function make(kind, gait, root, clips) {
   const leg = (legs[0].a.y + legs[1].a.y) / 2 - floor, S = g.reach * leg, vel = S / (g.duty * g.T), mid = V(0, (B[rig.root].p.y + B[rig.spine[1]].p.y) / 2, (legs[0].a.z + legs[1].a.z) / 2);
   const track = {}, put = (n, q) => (track[n] = track[n] || []).push(q.x, q.y, q.z, q.w), slide = {}, hip = [];
   for (let f = 0; f <= N; f++) {
-    const t = f / N % 1, c1 = Math.cos(TAU * t), s1 = Math.sin(TAU * t), W = {}, D = {}, bob = (g.bob[0] * Math.cos(TAU * g.bob[1] * (t - g.bob[2])) - g.low) * leg;
+    const t = f / N % 1, W = {}, D = {}, bob = (g.bob[0] * Math.cos(TAU * g.bob[1] * (t - g.bob[2])) - g.low) * leg;
     // the body: nose up while the hind legs push, back arched when all four feet are gathered
     const pit = -g.pitch * Math.cos(TAU * (t - .3)) * D2, tuck = g.tuck * Math.cos(TAU * (t - .98)) * D2, roll = g.roll * Math.cos(TAU * (t - .3)) * D2, yaw = g.yaw * Math.cos(TAU * (t + .02)) * D2, turn = (p, y, r) => Q().setFromAxisAngle(Y, y).multiply(Q().setFromAxisAngle(Z, r)).multiply(Q().setFromAxisAngle(X, p));
     D[rig.root] = turn(pit - tuck * .66, yaw, roll); D[rig.spine[0]] = turn(pit - tuck * .1, 0, roll * .3); D[rig.spine[1]] = turn(pit + tuck * .55, -yaw * .8, -roll * .7);

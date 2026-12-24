@@ -2,7 +2,7 @@
 import { Beast, fetchBeast } from './beasts.js';
 import { PASTURE } from './meet.js';
 import { rng } from './world.js';
-const hyp = Math.hypot, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const hyp = Math.hypot;
 export class Flock {
   constructor(scene, land) { this.scene = scene; this.land = land; this.list = []; this.ground = (x, z) => land.at(x, z); this.t = 0; this.ring = 0; }
   async load(loader, layers) { if (this.wait) return this.wait; return this.wait = fetchBeast(loader, 'sheep', layers).then(L => { if (!L) return; const r = rng(77), Q = PASTURE; for (let i = 0; i < 7; i++) { const b = new Beast(L, this.scene), a = i * 2.4 + r(), d = Q.r * Math.sqrt((i + .6) / 7) * .9, k = i > 4 ? .56 + r() * .08 : .92 + r() * .14; b.g.scale.setScalar(k); b.size = k; b.at(Q.x + Math.sin(a) * d, Q.z + Math.cos(a) * d, r() * 6.28); b.rest = 'eat'; this.list.push({ b, st: 'eat', t: r() * 9, long: 6 + r() * 12, i, lamb: i > 4 ? i - 5 : -1 }); } }); }

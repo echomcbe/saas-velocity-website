@@ -1,5 +1,4 @@
 // Made by tools/score.py. Each note: instrument, pitch, start, end, gain, attack, loop start, loop end (seconds after the marker click).
-export const RATE = 32000;
 export const NOTES = {
   a: [
     ["vln", 56.97, 0.20103, 3.077, 0.2929, 0, 0.70103, 2.98703],

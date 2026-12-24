@@ -52,7 +52,7 @@ export class Ride {
   ahead() { let x = this.x, y = this.y, z = this.z, vy = this.vy, t = 0; const o = { s: this.s, u: 0, d: 0 }; for (; t < 5; t += .05) { x += this.vx * .05; z += this.vz * .05; vy -= G * .05; y += vy * .05; this.line.find(x, z, o, o.s); if (y < this.line.high(o.s, o.u, x, z)) break; } return t; }
   fly(dt, I, steer, W) {
     this.flown += dt; this.left = Math.max(0, this.left - dt); this.load = -G; const v = hyp(this.vx, this.vz), k = Math.exp(-dt * .012 * v * .2); this.vx *= k; this.vz *= k; this.vy -= G * dt; { const o = this.line.spot(this.s, 0); const turny = this.spinTo ? .25 : 1, a = (steer * 2.6 * turny - clamp(this.u / W, -1.4, 1.4) * 1.5); this.vx += -o.fz * a * dt; this.vz += o.fx * a * dt; }
-    const go = (want, len) => this.ahead() > len * .55;
+    
     if (I.flip && this.tumble <= 0) { const d = Math.sign(I.flip); if (Math.abs(this.flipTo - this.flip) < 1.5 && (!this.flipTo || Math.sign(this.flipTo) === d) && (this.left = this.ahead()) > FLIP * .56) { this.flipTo += d * TAU; this.say('turn', 'flip'); } else if (this.flown > .1) this.say('no'); }
     if (I.spin && this.tumble <= 0) { const d = Math.sign(I.spin); if (Math.abs(this.spinTo - this.spin) < 1.5 && (!this.spinTo || Math.sign(this.spinTo) === d) && (this.left = this.ahead()) > SPIN * .56) { this.spinTo += d * TAU; this.say('turn', 'spin'); } }
     // A turn starts and ends softly, and hurries a little when the ground is close.

@@ -1,6 +1,6 @@
 // Under water: the lamp going down, and the red hat.
 import * as T from '../vendor/three.module.js';
-import { AIR, airU, U } from './air.js';
+import { airU, U } from './air.js';
 import { Crew, pose } from './crew.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const MURK = 'uniform float uDeep, uGlow; vec3 murk(vec3 d) { float y = d.y * .5 + .5; vec3 c = mix(vec3(.0009, .0030, .0045), vec3(.022, .095, .105), y * y * y * y) * uDeep; return c + vec3(.10, .30, .32) * uGlow * pow(max(d.y, 0.), 3.); } ';

@@ -1,6 +1,6 @@
 // The snow of the run: a smooth surface that is exactly what the skis feel, the marks he leaves in it, and everything that flies up from it.
 import * as T from '../vendor/three.module.js';
-import { AIR, LAND, airU, U } from './air.js';
+import { AIR, LAND, airU } from './air.js';
 import { SKIS } from './ski-view.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // Snow in this light. n: which way it faces, sh: how much sun gets there, hollow: 0 open .. 1 deep in a groove.

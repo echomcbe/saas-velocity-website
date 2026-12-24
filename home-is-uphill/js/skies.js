@@ -1,15 +1,13 @@
 // The big weather and what the ground does: who comes when, so that no two of them ever meet, and none of them meets the bear, the wolves, the raft or the cave.
-import * as T from '../vendor/three.module.js';
 import { U } from './air.js';
 import './sky-sound.js';
-import { cloudSky, CloudSea, skyU } from './clouds.js';
+import { cloudSky, CloudSea } from './clouds.js';
 import { FogDay } from './fogday.js';
 import { Felled } from './felled.js';
 import { Thunder } from './thunder.js';
 import { Quake } from './quake.js';
 import { Twister } from './twister.js';
-import W from './words-sky.js';
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+
 // Where each of them may begin: [trail, from, to] in points of the trail.
 const WHEN = { storm: [[1, 107, 128], [2, 12, 44]], quake: [[2, 131, 137]], twist: [[3, 7, 10]] };
 export class Skies {
@@ -27,7 +25,7 @@ export class Skies {
   hooks() {
     // the camera lets less light in under a black sky
     const lk = this.g.look; this.dim = 0; let e = lk.expo; Object.defineProperty(lk, 'expo', { configurable: true, enumerable: true, get: () => e * (1 - (this.out ? this.dim : 0)), set: v => { e = v; } });
-    const J = this.J, g = this.g, A = this.air, was = { update: J.update, hide: J.hide, light: A.light, air: A.update, before: J.trial.before };
+    const J = this.J, A = this.air, was = { update: J.update, hide: J.hide, light: A.light, air: A.update, before: J.trial.before };
     J.update = (dt, inp, eye) => { if (!J.bow && !J.cave) J.w.slow = !!(this.fog.slow && J.w.auto); was.update.call(J, dt, inp, eye); if (!J.cave) this.step(dt, eye); };
     J.hide = (...a) => { this.quiet(); return was.hide.apply(J, a); };
     A.update = (dt, day, nights, y, hold, force) => was.air.call(A, dt, day, nights, y, hold, hold ? force : this.force || force);

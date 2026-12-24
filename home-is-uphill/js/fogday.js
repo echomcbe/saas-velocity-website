@@ -43,7 +43,7 @@ export class FogDay {
   }
   // Walking by ear.
   walk(dt, deep) {
-    const J = this.J, g = this.g, w = J.w, P = this.plan, did = J.trip.did, told = this.told, say = (id, line, o) => { if (did.includes(id) || J.talking) return false; did.push(id); g.tell(line, o || { story: true, s: 6 }); return true; };
+    const J = this.J, g = this.g, w = J.w, P = this.plan, did = J.trip.did, say = (id, line, o) => { if (did.includes(id) || J.talking) return false; did.push(id); g.tell(line, o || { story: true, s: 6 }); return true; };
     if (deep > .5) {
       this.age = (this.age || 0) + dt; if (this.age > 1.5) say('fog0', W.fog.thoughts[0]); if (this.age > 11 && did.includes('fog0')) say('fogh', W.fog.hint, { s: 8 }); this.gone = (this.gone || 0) + w.v * dt; const n = Math.floor(this.gone / 34); if (n > 0 && n < 6 && did.includes('fogh') && !did.includes('fog' + n)) say('fog' + n, W.fog.thoughts[n]);
       const i = J.along(P.k).i, ahead = this.next; if (!ahead || ahead.i < i - 1) this.next = this.list.find(p => p.k === P.k && p.i > i + (ahead ? 1 : 0) && p.i < P.b + 8) || null; const N = this.next; this.hush = (this.hush || 0) - dt;

@@ -3,7 +3,7 @@ import * as T from '../../vendor/three.module.js';
 import { model, boatMat, halfWidth } from '../boat.js';
 import { rng } from '../world.js';
 import W from './words.js';
-import { Made, Cards, V, at, join, pane, lines, PAINT, WOOD, COAT, IRON, BRASS, ROPE, CLOTH, WICKER, LEAF, sin, cos, abs, min, max, floor, PI } from './made.js';
+import { Made, Cards, V, at, join, pane, lines, PAINT, WOOD, COAT, IRON, BRASS, ROPE, CLOTH, WICKER, sin, cos, abs, min, max, floor, PI } from './made.js';
 const X0 = -.4, Z0 = 43.4, YAW = PI / 2 - .06, K = 1.62, UP = 2.24, GREY = [.24, .22, .19], DARK = [.13, .1, .075], IR = [.055, .055, .06];
 export class Museum {
   constructor(J) { this.J = J; const s = J.g.village.solids; s.push({ x: X0, z: Z0, yaw: YAW, w: 3.5, d: 10.6, box: 1, top: 7 }, { x: X0 + .1, z: Z0 + 2.2, yaw: YAW, w: 1.5, d: 1.5, box: 1, top: 6 }); for (const x of [-4.6, -3.4, -2.2]) s.push({ x: X0 + x, z: Z0 + 3.1 + (x + 3) * -.06, r: .5 }); for (const x of [2.4, 3.6, 4.8]) s.push({ x: X0 + x, z: Z0 + 2.75 - x * .02, r: .5 }); }
@@ -30,7 +30,7 @@ export class Museum {
   }
   // Two racks of planks and barrels, and everything that isn't Pell's, each with its label on a string.
   shelves(m, g, C, wall, r, B, G) {
-    const L = this.J.land, brass = [.36, .23, .075], spot = [], rack = (x0, x1, z) => { for (const [y, d] of [[.42, .5], [.95, .4], [1.46, .32]]) { m.box(join(wall, at((x0 + x1) / 2, y, z - (.5 - d) * .5 - .02, 0, 0, (r() - .5) * .012)), x1 - x0 + .2, .035, d, GREY, WOOD, .008); } for (const x of [x0, (x0 + x1) / 2, x1]) for (const k of [-1, 1]) m.box(join(wall, at(x, .72, z + k * .13 - .09, 0, k * .09)), .05, 1.72, .045, [.2, .18, .15]); }; rack(-4.7, -1.7, 2.75); rack(1.9, 4.9, 2.5);
+    const brass = [.36, .23, .075], rack = (x0, x1, z) => { for (const [y, d] of [[.42, .5], [.95, .4], [1.46, .32]]) { m.box(join(wall, at((x0 + x1) / 2, y, z - (.5 - d) * .5 - .02, 0, 0, (r() - .5) * .012)), x1 - x0 + .2, .035, d, GREY, WOOD, .008); } for (const x of [x0, (x0 + x1) / 2, x1]) for (const k of [-1, 1]) m.box(join(wall, at(x, .72, z + k * .13 - .09, 0, k * .09)), .05, 1.72, .045, [.2, .18, .15]); }; rack(-4.7, -1.7, 2.75); rack(1.9, 4.9, 2.5);
     const S = (x, y, z, ry = 0, a = 0, c = 0, s = 1) => join(wall, at(x, y, z, ry, a, c, s)), shelf = [.44, .97, 1.48], label = (x, y, z, i) => { const t = W.museum[i]; C.put(S(x, y - .075, z, 0, -.1, (r() - .5) * .1), .27, .125, 324, 150, (c, w, h) => { c.fillStyle = '#e8dcbb'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,90,50,.18)'; c.beginPath(); c.arc(w * r(), h * r(), 22, 0, 7); c.fill(); c.fillStyle = '#2c2530'; let f = 27, l; do { c.font = f + 'px Hand, cursive'; l = lines(c, t.label, w - 24); f--; } while (l.length * (f + 3) > h - 14 && f > 13); l.forEach((q, k) => c.fillText(q, 12, f + 8 + k * (f + 3))); }); m.rope([[x - .1, y + .0, z], [x - .1, y - .03, z + .004]].map(q => V().setFromMatrixPosition(S(...q))), .003, [.3, .24, .15], ROPE, { n: 2, seg: 4 }); };
     const put = (i, x, k, right) => { const z = right ? 2.5 : 2.75, y = shelf[k]; label(x, y, z + [.235, .135, .055][k] + .012, i); return [x, y, z - .06 * k]; }, boat = (geo, M, hue) => { const q = new T.Mesh(geo, boatMat({ hue: hue || V(.27, .06, .04), loose: 1 })); q.applyMatrix4(M); q.castShadow = true; G.add(q); }; let p;
     m.box(S(-5.35, 1.2, 2.4, 0, -.16, .12), .07, 2.5, .07, [.28, .21, .13]); if (B.oar) boat(B.oar, S(-5.15, 1.6, 2.3, 0, PI / 2 - .18, 0)); label(-4.45, 1.48, 2.82, 0);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Home Is Uphill</title>
 <meta name="claude:search" content="Home Is Uphill is a 3D adventure about getting home. A storm throws Aren onto the wrong island, and home is on top of the mountain. Row in from a shipwreck, walk forest trails, ride a raft down a gorge, sleep at campfires, stay warm and fed, fish, hunt, cook and trade, help twelve people, run from wolves and a bear, crawl through a cave to an old mine, climb real rock walls and ski down lighting lanterns. For phone and computer, with a gamepad too.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d2430">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/raft.css">
@@ -33,7 +33,7 @@
   <section id="closet" class="screen"><div id="closetv" aria-hidden="true"></div><div class="sheet"><div class="hrow"><h2>Clothes</h2><div class="pair2"><button id="bem">Man</button><button id="bew">Woman</button></div></div><div id="tabs"></div><div id="rack"></div><div class="cfoot"><div><p id="closett"></p><p id="closetn" class="tip"></p></div><button id="closetx" class="big">Done</button></div></div></section>
   <section id="fire" class="screen"><div class="sheet small"><h2 id="firename"></h2><p id="firetext"></p><button id="sleep" class="big">Sleep until morning</button><button id="talkto" hidden></button><button id="talkto2" hidden></button><button id="cook">Cook and eat</button><button id="sew">Make and mend</button><button id="book">Open the camp book</button><button id="getup">Get up</button></div></section>
   <section id="talk" class="screen"><div class="sheet small"><h2 id="talkname"></h2><p id="talkjob"></p><p id="talktext" aria-live="polite"></p><div id="talkb"></div></div></section>
-  <section id="fishing" class="screen"><div class="sheet small"><p id="fisht" role="status"></p><div id="line2"><div class="bar"><b>Line</b><span><i id="tens"></i></span></div><div class="bar"><b>Fish</b><span><i id="haul"></i></span></div></div><button id="pull" class="big">Pull</button><button id="fishx">Stop fishing</button></div></section>
+  <section id="fishing" class="screen"><div class="sheet small"><p id="fisht" role="status"></p><button id="pull" class="big">Pull</button><button id="fishx">Stop fishing</button></div></section>
   <section id="shop" class="screen"><div class="sheet"><div class="head"><h2 id="shoph"></h2><div id="shopc"></div><button id="shopx" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="shopt"></div><p id="shops"></p><div id="shopb"></div><div id="shopf"></div></div></section>
   <section id="map" class="screen"><div class="sheet"><div class="head"><h2>My map</h2><button id="mapx" class="round" aria-label="Close the map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><canvas id="mapc" aria-label="A hand-drawn map of the island"></canvas><p id="mapt"></p></div></section>
   <section id="skihud" class="screen"><div class="top"><button id="pause2" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><div id="lit"></div></div><div id="tell2" role="status"></div></section>
@@ -43,6 +43,7 @@
   <section id="camp" class="screen"><div class="sheet"><div class="head"><h2 id="camptitle">Camp</h2><button id="closecamp" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="campbody"></div></div></section>
   <section id="menu" class="screen"><div class="sheet small"><h2>Paused</h2><button id="resume" class="big">Carry on</button><button id="ledge">Go back to the last ledge</button><button id="photo2">Save this view</button><button id="tocamp">Go to camp</button><label class="tog"><span>Music</span><input type="checkbox" id="mus"></label><label class="tog"><span>Sound</span><input type="checkbox" id="snd"></label><label class="tog"><span>Less camera movement</span><input type="checkbox" id="calm"></label><label class="tog"><span>Picture quality</span><select id="look"><option value="0">Automatic</option><option value="1">Light</option><option value="2">Good</option><option value="3">High</option><option value="4">Best</option></select></label><div id="looknote" hidden><p id="looktext"></p><button id="lookgo">Reload with this picture</button></div></div></section>
 </main>
-<script type="module" src="js/main.js"></script>
+<script>window.addEventListener('error', function (e) { if (!e.target || e.target.id !== 'mainjs') return; var t = document.getElementById('loadtext'), b = document.createElement('button'); t.textContent = 'Some of the game did not arrive. Check your connection.'; b.className = 'big'; b.id = 'retry'; b.textContent = 'Try again'; b.onclick = function () { location.reload(); }; document.getElementById('load').append(b); }, true);</script>
+<script type="module" id="mainjs" src="js/main.js"></script>
 </body>
 </html>

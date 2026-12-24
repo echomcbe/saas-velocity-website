@@ -4,7 +4,7 @@ import { real, texture } from '../air.js';
 import { walkPose } from '../walk.js';
 import { rng } from '../world.js';
 import W from './words.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, abs, hypot } = Math, clamp = (v, a, b) => min(b, max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, A = new URL('../../assets/', import.meta.url).href;
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), { sin, cos, PI, max, min, hypot } = Math, clamp = (v, a, b) => min(b, max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, A = new URL('../../assets/', import.meta.url).href;
 const R = .56, TOP = 27, FLY = 3.7, m4 = new T.Matrix4(), face = (u, f) => { const g = f.clone().addScaledVector(u, -f.dot(u)).normalize(), s = V().crossVectors(u, g); return new T.Quaternion().setFromRotationMatrix(m4.makeBasis(s, u, g)); };
 const NOISE = 'float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }';
 export class Hole {
@@ -49,7 +49,7 @@ export class Hole {
   // Where somebody is on the way up. k: 0 at the hole, 1 on the grass.
   arc(k, o = V()) { const [a, b, c, d] = this.B, j = 1 - k; return o.set(0, 0, 0).addScaledVector(a, j * j * j).addScaledVector(b, 3 * j * j * k).addScaledVector(c, 3 * j * k * k).addScaledVector(d, k * k * k); }
   // The first big laugh of the game.
-  up() { const J = this.J, w = J.w, first = J.tale.at('hole'); return new Promise(ok => { w.auto = null; w.v = 0; J.near = J.near2 = null; J.g.stopAim && J.g.stopAim(); const f = [w.x, w.z]; this.on = { t: 0, from: f, first, T0: first ? 4.3 : 2.4, yaw0: w.yaw, side: Math.atan2(f[0] - this.x, f[1] - this.z), done: () => { this.on = null; this.hush = 0; if (first) J.tale.go('east'); J.keep(); J.hud(true); ok(); } }; document.body.classList.add('riding'); if (this.sp >= 0) this.on.T0 += 3.4 - this.sp; this.hush = 1; }); }
+  up() { const J = this.J, w = J.w, first = J.tale.at('hole'); return new Promise(ok => { w.auto = null; w.v = 0; J.near = J.near2 = null; J.bowOut(false); const f = [w.x, w.z]; this.on = { t: 0, from: f, first, T0: first ? 4.3 : 2.4, yaw0: w.yaw, side: Math.atan2(f[0] - this.x, f[1] - this.z), done: () => { this.on = null; this.hush = 0; if (first) J.tale.go('east'); J.keep(); J.hud(true); ok(); } }; document.body.classList.add('riding'); if (this.sp >= 0) this.on.T0 += 3.4 - this.sp; this.hush = 1; }); }
   holds(dt, inp, eye) {
     const o = this.on; if (!o) return false; const J = this.J, g = J.g, w = J.w, h = g.hero, L = J.land; o.t += dt; J.t += dt; this.sea(dt); const t = o.t, s = t - o.T0, tall = g.W / g.H < .8, B = W.story.blowUp[0].think; if (o.first && t > .8 && !o.a) { o.a = 1; g.tell(B[0], { story: true, s: 3.2 }); }
     const yawL = Math.atan2(this.B[3].x - this.x, this.B[3].z - this.z), e = o.e || (o.e = { p: eye.p.clone(), t: eye.t.clone() }), P = V(), look = V();

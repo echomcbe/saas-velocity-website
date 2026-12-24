@@ -16,7 +16,7 @@ page = page.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta htt
 if (kind !== 'web') {
   mkdirSync(join(out, 'app')); cpSync(join(here, 'shell', kind + '.js'), join(out, 'app/start.js')); cpSync(join(here, 'shell/again.js'), join(out, 'app/again.js'));
   if (kind === 'mobile') { const cap = join(here, 'mobile/node_modules/@capacitor/core'); if (!existsSync(cap)) { console.error('Run "npm install" in ship/mobile first.'); process.exit(1); } writeFileSync(join(out, 'app/capacitor.js'), readFileSync(join(cap, 'dist/index.js'), 'utf8').replace(/\n?\/\/# sourceMappingURL=.*$/m, '')); cpSync(join(cap, 'LICENSE'), join(out, 'app/capacitor-LICENSE.txt')); }
-  page = page.replace('<script type="module" src="js/main.js">', '<script type="module" src="app/start.js"></script>\n<script type="module" src="js/main.js">');
+  page = page.replace('<script type="module" id="mainjs" src="js/main.js">', '<script type="module" src="app/start.js"></script>\n<script type="module" id="mainjs" src="js/main.js">');
 }
 writeFileSync(join(out, 'index.html'), page);
 

@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.js';
 import { rockMat } from './wall.js';
 import { U } from './air.js';
-import { rng, why, handFor } from './rules.js';
+import { rng, handFor } from './rules.js';
 const LOOK = { jug: [.5, .25, .38], small: [.25, .12, .2], left: [.17, .48, .3], right: [.17, .48, .3], loose: [.38, .27, .33], warm: [.48, .27, .36], ice: [.38, .28, .32], rest: [1.1, .22, .3] };
 export class Holds {
   constructor(wall, lv, parts) {

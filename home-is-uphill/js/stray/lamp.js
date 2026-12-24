@@ -3,12 +3,12 @@ import W from './words.js';
 import * as T from '../../vendor/three.module.js';
 import { U } from '../air.js';
 import { stand, sit } from '../scenes.js';
-import { Light, TOP, EYE } from './light.js';
+import { Light, TOP } from './light.js';
 import { Gale } from './gale.js';
 import { Teeth } from './teeth.js';
 import { Made, at, CLOTH, ROPE } from './made.js';
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, S = W.story, PI = Math.PI, DOOR = -PI / 4;
-const think = q => q.flatMap(a => a.think || []);
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), S = W.story, PI = Math.PI, DOOR = -PI / 4;
+
 export class Lamp {
   constructor(J) {
     this.J = J; const p = this.p = J.land.places.find(q => q.name === 'tower'); this.y = J.land.at(p.x, p.z); this.light = new Light(J, p, this.y); this.gale = new Gale(J); this.teeth = new Teeth(J, p.x, p.z); this.C = this.light.at; this.F = this.y + TOP; this.k = 0; this.turn = 0; this.up = false; this.on = null; this.kept = {}; this.run = 0; this.t = 0;
@@ -45,7 +45,7 @@ export class Lamp {
     // the beam is yours
     sc.end(); g.veil(true); this.gale.dry = false; if (!await this.beam(me)) return false;
     // the wrong way
-    await g.veil(true); if (!ok()) return false; this.on = null; this.gale.dry = true; const sh = S.shout, far = T1.R[5]; const boatCam = (a, r, q, f, tx = 0) => { const b = T1.p; return [V(b.x + Math.sin(a) * r, q, b.z + Math.cos(a) * r), V(b.x + Math.sin(a + .12) * r * .9, q * .95, b.z + Math.cos(a + .12) * r * .9), V(b.x + tx, 2, b.z), V(b.x + tx, 2.2, b.z), f]; }; g.veil(false);
+    await g.veil(true); if (!ok()) return false; this.on = null; this.gale.dry = true; const sh = S.shout; const boatCam = (a, r, q, f, tx = 0) => { const b = T1.p; return [V(b.x + Math.sin(a) * r, q, b.z + Math.cos(a) * r), V(b.x + Math.sin(a + .12) * r * .9, q * .95, b.z + Math.cos(a + .12) * r * .9), V(b.x + tx, 2, b.z), V(b.x + tx, 2.2, b.z), f]; }; g.veil(false);
     const cam2 = (l, i) => { this.gale.dry = i > 0; if (i === 1) this.put('hesper', h.x, this.F, h.z, PI - 62 * PI / 180); if (i === 2) this.put('corwin', c.x, this.F, c.z, PI + .08); if (i === 0) return boatCam(.6, 46, 9, 38); return i === 1 ? [O(66, 2.75, .34), O(60, 2.6, .3), h.clone().add(V(0, -.1, 0)), h.clone().add(V(0, -.1, 0)), 36] : i < 4 ? [O(-24, 1.78, .06), O(-28, 1.76, .06), c.clone().add(V(0, .02, 0)), c.clone().add(V(0, .02, 0)), 50] : [O(-33, 1.72, .1), O(-36, 1.68, .1), c.clone().add(V(0, .08, 0)), c.clone().add(V(0, .08, 0)), 40]; };
     if (!await sc.play([{ think: sh[0].think }, sh[1]], { cast: J.tale.cast('hesper', 'corwin'), cam: cam2, keep: true }) || !ok()) return false; await g.veil(true); if (!ok()) return false; sc.end(); g.veil(true); this.gale.dry = false; if (!await this.last(me, sh[2].think[0])) return false;
     // round it, and into the quiet
@@ -60,9 +60,9 @@ export class Lamp {
   // How far out the beam is set: it always falls on the sea about where the rocks are.
   reach(aim) { let s = 0, w = 0; for (const q of this.teeth.R) { const d = wrap(aim - q.yaw), k = 1 / (d * d * 60 + .02); s += q.d * k; w += k; } return s / w; }
   holds(dt, inp, eye) {
-    const o = this.on; if (!o) return this.view ? this.look(dt, eye) : false; const J = this.J, g = J.g, T1 = this.teeth, R = T1.R; if (this.run !== o.me) { o.ok(false); return false; } o.t += dt; J.t += dt;
+    const o = this.on; if (!o) return this.view ? this.look(dt, eye) : false; const J = this.J, g = J.g, T1 = this.teeth; if (this.run !== o.me) { o.ok(false); return false; } o.t += dt; J.t += dt;
     // the hand on the ring: heavy to start, easy to keep going
-    let push = -clamp(inp.x || 0, -1, 1); const dy = wrap(J.cam.yaw - this.cy); this.cy = J.cam.yaw; const drag = clamp(dy * 1.15, -.12, .12); if (o.kind === 'last') { push = push * .55 + (o.t > 7 ? .5 : 0); } this.av += (push * .62 - this.av) * (1 - Math.exp(-dt * (push ? 2.4 : 5))); const b = wrap(this.aim - PI); this.aim += this.av * dt + drag; const lo = PI - 58 * PI / 180, hi = PI + 48 * PI / 180; if (o.kind === 'beam') this.aim = clamp(this.aim, lo, hi); this.dip += (Math.atan(this.C.y / this.reach(this.aim)) - this.dip) * (1 - Math.exp(-dt * 4));
+    let push = -clamp(inp.x || 0, -1, 1); const dy = wrap(J.cam.yaw - this.cy); this.cy = J.cam.yaw; const drag = clamp(dy * 1.15, -.12, .12); if (o.kind === 'last') { push = push * .55 + (o.t > 7 ? .5 : 0); } this.av += (push * .62 - this.av) * (1 - Math.exp(-dt * (push ? 2.4 : 5))); this.aim += this.av * dt + drag; const lo = PI - 58 * PI / 180, hi = PI + 48 * PI / 180; if (o.kind === 'beam') this.aim = clamp(this.aim, lo, hi); this.dip += (Math.atan(this.C.y / this.reach(this.aim)) - this.dip) * (1 - Math.exp(-dt * 4));
     if (o.kind === 'beam') this.guide(dt, o); else this.pull(dt, o);
     // the camera stands behind and above the lamp and looks where the light goes
     this.eyeYaw += wrap(this.aim - this.eyeYaw) * (1 - Math.exp(-dt * 3.2)); const y = this.eyeYaw, f = V(Math.sin(y), 0, Math.cos(y)), r = V(-f.z, 0, f.x), tall = g.W / g.H < .8, d = this.reach(y); eye.p.copy(this.C).addScaledVector(f, tall ? -13 : -10.5).addScaledVector(r, tall ? 2.6 : 4.8).add(V(0, tall ? 9.5 : 7.4, 0)); eye.t.copy(this.C).addScaledVector(f, d).setY(tall ? 10 : 44); eye.fov = tall ? 46 : 34; if (!g.calm) { eye.p.y += Math.sin(o.t * 1.1) * .06; eye.p.x += Math.sin(o.t * .73) * .06; }
@@ -91,7 +91,7 @@ export class Lamp {
   hero(dt) { const J = this.J, h = J.g.hero, y = this.aim, f = V(Math.sin(y), 0, Math.cos(y)), p = this.C.clone().addScaledVector(f, -1.04).setY(this.F); J.w.x = p.x; J.w.z = p.z; J.w.y = this.F; J.w.v = 0; stand(h, p, y, J.t, () => this.F, 0, { look: f.clone().add(V(0, -.12, 0)), hands: a => a.forEach((q, i) => { const r = V(-f.z, 0, f.x), s = i ? 1 : -1; q.p.copy(this.C).addScaledVector(f, -.62).addScaledVector(r, s * .28).add(V(0, -.7, 0)); q.dir.copy(f).add(V(0, -.2, 0)).normalize(); q.palm.set(0, -1, 0); q.curl = .8; }) }); h.root.visible = true; }
   // ---------- the morning after
   async morning() {
-    const J = this.J, g = J.g, me = this.run, L = this.light, sc = J.tale.sc, ok = () => me === this.run, st = J.st; this.stop(); this.teeth.show(false); this.gale.set(0, true); this.day(.05); this.dawn = 1; g.snd.scene = 'summit'; const D = (a, r, h = 0) => { const x = this.p.x + Math.sin(DOOR + a) * r, z = this.p.z + Math.cos(DOOR + a) * r; return V(x, Math.max(J.land.at(x, z), r < 5.6 ? this.y - 10 : 0) + h, z); };
+    const J = this.J, g = J.g, me = this.run, sc = J.tale.sc, ok = () => me === this.run, st = J.st; this.stop(); this.teeth.show(false); this.gale.set(0, true); this.day(.05); this.dawn = 1; g.snd.scene = 'summit'; const D = (a, r, h = 0) => { const x = this.p.x + Math.sin(DOOR + a) * r, z = this.p.z + Math.cos(DOOR + a) * r; return V(x, Math.max(J.land.at(x, z), r < 5.6 ? this.y - 10 : 0) + h, z); };
     if (!this.marta) this.marta = await st.crewman('marta'); if (!this.float) { const m = new Made(9); m.turn(at(0, 0, 0, 0, PI / 2), [[.001, -.055], [.075, -.055], [.09, -.04], [.09, .04], [.075, .055], [.001, .055]], [.3, .19, .09], [.95, 0, 0, 0], 22); for (const [a, b] of [[[-.034, -.04, .058], [0, .042, .058]], [[.036, -.043, .058], [0, .042, .058]], [[-.02, -.012, .058], [.024, -.006, .058]]]) m.rope([a, b], .0055, [.02, .012, .008], [1, 0, 0, 0], { n: 1, seg: 5 }); m.rope([[0, .08, 0], [.03, .17, .01], [-.04, .2, .02], [-.05, .12, 0]], .008, [.13, .16, .2], ROPE, { n: 14, seg: 5 }); this.float = m.mesh(); g.scene.add(this.float); } if (!ok()) return;
     const seat = this.seat = D(0, 4.62, 0), he = D(-.42, 5.7), co = D(-.2, 6.5), ma = D(.32, 6.9); seat.y = this.y + .52; await this.put('hesper', he.x, he.y, he.z, Math.atan2(seat.x - he.x, seat.z - he.z)); await this.put('corwin', co.x, co.y, co.z, Math.atan2(seat.x - co.x, seat.z - co.z)); if (!ok()) return; J.w.place(seat.x, seat.z, DOOR); this.sat = 1; this.martaAt = { p: ma, yaw: Math.atan2(seat.x - ma.x, seat.z - ma.z) }; const mart = { face: () => this.marta && this.up2 ? this.marta.B.Head.getWorldPosition(V()).add(V(0, .07, 0)) : ma.clone().add(V(0, 1.6, 0)), yaw: this.martaAt.yaw }, me0 = { face: () => seat.clone().add(V(0, .86, 0)), yaw: DOOR }, cast = { ...J.tale.cast('hesper', 'corwin'), marta: mart, aren: me0 }; g.veil(false);
     const wide = (l, i) => i === 0 ? [this.off(-60, 40, 6), this.off(-48, 46, 9), this.C.clone().add(V(0, -6, 0)), this.C.clone().add(V(0, -8, 0)), 42] : i < 3 ? [seat.clone().add(V(Math.sin(DOOR + .5) * 2.3, .8, Math.cos(DOOR + .5) * 2.3)), seat.clone().add(V(Math.sin(DOOR + .4) * 1.9, .75, Math.cos(DOOR + .4) * 1.9)), me0.face().add(V(0, -.1, 0)), me0.face().add(V(0, -.1, 0)), 40] : [D(.75, 11.5, 2.4), D(.62, 10.4, 2.2), D(0, 5, 1.1), D(0, 5, 1.1), 46];

@@ -5,7 +5,7 @@ import W from './words.js';
 const hyp = Math.hypot, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 // Brown in front and behind, white round the middle, a white blaze, and the left horn a good bit shorter than the right.
 function ballast(src) {
-  const G = src.geometry, P0 = G.attributes.position, C0 = G.attributes.color, J = G.attributes.skinIndex, Q = G.attributes.skinWeight, name = src.skeleton.bones.map(b => b.name), n = P0.count, P = new Float32Array(n * 3), C = new Float32Array(n * 4), top = [0, 0]; const head = i => { let j = 0; for (let k = 1; k < 4; k++) if (Q.getComponent(i, k) > Q.getComponent(i, j)) j = k; return name[J.getComponent(i, j)]; };
+  const G = src.geometry, P0 = G.attributes.position, C0 = G.attributes.color, J = G.attributes.skinIndex, Q = G.attributes.skinWeight, name = src.skeleton.bones.map(b => b.name), n = P0.count, P = new Float32Array(n * 3), C = new Float32Array(n * 4); const head = i => { let j = 0; for (let k = 1; k < 4; k++) if (Q.getComponent(i, k) > Q.getComponent(i, j)) j = k; return name[J.getComponent(i, j)]; };
   for (let i = 0; i < n; i++) { let x = P0.getX(i), y = P0.getY(i), z = P0.getZ(i), r = C0.getX(i), g = C0.getY(i), b = C0.getZ(i), a = C0.itemSize > 3 ? C0.getW(i) : 1; const h = head(i), horn = h === 'Head' && y > 1.0 && a < .3;
     if (horn && x > .005) { const k = clamp((y - 1.0) / .3, 0, 1); y = 1.0 + (y - 1.0) * .56; z = z + k * .055; } // broken off once, and worn smooth
     if (!horn && z > .27 && y < .74 && h !== 'Head') z = .27 + (z - .27) * .42; // a chest, not two bumps

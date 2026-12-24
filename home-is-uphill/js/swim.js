@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.js';
 import { U } from './air.js';
 import { Waters, Under, WRECK } from './under.js';
-import { TARN, rho } from './tarn.js';
+import { TARN } from './tarn.js';
 import { DAY } from './journey.js';
 import { give } from './bag.js';
 import { gifted } from './wardrobe.js';
@@ -74,12 +74,12 @@ export class Swim {
   // ---------- every frame. Returns true while he is in the water.
   update(dt, inp, eye) {
     this.t += dt; this.eyeP = eye.p; if (!this.on) { this.gate(dt, inp); if (!this.on) { this.me.x = this.J.w.x; this.me.y = this.J.w.y; this.me.z = this.J.w.z; this.me.under = false; return false; } }
-    const J = this.J, g = this.g, w = J.w; this.k += dt; if (J.trial.out) { this.sink(dt, eye); return this.on; } if (this.mode === 'climb') { this.climbing(dt, eye); if (this.on) this.world(dt, eye); return true; }
+    const J = this.J, g = this.g; this.k += dt; if (J.trial.out) { this.sink(dt, eye); return this.on; } if (this.mode === 'climb') { this.climbing(dt, eye); if (this.on) this.world(dt, eye); return true; }
     const gp = g.gp, up = this.hold.up || this.keys.has(' ') || !!(gp && gp.down && gp.down.a), dn = this.hold.down || this.keys.has('c') || !!(gp && gp.down && gp.down.b); if (this.mode === 'air') this.fly(dt); else this.paddle(dt, inp, up, dn); if (!this.on) return true; if (this.mode !== 'climb') { this.pose(dt); this.follow(dt, eye, this.p.clone().addScaledVector(this.A, .34)); } this.world(dt, eye); this.pick(); return true;
   }
   fly(dt) { this.v.y -= 9.8 * dt; this.p.addScaledVector(this.v, dt); const o = this.waters.at(this.p.x, this.p.z), sp = hyp(this.v.x, this.v.z), want = Math.atan2(this.v.y - 1.2, sp); this.pit += (clamp(want, -1.2, .9) - this.pit) * (1 - Math.exp(-dt * 7)); this.style = [0, 0, 0, 1]; this.ph = 0; this.still = 1; if (this.p.y < o.y + .25) { this.mode = 'under'; this.k = 0; this.auto = .55; this.splash(this.p.x + this.v.x * .1, this.p.z + this.v.z * .1, 1.4, 1.1); const D = g0(this), y = o.y; for (let i = 0; i < 26; i++) D.bubble(this.p.x + (Math.random() - .5) * .9, y - .2 - Math.random() * 1.2, this.p.z + (Math.random() - .5) * .9, .012 + Math.random() * .035, .5); this.g.snd.fx('splash'); this.g.snd.fx('plop2'); if (this.g.buzz) this.g.buzz(40); this.v.multiplyScalar(.72); this.J.hud(true); this.tips(); } }
   paddle(dt, inp, up, dn) {
-    const J = this.J, g = this.g, w = J.w, C = J.cam, t = J.trip, p = this.p, v = this.v, o = this.waters.at(p.x, p.z), h = o.k ? o.y : 0, floor = o.floor, otter = gifted(g.save.on, 'otter'), run = (inp.run || J.runOn) && !w.tired && w.st > 1, l = Math.min(1, hyp(inp.x, inp.y)), y = C.yaw, under = this.mode === 'under'; this.lake = o.k === 'tarn'; this.h = h;
+    const J = this.J, g = this.g, w = J.w, C = J.cam, p = this.p, v = this.v, o = this.waters.at(p.x, p.z), h = o.k ? o.y : 0, floor = o.floor, otter = gifted(g.save.on, 'otter'), run = (inp.run || J.runOn) && !w.tired && w.st > 1, l = Math.min(1, hyp(inp.x, inp.y)), y = C.yaw, under = this.mode === 'under'; this.lake = o.k === 'tarn'; this.h = h;
     const f = V(-Math.sin(y), 0, -Math.cos(y)), r = V(-f.z, 0, f.x), want = V(); let style = [1, 0, 0, 0], rate = .55, top = 0;
     if (!under) {
       want.copy(f).multiplyScalar(inp.y).addScaledVector(r, inp.x); if (l > .12) { const d = turnTo(this.yaw, Math.atan2(want.x, want.z)), k = 1 - Math.exp(-dt * 2.7); this.yaw += d * k; this.bank = lerp(this.bank || 0, clamp(d, -1, 1), dt * 3); top = (run ? 2.15 : 1.18) * (otter ? 1.12 : 1) * Math.max(.35, l) * clamp(1.25 - Math.abs(d) * .5, .3, 1); style = run ? [0, 0, 1, 0] : [0, 1, 0, 0]; rate = run ? .78 : .60; } else this.bank = lerp(this.bank || 0, 0, dt * 3);

@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.js';
 export const LAYER = 5; // things on this layer are seen in the water
 export const mirrored = (o, on = true) => { if (Array.isArray(o)) o.forEach(q => mirrored(q, on)); else if (o) o.traverse(q => { if (on) q.layers.enable(LAYER); else q.layers.disable(LAYER); }); };
-const N = new T.Vector3(0, 1, 0), P = new T.Vector3(), L = new T.Vector3(), M = new T.Matrix4(), pl = new T.Plane(), cp = new T.Vector4(), q = new T.Vector4(), old = new T.Color();
+const N = new T.Vector3(0, 1, 0), P = new T.Vector3(), L = new T.Vector3(), pl = new T.Plane(), cp = new T.Vector4(), q = new T.Vector4(), old = new T.Color();
 export class Mirror {
   constructor(size = 512) { this.rt = new T.WebGLRenderTarget(size, size, { type: T.HalfFloatType, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, magFilter: T.LinearFilter, depthBuffer: true, samples: 0 }); this.cam = new T.PerspectiveCamera(); this.cam.layers.set(LAYER); this.m = new T.Matrix4(); this.on = { value: 0 }; this.n = 0; }
   // y: how high the water stands. every: draw it once in so many frames.

@@ -195,18 +195,6 @@ export default {
   "You take your hat off for a moment, then get to work."
 ],
  "huntCarry": "Walk over and carry it.",
- "fishLines": {
-  "wait": "Wait for the float to go under, then pull.",
-  "now": "Now!",
-  "tooSoon": "Too soon. Wait for the float to go right under.",
-  "late": "It got away. Leave the float where it is and wait.",
-  "reel": "Hold to reel it in. Let go for a moment when the line gets tight.",
-  "snap": "The line was too tight and it slipped off.",
-  "lost": "It swam off. Keep the line a little tighter next time.",
-  "got": "You caught a fish.",
-  "extra": ["Dad talks to the fish. I try it. Nothing. I haven't got his manner.", "Big enough. Mina would say it's small."
- ]
- },
  "trailThoughts": [
   { "trail": "shore", "text": "My legs feel borrowed. Two weeks in a bed will do that."
   },

@@ -1,10 +1,10 @@
 // What people have built on The Stray: two cottages, a boat turned upside down, a rope over the sea and a tower with no light in it.
 import * as T from '../../vendor/three.module.js';
-const RAW = [1.25, 1.2, 1.15], WHITE = [3.4, 3.35, 3.2], GREEN = [1, 1.7, 1.1], BLUE = [.8, 1.5, 2.2], MUST = [3.1, 2.1, .7], V = T.Vector3;
+const WHITE = [3.4, 3.35, 3.2], BLUE = [.8, 1.5, 2.2], MUST = [3.1, 2.1, .7], V = T.Vector3;
 // Somebody's own seat by their fire: a box or a block as high as they need, turned the way it should lie.
 const seat = (v, id, k, x, z, fx, fz, s, sink, turn) => { const yaw = Math.atan2(fx - x, fz - z); v.put(k, x, z, yaw + turn, s, -sink); v.solid(x, z, .5); (v.own || (v.own = {}))[id] = { x, z, yaw, h: v.kit[k].size.y * s - sink }; };
 export function build(v) {
-  const L = v.land, at = n => L.places.find(p => p.name === n), H = -Math.PI / 2; v.pier = { x0: 9000, x1: 9001, z: 9000, w: 1, y: 0 };
+  const L = v.land, at = n => L.places.find(p => p.name === n); v.pier = { x0: 9000, x1: 9001, z: 9000, w: 1, y: 0 };
   // Hesper's cottage: low, whitewashed, everything numbered
   { const p = at('hesper'); v.open('hesper', p.x, p.z, 420); const h = v.house({ x: p.x - 9, z: p.z - 3, yaw: Math.PI / 2 - .25, w: 7.4, d: 5, h: 2.3, rise: 2.3, stoneGable: true, tint: WHITE, door: .7, doorTint: MUST, shutter: MUST, trim: [1.5, 1.35, 1.2], over: .42, wins: [[0, -1.6, .8, .75, .8], [1, 0, .8, .7, .8], [3, 0, .8, .7, .8]], chim: -.36, roofTint: [.7, .72, .62] }); v.homes = { hesper: { at: h.at, y: h.y, o: { w: 7.4, d: 5, h: 2.3, rise: 2.3, over: .42, chim: -.36, yaw: Math.PI / 2 - .25 } } }; v.spots.hesper = h.at(1, 0, 5); v.lampAt(h.at(1.75, 1.5, 2.72)); v.fire(p.x, p.z + 1); seat(v, 'hesper', 'crate', p.x - 2.1, p.z + .4, p.x, p.z + 1, .8, .015, 1.57); v.put('bench', p.x + .6, p.z + 3.4, Math.PI, 1.25); v.put('barrel', p.x - 5.6, p.z + 2.2, 0, .95); v.put('basket', p.x - 3.6, p.z - 2.8, 1, 1.2); v.put('bucket', p.x - 5.2, p.z + 3.1, 0, 1); v.post(p.x + 5.5, p.z - 4.5); }
   // the museum: Pell's boat, keel up

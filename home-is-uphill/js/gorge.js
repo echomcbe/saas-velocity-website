@@ -4,7 +4,7 @@ import { real, airU, AIR, LAND, U, SUN_AZ, texture } from './air.js';
 import { rockMat } from './wall.js';
 import { trunk, lay, wood } from './timber.js';
 import { rng } from './world.js';
-import { River, LEN, END, DS, NU, ROCKS, BARS, FALL, fbm, vn, sm } from './river.js';
+import { River, LEN, DS, ROCKS, BARS, FALL, fbm, vn, sm } from './river.js';
 const A = new URL('../assets/', import.meta.url).href, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, UP = V(0, 1, 0);
 const hash = (i, j, k = 0) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // The names on the boards, where, and on which side. The slate at the end.

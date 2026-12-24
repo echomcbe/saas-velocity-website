@@ -12,6 +12,7 @@ import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from plans import *
 from skywind import Air
 from eyes import alive
+from fairykit import gleam
 GLOW = '#5fe8dc'
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float)); rad = np.radians
 PROF = {k: pch(*v) for k, v in dict(
@@ -125,7 +126,7 @@ def eyepaint(x, y):
     S = x.shape; dx, dy = x + .05, y + .03; r = np.hypot(dx, dy) / .97; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
     C = ramp(['#fff0b0', '#ffd468', '#ffa048', '#f0625c', '#a03a78', '#46246c'], np.clip((dy.ravel() + .92) / 1.62 + .08 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .6 * st * smooth(.42, .56, r))[..., None]; C = C * (1 + .5 * np.exp(-((r - .50) / .05) ** 2))[..., None]
     C = mix(C, hexc('#08060e'), smooth(.445, .405, r)); C = mix(C, hexc('#0b0814'), smooth(.88, .99, r)); E = C * (.32 * smooth(.3, -.4, dy) * smooth(.44, .52, r) * smooth(.95, .82, r))[..., None]
-    return alive(C, C * .04 + E, x, y, iris=(-.05, -.03, .97), pupil=(.425, .425), calm=.75, glow=.65, top=.56, light=(-.28, .28))
+    return gleam(*alive(C, C * .04 + E, x, y, iris=(-.05, -.03, .97), pupil=(.425, .425), calm=.75, glow=.65, top=.56, light=(-.28, .28), glint=0.), x, y, at=(-.28, .24), size=(.095, .125), k=.62)
 K.eyeball((.114, .016, .060), (.90, .05, .43), 9, .076, 1.38, [(-1.08, -.12), (-.82, .32), (-.34, .54), (.22, .60), (.74, .46), (1.08, .14), (.90, -.38), (.44, -.74), (-.14, -.80), (-.72, -.54)], sink=-.004, hollow=(1.50, 1.40, .72), lift=.42, rim=(.0060, .0115), paint=eyepaint)
 b.cap('head', h(.050, .078, .150), h(.112, .088, .065), .006 * H, .009 * H, .045 * H); b.cap('head', h(.112, .088, .065), h(.128, .070, -.040), .009 * H, .005 * H, .045 * H)
 # ---- legs: feathered to the heel, slender slate shanks, long toes that know every branch

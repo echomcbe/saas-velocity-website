@@ -13,8 +13,10 @@ export const soft = (j) => {
     const n = P.length, D = [], out = [P[0]]; for (let i = 0; i < n - 1; i++) { const x = P[i + 1][0] - P[i][0], y = P[i + 1][1] - P[i][1], l = H(x, y) || 1e-6; D.push([x / l, y / l, l]); }
     const T = P.map((_, i) => { if (!i || i === n - 1) return null; const a = D[i - 1], b = D[i]; if (a[0] * b[0] + a[1] * b[1] < Math.cos(Math.min(1.4, o?.crease ?? 0.86))) return null; const p = a[2] ** 2.5, q = b[2] ** 2.5, x = a[0] * p + b[0] * q, y = a[1] * p + b[1] * q, l = H(x, y) || 1e-9; return [x / l, y / l]; });
     for (let i = 0; i < n - 1; i++) { const a = T[i], b = T[i + 1], d = D[i]; { const m = a || d, w = b || d, L = d[2]; for (const t of [0.25, 0.5, 0.75]) { const u = t * t, c = u * t, h1 = 2 * c - 3 * u + 1, h2 = c - 2 * u + t, h3 = 3 * u - 2 * c, h4 = c - u; out.push([Math.max(0.0001, h1 * P[i][0] + h2 * m[0] * L + h3 * P[i + 1][0] + h4 * w[0] * L), h1 * P[i][1] + h2 * m[1] * L + h3 * P[i + 1][1] + h4 * w[1] * L]); } } out.push(P[i + 1]); }
-    return lathe.call(this, out, o);
-  }; return j;
+    return lathe.call(this, out, { ...o, n: Math.max(48, (o?.n || 20) * 2) });
+  }; // round things are round: twice as many steps the way round, the same number along
+  const { ball, tube } = j; j.ball = function (r, o = {}) { const R = Array.isArray(r) ? Math.max(...r) : r; return R < 0.03 ? ball.call(this, r, o) : ball.call(this, r, { ...o, n: Math.round((o.n || 10) * 1.5), k: (o.k || 14) * 2 }); };
+  j.tube = function (f, o = {}) { return tube.call(this, f, { ...o, n: Math.round((o.n || 28) * 1.5), k: Math.round((o.k || 10) * 1.6) }); }; return j;
 };
 /** A paper label that lies round a bottle of radius R; z = 0 is the glass in front. */
 const label = (j, W, H, R) => j.sheet(3, 14, (u, v) => { const a = (v - 0.5) * 2 * W / R; return [R * sin(a), (0.5 - u) * 2 * H, R * cos(a) - R + 0.002]; }, { ...en, rough: 0.8, c: (u, v) => (u < 0.1 || u > 0.9 || v < 0.06 || v > 0.94 ? '#c8a878' : paper) });

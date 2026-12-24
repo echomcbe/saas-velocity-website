@@ -10,6 +10,7 @@
 //   unrest  0..1 how cross the wild ones are in the whole world (0 after the ending), unrestAt(regionId or position) the same for one place: lower round a village whose gate is lit      calmed  true after the ending
 //   pages  the torn pages of the masters' book (see pages.js), for the creature book      cine.play('prologue'|'finale')  shows the opening or the ending (used if game.cinema is missing)
 //   nights.count(regionId)  nights in a row slept in that village
+//   name  what is written on your label (also game.player.name)      rename(name)  changes it, for the menu; sends name {name, was}
 //   Events sent: page {id,n,of,cls,creatures} · cine:start|end {id} · quest:start|step|progress|done {id} · gate:lit {cls,n} · act {n} · ending {id} · story:flag {id,value} · item {id,n} · item:use {id}
 // Address options: ?story=1 plays the opening even with ?skip=1 · ?quest=m05 jumps there (tests)
 import * as stubs from '../core/stubs.js';
@@ -22,6 +23,8 @@ import { Nights, HOME } from './nights.js';
 import { Goals, need, goalsOf } from './goals.js';
 import { Pages } from './pages.js';
 import { Cine } from './cine.js';
+import { Bloom } from './bloom.js';
+import { cleanName } from './name.js';
 
 const RANK = { main: 0, gate: 1, legend: 2, life: 3, match: 4, forge: 5, side: 6, care: 7 };
 export class Story {
@@ -32,7 +35,7 @@ export class Story {
   get items() { return this.bag; }
   async init() {
     const g = this.g, Q = g.data.quests || {}; this.list = Array.isArray(Q) ? Q : Q.quests || []; for (const q of this.list) this.byId[q.id] = q; this.gives = {}; for (const q of this.list) if (q.giver && !q.auto) (this.gives[q.giver] ||= []).push(q);
-    this.places = new Places(g, Q.anchors); this.scenes = new Scenes(this); this.cast = new Cast(this); this.goals = new Goals(this); this.things = new Things(this); this.nights = new Nights(this); this.pages = new Pages(this); this.pages.init(Q.pages); this.cine = new Cine(this); this.things.init(); await this.cast.init();
+    this.places = new Places(g, Q.anchors); this.scenes = new Scenes(this); this.cast = new Cast(this); this.goals = new Goals(this); this.things = new Things(this); this.nights = new Nights(this); this.pages = new Pages(this); this.pages.init(Q.pages); this.cine = new Cine(this); this.bloom = new Bloom(this); this.things.init(); await this.cast.init();
     this.strict = !!g.query?.get('strict'); g.save.slice('story', () => (this.scenes.busy && this.snap ? this.snap : this.pack()), (s) => this.unpack(s));
     g.bus.on('game:start', () => { this.canBegin = true; }); g.bus.on('region', (e) => { this.regionId = e?.region?.id || this.regionId; }); g.bus.on('win', (e) => { if (e?.creature && g.data.byId[e.creature.id]?.legendary) this.won(e.creature); }); g.bus.on('ring:add', () => this.touch());
     this.free0 = g.query?.get('skip') && !g.query.get('story') && !(g.query.get('only') || '').includes('story'); const j = g.query?.get('quest'); if (j) this.jump(j);
@@ -40,8 +43,10 @@ export class Story {
 
   // ---------- saving ----------
   pack() { const quests = {}; for (const [id, q] of Object.entries(this.quests)) quests[id] = q.state === 'done' ? { state: 'done' } : { state: 'on', step: q.step, p: q.p, f: q.f, open: q.open && !q.closing }; return { v: 1, flags: { ...this.flags }, quests, bag: { ...this.bag }, tracked: this.tracked, talks: { ...this.talks }, heard: JSON.parse(JSON.stringify(this.heard || {})), nights: this.nights.pack() }; }
-  unpack(s) { Object.assign(this.flags, s.flags); for (const [k, n] of Object.entries(s.bag || {})) if (n > 0) this.bag[k] = n; for (const [id, q] of Object.entries(s.quests || {})) if (this.byId[id]) { this.quests[id] = { p: [], step: 0, ...q }; if (q.state === 'on') { if (this.quests[id].step >= this.byId[id].steps.length) this.quests[id].state = 'done'; else this.running.add(id); } } this.tracked = s.tracked || null; this.talks = s.talks || {}; this.heard = s.heard || {}; this.nights.unpack(s.nights || {}); this.began = !!this.quests.m01; }
+  unpack(s) { Object.assign(this.flags, s.flags); for (const [k, n] of Object.entries(s.bag || {})) if (n > 0) this.bag[k] = n; for (const [id, q] of Object.entries(s.quests || {})) if (this.byId[id]) { this.quests[id] = { p: [], step: 0, ...q }; if (q.state === 'on') { if (this.quests[id].step >= this.byId[id].steps.length) this.quests[id].state = 'done'; else this.running.add(id); } } this.tracked = s.tracked || null; this.talks = s.talks || {}; this.heard = s.heard || {}; this.nights.unpack(s.nights || {}); this.began = !!this.quests.m01; if (this.flags.name) this.g.player.name = this.flags.name; }
   touch() { this.version++; this.dirty = true; }
+  get name() { return this.flags.name || 'Ringbearer'; }
+  rename(n) { n = cleanName(n); if (!n) return false; const was = this.flags.name || null; this.g.player.name = n; if (was !== n) { this.set('name=' + n); this.g.bus.emit('name', { name: n, was }); } return true; }
 
   // ---------- small questions ----------
   get gates() { let n = 0; for (const k in this.g.data.classes) if (this.flags['gate:' + k]) n++; return n; }
@@ -80,7 +85,7 @@ export class Story {
   smith(id, n) { const g = this.g, R = g.rings, cls = n.smith; g.bus.emit('smith', { npc: id, cls }); if (g.ui?.pages?.has?.('temper')) return g.ui.open('temper', { npc: id, cls }); const r = R?.current; if (r && R.temper) return R.temper(r.uid, { npc: id, cls }); g.ui?.toast?.('The anvil is still cold today.', { icon: 'info' }); }
 
   // ---------- what scenes may change ----------
-  set(s) { const i = s.indexOf('='), k = i < 0 ? s : s.slice(0, i), v = i < 0 ? true : s.slice(i + 1); this.flags[k] = /^\d+$/.test(v) ? +v : v; this.touch(); this.g.bus.emit('story:flag', { id: k, value: this.flags[k] }); if (k === 'act') this.g.bus.emit('act', { n: this.flags.act }); if (k === 'ending') this.g.bus.emit('ending', { id: v }); }
+  set(s) { const i = s.indexOf('='), k = i < 0 ? s : s.slice(0, i), v = i < 0 ? true : s.slice(i + 1); this.flags[k] = k !== 'name' && /^\d+$/.test(v) ? +v : v; this.touch(); this.g.bus.emit('story:flag', { id: k, value: this.flags[k] }); if (k === 'act') this.g.bus.emit('act', { n: this.flags.act }); if (k === 'ending') this.g.bus.emit('ending', { id: v }); }
   bump(k, n = 1) { this.flags[k] = (+this.flags[k] || 0) + n; this.touch(); }
   choose(c) { if (c.set) for (const s of [].concat(c.set)) this.set(s); for (const [k, n] of Object.entries(c.take || {})) this.take(k, n); for (const [k, n] of Object.entries(c.give || {})) this.give(k, n); if (c.ring) this.giveRing(c.ring.id, c.ring.level); if (c.track) this.track(c.track); }
   giveRing(id, level) { const R = this.g.rings; if (!this.g.data.byId[id] && id === 'aeonyx') this.goals.standIn(id); const lv = level || Math.max(5, this.level); if (R instanceof stubs.Rings) { R.owned.push({ uid: 'r' + (R.owned.length + 1), id, level: lv, stage: 1, copies: 1 }); const i = R.equipped.indexOf(null); if (i >= 0) R.equipped[i] = R.owned[R.owned.length - 1].uid; } else R.add?.(id, { level: lv, from: 'story' }); this.touch(); }
@@ -92,7 +97,7 @@ export class Story {
 
   // ---------- quests ----------
   start(id, o = {}) {
-    const d = this.byId[id]; if (!d || this.quests[id]) return false; this.quests[id] = { state: 'on', step: 0, p: [], open: false }; this.running.add(id); for (const [k, n] of Object.entries(d.give || {})) this.give(k, n); if (!o.quiet) this.g.bus.emit('quest:start', { id }); const t = this.byId[this.tracked]; if (!this.tracked || !this.running.has(this.tracked) || d.kind === 'main' || o.track || (t && t.kind !== 'main' && RANK[d.kind] < RANK[t.kind] && d.kind !== 'gate')) if (!(o.quiet && this.running.has(this.tracked))) this.tracked = id; this.touch(); return true;
+    const d = this.byId[id]; if (!d || this.quests[id]) return false; this.quests[id] = { state: 'on', step: 0, p: [], open: false }; this.running.add(id); for (const [k, n] of Object.entries(d.give || {})) this.give(k, n); if (!o.quiet) this.g.bus.emit('quest:start', { id }); if (d.quiet && !o.track) { this.touch(); return true; } const t = this.byId[this.tracked]; if (!this.tracked || !this.running.has(this.tracked) || d.kind === 'main' || o.track || (t && t.kind !== 'main' && RANK[d.kind] < RANK[t.kind] && d.kind !== 'gate')) if (!(o.quiet && this.running.has(this.tracked))) this.tracked = id; this.touch(); return true;
   }
   track(id) { if (id && !this.running.has(id)) { if (!this.byId[id] || this.quests[id]) return false; this.start(id); } this.tracked = id; this.dirty = true; this.g.bus.emit('quest:track', { id }); return true; }
   /** For tests and other systems: finishes the goals of the running step, or jumps to a step. */
@@ -112,7 +117,7 @@ export class Story {
     const d = this.byId[id], q = this.quests[id]; if (d.end?.length) await this.scenes.run(d.end, { who: this.whoNear(d.end) }); q.state = 'done'; this.running.delete(id); for (const f of d.set || []) this.set(f); const R = d.reward || {}, g = this.g; if (R.washer) this.give('washer', R.washer); for (const [k, n] of Object.entries(R.items || {})) this.give(k, n); if (R.ring) this.giveRing(R.ring.id || R.ring, R.ring.level); if (R.xp) { for (const u of g.rings?.equipped || []) if (u != null) g.rings.gainXp?.(u, R.xp); g.player.gainXp?.(R.xp); }
     g.bus.emit('quest:done', { id, reward: R }); if (this.tracked === id) this.tracked = null; this.touch(); this.pickNext();
   }
-  pickNext() { if (this.tracked && this.running.has(this.tracked)) return; let b = null; const me = this.g.player.pos; for (const id of this.running) { const d = this.byId[id], p = this.posOf(id), s = (RANK[d.kind] ?? 9) * 4000 + (p ? Math.min(3900, p.distanceTo(me)) : 0); if (!b || s < b.s) b = { id, s }; } this.tracked = b?.id || null; }
+  pickNext() { if (this.tracked && this.running.has(this.tracked)) return; let b = null; const me = this.g.player.pos; for (const id of this.running) { const d = this.byId[id], p = this.posOf(id), s = (d.quiet ? 1e6 : 0) + (RANK[d.kind] ?? 9) * 4000 + (p ? Math.min(3900, p.distanceTo(me)) : 0); if (!b || s < b.s) b = { id, s }; } this.tracked = b?.id || null; }
   castUp(id, st) { this.casts ||= {}; if (st?.cast) this.casts[id] = st.cast; else delete this.casts[id]; const S = (this.cast.step = {}); for (const [q, c] of Object.entries(this.casts).sort(([a], [b]) => (a === this.tracked) - (b === this.tracked) || (RANK[this.byId[b]?.kind] ?? 9) - (RANK[this.byId[a]?.kind] ?? 9))) if (this.running.has(q)) Object.assign(S, c); }
   /** Does anybody need this person right now? Then they get out of bed. */
   wants(id) { if (this.cast.step[id]) return true; for (const a of this.goals.active()) if ((a.goal.do === 'talk' || a.goal.do === 'match') && a.goal.who === id) return true; const t = this.tracked && this.byId[this.tracked]; return !!t && t.giver === id && !this.quests[t.id]; }
@@ -121,7 +126,8 @@ export class Story {
 
   // ---------- where to go ----------
   goalPos(id, goal) { const q = goal; if (q.do === 'talk' || (q.do === 'match' && q.who)) { this.needPerson(q.who); return this.cast.where(q.who); } if (q.do === 'beat') { const f = this.goals.foes.get(id + ':' + goalsOf(this.byId[id].steps[this.quests[id].step]).indexOf(q)); if (f?.c && !f.c.gone) return f.c.pos; } if (q.do === 'run' && !(this.quests[id].race > 0)) return this.places.at(q.from); return q.at ? this.places.at(q.at) : null; }
-  posOf(id) { const q = this.quests[id], st = this.byId[id]?.steps[q?.step]; if (!st) return null; const G = goalsOf(st); let b = null, bd = 1e9; const me = this.g.player.pos; for (let i = 0; i < G.length; i++) { if ((q.p[i] || 0) >= need(G[i])) continue; const p = this.goalPos(id, G[i]); if (p) { const d = p.distanceTo?.(me) ?? 0; if (d < bd) { b = p; bd = d; } } } if (b) return b; return st.at ? (this.g.data.npcs?.[st.at] ? this.cast.where(st.at) : this.places.at(st.at)) : null; }
+  /** Where the running step is. Quiet quests (rumours) have no mark on the map: null, unless all is true. */
+  posOf(id, all) { const q = this.quests[id], st = this.byId[id]?.steps[q?.step]; if (!st || (this.byId[id].quiet && !all)) return null; const G = goalsOf(st); let b = null, bd = 1e9; const me = this.g.player.pos; for (let i = 0; i < G.length; i++) { if ((q.p[i] || 0) >= need(G[i])) continue; const p = this.goalPos(id, G[i]); if (p) { const d = p.distanceTo?.(me) ?? 0; if (d < bd) { b = p; bd = d; } } } if (b) return b; return st.at ? (this.g.data.npcs?.[st.at] ? this.cast.where(st.at) : this.places.at(st.at)) : null; }
   textOf(id) { const q = this.quests[id], st = this.byId[id].steps[q.step]; if (!st) return ''; let t = fill(this, st.text); const G = goalsOf(st), c = []; if (G.length > 3 && G.every((x) => need(x) === 1)) c.push(`${G.filter((x, i) => q.p[i]).length} of ${G.length}`); for (let i = 0; i < G.length; i++) { const n = need(G[i]); if (n > 1) c.push(`${G.length > 1 ? (WORD[G[i].do] || '') + ' ' : ''}${q.p[i] || 0} of ${n}`); } if (c.length) t += ` (${c.join(', ')})`; if (q.race > 0) t += ` ${Math.ceil(q.race)} s`; return t; }
   objectiveOf(id) { const d = this.byId[id], q = this.quests[id]; if (!d || !q || q.state === 'done') return null; const st = d.steps[q.step]; return { id, name: d.name, text: this.textOf(id), hint: fill(this, st?.hint || ''), pos: this.posOf(id), kind: d.kind, cls: d.cls }; }
   objectives() { return [...this.running].map((id) => this.objectiveOf(id)).filter(Boolean); }
@@ -180,7 +186,7 @@ export class Story {
   after(s, f) { this.timers.push({ t: s, f }); }
   update(dt) {
     const g = this.g; for (let i = this.timers.length - 1; i >= 0; i--) { const t = this.timers[i]; t.t -= dt; if (t.t <= 0) { this.timers.splice(i, 1); try { t.f(); } catch (e) { console.error('story timer: ' + (e?.stack || e)); } } }
-    if (!this.regionId) this.regionId = this.places.regionId(g.player.pos); this.scenes.update(dt); this.cast.update(dt); this.goals.update(dt); this.nights.update(dt); this.pages.update(dt); this.cine.update(dt); this.things.update(dt); this.calm -= dt; if (this.scenes.busy) return;
+    if (!this.regionId) this.regionId = this.places.regionId(g.player.pos); this.scenes.update(dt); this.cast.update(dt); this.goals.update(dt); this.nights.update(dt); this.pages.update(dt); this.cine.update(dt); this.things.update(dt); this.bloom.update(dt); this.calm -= dt; if (this.scenes.busy) return;
     this.look(); if (this.focus && this.calm <= 0 && g.input.hit?.('interact')) { this.act(this.focus); return; }
     this.slow = (this.slow || 0) - dt; if (this.slow > 0) return; this.slow = 0.35; this.think();
   }
@@ -199,7 +205,7 @@ export class Story {
   near(id) { const d = this.byId[id], q = this.quests[id], st = d.steps[q.step]; if (q.step > 0 || !/gate|legend|match/.test(d.kind) || !st.open) return true; if (this.regionId === d.region && !this.places.flat) return true; const p = this.posOf(id); return !p || p.distanceTo(this.g.player.pos) < 90; }
   show() { // markers in the world
     const want = [], me = this.g.player.pos; const A = this.goals.active(); for (const a of A) { const G = a.goal, tone = this.byId[a.id].kind; if (G.do === 'use') { const p = this.places.at(G.at); if (p && p.distanceTo(me) < 120) want.push({ key: `${a.id}:${a.q.step}:${a.i}`, kind: 'use', pos: p, tone, reach: G.r || 3.4, label: G.label || 'Look', a: { ...a }, goal: G }); } else if (G.do === 'find') { const p = this.places.at(G.at); if (!p || p.distanceTo(me) > 130) continue; for (let n = 0; n < (G.n || 1); n++) if (!(a.q.f?.[a.i] || []).includes(n)) want.push({ key: `${a.id}:${a.q.step}:${a.i}:${n}`, kind: 'find', pos: this.findSpot(p, G, n), tone, reach: 2.6, label: G.label || `Pick up ${this.g.data.items[G.item]?.name || 'it'}`, a: { ...a }, goal: G, n }); } }
-    this.pages.want(want, me); this.things.sync(want); const on = {}; for (const a of A) if (a.goal.do === 'talk' || a.goal.do === 'match') on[a.goal.who] = this.byId[a.id].kind; for (const id of this.cast.live.keys()) this.things.mark(id, on[id] || (this.offerOf(id) ? this.offerOf(id).kind : null));
+    this.pages.want(want, me); this.things.sync(want); const on = {}; for (const a of A) if ((a.goal.do === 'talk' || a.goal.do === 'match') && !this.byId[a.id].quiet) on[a.goal.who] = this.byId[a.id].kind; for (const id of this.cast.live.keys()) this.things.mark(id, on[id] || (this.offerOf(id) ? this.offerOf(id).kind : null));
   }
   findSpot(p, G, n) { const k = `${G.at}|${G.item}|${n}`; this.spots ||= {}; let v = this.spots[k]; if (!v) { const N = G.n || 1, a = n * 2.4 + 0.7, r = N === 1 ? 0 : (G.r || p.r || 10) * (0.35 + 0.6 * (n / Math.max(1, N - 1))); v = p.clone(); v.hint = p.hint; v.x += Math.cos(a) * r; v.z += Math.sin(a) * r; if (this.places.flat) this.places.floor(v); else this.places.free(v, 0.5); this.spots[k] = v; } return v; }
 }

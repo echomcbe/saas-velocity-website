@@ -112,7 +112,7 @@ for ri, (ph, am, nc, L_) in enumerate(by(((100, 62, 2, .120), (134, 84, 3, .130)
         else:
             for sx in ((0,) if mid else (-1, 1)): m = V(sx or 1, 1, 1); wr = g_.random() < .20; f1 = unit(turn(f * m, n * m, g_.uniform(.7, 1.3) * g_.choice([-1, 1])) + n * m * .10) if wr else unit(f * m + n * m * .03); rooftile(p * m + n * m * (.006 if wr else 0), f1, n * m, L_, w, 'head', wr, .16, .16, False, .6)
 if one:      # the hat: one loose tile, far too big, over one eye. The other eye looks out from under it
-    B('veil0', 'head', h(-.03, .24, .02)); SHAPE[0] = EL; UND[0] = 'lamp0'; n = unit(V(-.36, .86, .22)); f = unit(V(-.40, -.42, .80) - n * np.dot(V(-.40, -.42, .80), n)); rooftile(h(.030, .238, -.135), f, n, .232, .100, 'veil0', True, .10, .30, False, 1.1); SHAPE[0] = None; UND[0] = None
+    p0, _, n0 = crown(np.radians(118), -.10); p1, _, n1 = crown(np.radians(42), -.52); n = unit(n0 + n1); f = unit(p1 - p0); L_ = np.linalg.norm(p1 - p0) * 1.12; B('veil0', 'head', lerp(p0, p1, .4)); SHAPE[0] = EL; UND[0] = 't0'; rooftile(p0 + n * .016 - f * .010, f, n, L_, .092, 'veil0', True, -.02, .46, False, .7); SHAPE[0] = None; UND[0] = None      # it lies on the head like a cap that is too big
 # ---- the loose tiles of the second stage: three nights so far
 if not one:
     SHAPE[0] = EL; UND[0] = 'lamp0'

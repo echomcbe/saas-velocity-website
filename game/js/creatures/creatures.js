@@ -10,6 +10,7 @@ import { Settler } from './settler.js';
 import { raidParty, raidTick } from './raid.js';
 import { Night, dark } from './night.js';
 import { Peace } from './peace.js';
+import { Scene } from './scene.js';
 import { foldNow, foldTick, narrow, FOLDED } from './fold.js'; import { stepDust } from './steps.js';
 import { clamp } from '../util.js';
 
@@ -17,7 +18,7 @@ export { Creature, Settler, natureOf, bodyPowers, sizeAt, stageFor, awake, narro
 const FAR = { low: [26, 60, 190], medium: [42, 90, 280], high: [62, 130, 380] }, STEP = [0, 1 / 32, 1 / 14, 1 / 5, 1 / 2.5], THINK = [0.12, 0.2, 0.34, 0.6, 1.1], v = new THREE.Vector3(), w = new THREE.Vector3();
 
 export class Creatures {
-  constructor(g) { this.g = g; this.list = []; this.groups = new Set(); this.frustum = new THREE.Frustum(); this.ball = new THREE.Sphere(); this.pm = new THREE.Matrix4(); this.spawner = new Spawner(this); this.night = new Night(this); this.peace = new Peace(this); this.tick = 0; this.slow = 0; this.stats = { shown: 0, near: 0, moved: 0 }; this.auras = new Map(); }
+  constructor(g) { this.g = g; this.list = []; this.groups = new Set(); this.frustum = new THREE.Frustum(); this.ball = new THREE.Sphere(); this.pm = new THREE.Matrix4(); this.spawner = new Spawner(this); this.night = new Night(this); this.peace = new Peace(this); this.scene = new Scene(this); this.tick = 0; this.slow = 0; this.stats = { shown: 0, near: 0, moved: 0 }; this.auras = new Map(); }
   async init() {
     await viewReady(); await this.spawner.init(); const g = this.g, on = (n, f) => g.bus.on(n, f); if (g.query?.get('wild') === '0') this.spawner.enabled = false;
     on('hit', (e) => { const t = e.target; if (t?.sys !== this) return; this.lift(t); if (t.mind && !t.brain && t.wild && !t.boss && e.from) t.mind.hurt(e.from); else if (t.lair && e.from) this.challenge(t); }); on('faint', (e) => this.fainted(e.actor, e.by)); on('ring:recall', () => {}); on('player:respawn', () => { for (const c of this.list) if (c.wild && !c.boss) c.mind?.stop?.(); });
@@ -97,7 +98,7 @@ export class Creatures {
       if (c.tacc >= THINK[tier]) { const t = c.tacc; c.tacc = 0; if (!war && !c.hold) { if (c.mind instanceof Settler) c.mind.tick(t); else if (c.team === 'player' && c.follow) { if (!(c.mind instanceof Companion)) c.mind = new Companion(c); c.mind.tick(t); } else if (c.group && c.mind) { if (c.fought) { c.fought = false; c.mind.stop(); c.alt = 0; if (!c.raider) { c.group.mood = 'rest'; c.group.until = g.time + 8; } } c.mind.tick(t); } } else if (war) { c.fought = true; if (c.mind?.script) { c.mind.script = null; c.calm(); c.face = null; c.arriveSoft = true; c.brave = false; c.depth = c.size * 0.3; if (c.nature.flies && c.medium === 'air') c.alt = 1.2 + c.size * 0.35; } } if (c.gone) continue; if (!c.riding) c.think(t); } if (c.riding) { if (war || c.hold || !c.alive) { c.riding.p = this.g.player; c.mind?.hopDown?.(); } else { c.body.visible = seen; c.perch(s); continue; } }
       if (tier === 4 && c.view.loop === 'sleep') continue; if (s > 0.12) { c.move(s / 2); c.move(s / 2); } else c.move(s); if (seen) c.show(s); else c.sync = true;
     }
-    this.apart(dt); this.slow -= dt; if (this.slow <= 0) { this.slow = 0.7; for (const G2 of this.groups) { if (!G2.members.length) { this.groups.delete(G2); continue; } G2.think(0.7); } if (this.raids) for (const q of this.raids) raidTick(q, this); this.night.tick(0.7); this.peace.tick(); this.bosses(p); this.way(); } this.spawner.update(dt);
+    this.apart(dt); this.slow -= dt; if (this.slow <= 0) { this.slow = 0.7; for (const G2 of this.groups) { if (!G2.members.length) { this.groups.delete(G2); continue; } G2.think(0.7); } if (this.raids) for (const q of this.raids) raidTick(q, this); this.night.tick(0.7); this.peace.tick(); this.scene.tick(); this.bosses(p); this.way(); } this.spawner.update(dt);
   }
   /** Everybody smaller gets out of the way of a walking giant. */
   way() {

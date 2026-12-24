@@ -32,11 +32,11 @@ Z = .318; K.nz = Z; c, e = K._c, K._e; h = K.h
 e('head', (0, .045, -.030), (.215, .200, .215), .07); e('head', (0, .072, .090), (.130, .085, .130), .08); e('head', (.128, -.072, .040), (.100, .092, .120), .07)
 b.slab('head', h(0, .006, .15), h(0, -.040, Z - .060), .088 * H, .040 * H, V(0, 1, .10), .92, .06 * H); e('head', (.029, -.064, Z - .072), (.037, .034, .066), .020); e('head', (.022, -.056, Z - .030), (.025, .027, .036), .014); e('head', (0, -.006, Z - .006), (.036, .021, .026), .008); e('head', (.021, -.013, Z - .012), (.021, .018, .025), .006); e('head', (0, -.034, Z + .002), (.015, .020, .015), .008)
 e('jaw', (0, -.145, .12), (.092, .050, .140), .055); c('jaw', (0, -.145, .18), (0, -.120, Z - .105), .048, .034, .04)
-EC, ER = V(.116, .012, .146), .122; e('head', tuple(EC), (ER, ER, ER), .028)
+EC, ER = V(.114, .012, .150), .109; e('head', tuple(EC), (ER, ER, ER), .028)
 b.cut('head', h(.0165, -.012, Z + .018), V(.0072, .0062, .014) * H, .004 * H, rot(0, 26, 20)); b.cut('head', h(.0270, -.017, Z + .010), V(.0085, .0030, .012) * H, .003 * H, rot(0, 50, -24)); b.cut('head', h(0, -.066, Z + .006), V(.0030, .026, .020) * H, .005 * H)
 K.mouth(-.108, .150, Z - .02, .0080, .125, 1., -.060); MY0 = K.my; K.my = lambda P: MY0(np.c_[np.clip(P[:, 0], -.125 * H, .125 * H), P[:, 1:]]) - 2.2 * np.maximum(np.abs(P[:, 0]) - .125 * H, 0)
-EYES['ripple'] = [(-.98, -.12), (-.78, .32), (-.34, .66), (.18, .76), (.66, .60), (.96, .22), (.96, -.20), (.70, -.58), (.16, -.78), (-.40, -.74), (-.80, -.50)]
-K.look('ripple', at=(.172, .020, .253), look=(.46, .06, .88), size=.118, top='#4f9a06', low='#dcff52', tilt=6, slit=.5, tall=.5, iris=(-.06, -.04, .90), glow=.30, lid=0, lash='#071416', pupil='#06120e')
+EYES['ripple'] = [(-.98, -.16), (-.78, .16), (-.34, .44), (.18, .60), (.66, .56), (.96, .24), (.96, -.20), (.70, -.58), (.16, -.76), (-.40, -.72), (-.80, -.48)]
+K.look('ripple', at=(.164, .019, .245), look=(.46, .06, .88), size=.106, top='#4f9a06', low='#dcff52', tilt=6, slit=.5, tall=.5, iris=(-.06, -.04, .90), glow=.30, lid=0, lash='#071416', pupil='#06120e')
 _d = K.dec[-1]; _D = b.arrays(); _S = _d['shape']; _i = int(np.argmax(_S[:, 0])) + 1; ECW, ERW = h(*EC), ER * H
 def lidrow(pts, up, r, out, n=17, k=.010):
     c_ = catmull(np.c_[pts, pts[:, 0] * 0], n)[:, :2] + V(0, up); q_ = K.drop(_D, _d['o'] + (_d['u'] * c_[:, :1] + _d['v'] * c_[:, 1:]) * _d['z'], _d['d']) + _d['d'] * out * H; t_ = np.linspace(0, 1, n); R_ = r * H * (.45 + .55 * np.sin(PI * np.clip(t_ * .9 + .06, 0, 1)) ** .6)
@@ -181,7 +181,7 @@ def hard(k, P, sv, N, ed):
         elif q == 'earout': c[z] = mix(X('#17112c'), X('#4a3896'), smooth(.2, 1., T))
         elif q == 'tongue': c[z] = mix(X('#7a1f4a'), X('#e0588e'), smooth(.4, .9, T)); r[z] = .5
         elif q == 'fang': c[z] = X('#fbf6ea'); r[z] = .3
-        else: g = mix(X('#ff4aa4'), X('#ffd0ea'), smooth(.05, .9, T)); c[z] = g; em[z] = g * .18; r[z] = .30
+        else: g = ramp(['#1c1438', '#2e2160', '#453386', '#4f7a3a', '#b4ec3a'], np.clip(T * 1.04 + .05 * (noise3(P[z], 60., 2) - .5), 0, 1)); c[z] = g; em[z] = X('#a4ea2b') * (.30 * smooth(.70, 1., T))[:, None]; hm[z] = .0006 * np.sin(T * 34); r[z] = .55
     return c, hm, r, em
 K._hard = hard
 def staff(P):  # the white stripe: one on the neck, three on the shoulders
@@ -283,8 +283,8 @@ def aim_eye(q):  # where the pupil sits on the drawing of this eye, so that both
 SIDE = [1]; IR = .80
 def eye_paint(x, y, shape, **k):  # ripples run out from the pupil like rings on a drum skin
     ix, iy, asp = aim_eye(SIDE[0]); ir = IR; c, e_ = _ep(x, y, shape, **{**k, 'slit': 0, 'spark': 0., 'edge': .10}); a_ = c[..., 3]; ins = smooth(.012, -.012, hero.poly(x.ravel(), y.ravel(), hero.catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2] if len(shape) > 5 else shape).reshape(x.shape) + .02); X_, Y_ = (x - ix) / ir / asp, (y - iy) / ir; r = np.hypot(X_, Y_); R = lambda cs, q: ramp(cs, np.clip(q, 0, 1).ravel()).reshape(*q.shape, 3)
-    g = R(['#fbffc0', '#dcff52', '#9fe62a', '#2f9a4a', '#143a4a'], (r - .48) / .54); rp = .5 + .5 * np.cos((r - .42) * TAU / .19); g = g * (1 - .26 * rp ** 2 * smooth(.40, .48, r) * smooth(1., .85, r))[..., None]; g = mix(g, X('#120d26'), smooth(.54, .49, r)); g = mix(g, X('#4a2aa0'), .42 * smooth(.40, .08, np.hypot(X_ - .05, Y_ + .20)) * smooth(.40, .30, r)); wt_ = mix(X('#241a4c'), X('#0c0818'), smooth(1.0, 1.7, r)); wt_ = mix(wt_, X('#5a8a2a'), .30 * smooth(.60, .72, noise3(np.c_[(X_ * 5).ravel(), (Y_ * 16).ravel(), 0 * X_.ravel()], 1., 3).reshape(X_.shape)) * smooth(1.9, 1.1, r)); g = mix(g, wt_, smooth(1.0, 1.07, r)); 
-    em = g * .20; return alive(np.dstack([mix(c[..., :3], g, ins), a_]), em * ins[..., None], x, y, iris=(ix, iy, ir), pupil=(.49, .49), aspect=asp, light=(-.30 * SIDE[0], .24), calm=.35, fibre=.8, edge=.10)
+    g = R(['#d2f03c', '#b4ea30', '#7cc828', '#2f9a4a', '#143a4a'], (r - .43) / .59); rp = .5 + .5 * np.cos((r - .42) * TAU / .19); g = g * (1 - .26 * rp ** 2 * smooth(.40, .48, r) * smooth(1., .85, r))[..., None]; g = mix(g, X('#120d26'), smooth(.49, .44, r)); g = mix(g, X('#4a2aa0'), .42 * smooth(.40, .08, np.hypot(X_ - .05, Y_ + .20)) * smooth(.40, .30, r)); wt_ = mix(X('#241a4c'), X('#0c0818'), smooth(1.0, 1.7, r)); wt_ = mix(wt_, X('#5a8a2a'), .30 * smooth(.60, .72, noise3(np.c_[(X_ * 5).ravel(), (Y_ * 16).ravel(), 0 * X_.ravel()], 1., 3).reshape(X_.shape)) * smooth(1.9, 1.1, r)); g = mix(g, wt_, smooth(1.0, 1.07, r)); 
+    em = g * .20; return alive(np.dstack([mix(c[..., :3], g, ins), a_]), em * ins[..., None], x, y, iris=(ix, iy, ir), pupil=(.44, .44), aspect=asp, light=(-.30 * SIDE[0], .24), calm=.35, fibre=1.1, glint=.50, glow=.45, edge=.10)
 hero.eye_paint = eye_paint; _ey = K._eyes
 def _eyes(iris, one, S=512):  # one drawing for each eye, because the eyes of a face that looks at something are not mirror pictures
     SIDE[0] = 1; p = _ey(iris, one, S); SIDE[0] = -1; o = _ey(iris, one, S); v = p['v']; L = v[:, 0] < 0; c_ = ECW * np.where(L[:, None], [[-1, 1, 1]], [[1, 1, 1]]); d = unit3(v - c_); p['n'] = d; p['v'] = c_ + d * (ERW * lerp(.86, 1., smooth(.12, .34, d[:, 2])) + .0022)[:, None]; p['rough'] = .85  # the far corner sinks in, so that it never comes out at the temple

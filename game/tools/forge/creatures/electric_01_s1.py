@@ -57,7 +57,7 @@ MO = V(0, -.1165, fz(0, -.1165)); b.cut('jaw', h(*(MO + V(0, 0, .004))), V(.0330
 i2 = len(b.p); hq_ = lambda *q: (h(*q[:3]), q[3] * H)
 hc4 = lambda *q: (*h(*q[:3]), q[3] * H)
 puffs('head', h(0, .050, -.030), V(.232, .222, .225) * H, [(0, 66, .080, .98), (34, 74, .098, .98), (66, 80, .086, 1.0), (96, 82, .100, .98), (126, 84, .088, .98), (152, 86, .066, 1.0), (16, 100, .106, 1.0), (50, 112, .112, 1.0), (84, 118, .104, 1.0), (116, 122, .096, 1.0), (0, 140, .118, .98), (60, 152, .108, 1.0), (130, 156, .098, 1.0), (50, 62, .046, 1.08), (81, 66, .042, 1.10), (111, 68, .046, 1.08), (17, 58, .040, 1.06), (140, 70, .040, 1.06)], k=.016)
-for x, y, z, r in ((0, .300, .000, .078), (.0, .362, .006, .056), (.0, .408, .032, .039), (0, .430, .066, .027), (0, .421, .097, .018)): e('head', (x, y, z), (r, r * .92, r), .010)  # one curl of cloud stands on end and falls over its own eyes
+for x, y, z, r in ((0, .262, -.030, .092), (.004, .312, -.022, .074), (.010, .350, .002, .059), (.018, .371, .036, .047), (.026, .372, .072, .037), (.032, .354, .102, .028), (.034, .328, .117, .020), (.030, .306, .113, .014)): e('head', (x, y, z), (r, r * .94, r), .022)  # one curl of cloud stands on end and falls over its own eyes
 mark('fluff', i2); mark('face', i1); GR['face'] = [i for i in GR['face'] if i < i2]
 K.my = lambda P: np.full(len(P), K.hc[1] - .1165 * H); K.mz = (.02, .40); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=.056 * H))
 borrow(G_, GP, 'eyeballs', change={'eyeballs': [("RI, PU = 78., 15.", "RI, PU = 74., 31."), ("g = unit(V(.12 * m + .05, -.10, 1.))", "g = unit(V(.20 * m + .06, -.06, 1.))"), ("calm=.6, fibre=.7, glow=1.25, top=.34", "calm=.6, fibre=.7, glow=1., top=.62"), ("pu = smooth(PU + 2., PU - 2., np.hypot(x, y / 1.2) * 80.)", "pu = smooth(PU + 2., PU - 2., ro)"), ("/ .80 * 1.2), calm", "/ .80), calm")]})
@@ -68,6 +68,12 @@ from skywind import Air
 air = Air(K); WF = unit(V(.42, .10, 1.)); borrow(G_, GP, 'wisp')
 for a, z, l, w in ((24, -.08, .08, .022), (60, -.10, .08, .022), (104, -.10, .08, .022)): f = np.radians(a); wisp(h(0, .04, z), (np.sin(f), np.cos(f), -.05), 'head', l, w, n=2)
 for o, d, bn, l, w in (((0, .35, .02), (1, -.2, .3), 'spine', .09, .026), ((0, .35, .0), (1, .25, .1), 'spine', .10, .026), ((0, .34, -.12), (.6, .3, -1), 'hips', .10, .030), ((0, .40, .0), (.8, .6, .1), 'chest', .09, .026), (lerp(E_, W_, .5), (1, .1, -.2), 'fbR', .07, .020), (lerp(A_, N_, .6), (1, .0, .1), 'baR', .08, .024), ((0, .38, -.08), (.9, .5, -.2), 'spine', .11, .030), ((0, .335, -.13), (.9, -.1, -.4), 'hips', .10, .030), (lerp(S_, E_, .4), (1, .3, -.2), 'faR', .09, .024), ((0, .36, -.30), (.3, .5, -1), 'tail0', .10, .028)): wisp(o, d, bn, l, w, n=2)
+# ------------------------------------------------------------ fuzz: short soft down on belly, arms, legs and round the face, the billows of the mane stay smooth cloud
+K.pal('down1', ['#2c2880', '#5648bc', '#9284e0'], rough=.95); K.pal('down2', ['#38349a', '#6a5acc', '#b3a8f0'], rough=.95)
+from fairykit import pelt, follow
+def keep(P, N): O = owner(BASE, P)[:, 0].astype(int); q = K.hp(P); lb = LAB[O]; X = np.abs(q[:, 0]); return np.where(lb == 1, np.hypot(X / .172, (q[:, 1] - .020) / .165) > 1.02, True) & (P[:, 1] > .10) & (np.linalg.norm(P - SPOT, axis=1) > .105) & (P[:, 1] < K.hc[1] + .20 * H)
+SPOT = K.hit(V(0, .315, .02), V(0, .02, 1.))[0]
+pelt(K, (0, .08, -.45), (.52, 1.05, .50), keep, lambda P, N: np.where((K.hp(P)[:, 1] > -.14)[:, None], np.c_[N[:, 0], N[:, 1] - .25, N[:, 2] - .8], np.c_[.25 * N[:, 0], -np.ones(len(P)), -.35 * np.ones(len(P))]), lambda P, N: .040 + .022 * noise3(P, 6., 2), .0225, lambda P, N: np.where(P[:, 1] > .58, 'head', np.where(P[:, 2] > 0, 'chest', 'hips')), lambda P, N: np.where(noise3(P, 9., 3) + .20 * N[:, 1] > .52, 'down2', 'down1'), lift=.42, width=.20, sag=.05, n0=110000, m=3, sway=.35, name='down')
 # ------------------------------------------------------------ the spark, and the few drops it loses in fright
 SP, SN = K.hit(V(0, .315, .02), V(0, .02, 1.)); borrow(G_, GP, 'strike', 'lightning')
 g_ = np.random.default_rng(6); K.pair('veil0', 'hips', V(.23, .20, -.12))
@@ -106,12 +112,13 @@ TM = G.at_('chest', K.hit(V(.0, .345, .0), V(.80, .02, 1.))[0]); reach('R', TM +
 K.pose = {n: list(map(float, v)) for n, v in G.p.items()}
 borrow(G_, GP, 'back'); b.bone('perch', 'root', V(0, 0, 0)); SW_ = G.at_('chest', SP); SWN = G.g('chest')[0] @ SN
 for j, (dx, dy, l) in enumerate(((-.95, .10, .15), (-.75, -.60, .12), (.10, -1.0, .12), (.80, -.55, .11))): d = unit(V(dx, dy, .75)); a = SW_ + d * .050 + SWN * .014; lightning(strike(a, a + d * l, (0, 0, 0), .11, .0034, 41 + j, 1 if j < 2 else 0, 0, (1., .05)), 'chest', back('chest'))  # pop
-CT_ = G.at_('head', h(0, .424, .092))
-for j, an in enumerate((-60, 0, 60)): d = unit(V(np.sin(np.radians(an)), np.cos(np.radians(an)) * .55 + .1, .75)); lightning(strike(CT_ + d * .02, CT_ + d * .085, (0, 0, 0), .13, .0022, 61 + j, 0, 0, (1., .05)), 'head', back('head'))
+CT_ = G.at_('head', h(.032, .312, .128))
+for j, an in enumerate((-75, 15, 100)): d = unit(V(np.sin(np.radians(an)), np.cos(np.radians(an)) * .55 - .1, .85)); lightning(strike(CT_ + d * .02, CT_ + d * .085, (0, 0, 0), .13, .0022, 61 + j, 0, 0, (1., .05)), 'head', back('head'))
 from wonder import wonder
 wonder(K, ends=[air.fade, ('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='mist', trace='sparks', colors=['#1d1b5e', '#8272d8', '#ffbe6a'], heart=(0, .40, .0), power='chest', reach=.22)
 borrow(G_, GP, 'relax'); _dn = K.done
 def done_(out, *a, **k): import wonder as W_n; r = _dn(out, *a, **k); g, V_b = W_n.load(out); relax(g, V_b, 5); W_n.store(out, g, V_b); return r
 K.done = done_
+follow(K)
 from zapkit import firm; firm(K)
 K.save(res=.0045, tris=44000)

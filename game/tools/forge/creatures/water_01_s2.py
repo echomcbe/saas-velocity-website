@@ -3,7 +3,7 @@
 Power: a low wave runs along its crest from the forehead to the shoulders and never breaks; where it is highest, drops jump off it and stay in the air.
 ONE IDEA: the neck has grown first and nobody has told the rest. It has swum into a circle and has just met a tail fin, its own, and wonders who that is.
 THE MARK that goes through all three stages: standing water. The drip of the calf has become a crest of seven little waves, all leaning forward; at stage 3 they are one great breaking wave.
-WHAT IS NOT GROWN UP: a slim body behind far too much neck, four fins half as long as they will be, short gill plumes, eyes still large; the border of running waves is already there.
+WHAT IS NOT GROWN UP: a slim body behind far too much neck, four fins half as long as they will be, short gill plumes, eyes still large; the rows of breaking crests are already there.
 RING: neck and tail close a circle, by accident. SHAPE MOTIF: the wave that leans forward. Big: the loop of the neck. Medium: the crest. Small: the border on the flank.
 """
 import os
@@ -54,7 +54,7 @@ K.freeze()
 F_ = []
 for i in range(8): f = i / 7; a = np.radians(lerp(-56, 66, f)); j = int(np.searchsorted(CS, np.interp(f, [0, .42, 1], [.18, .0, .32]))); ft, fu = -CT[j], CU[j]; o = C[j] + fu * np.interp(f, [0, .42, 1], [-1, 0, 1]) * CH[j] * .5; d = unit(ft * np.cos(a) + fu * np.sin(a)); L_ = np.interp(f, [0, .3, .75, 1], [.25, .30, .39, .30]); F_.append([o - d * .02, o + d * L_ * .4, o + d * L_ * .75 + fu * .01, o + d * L_ + fu * .045])
 K.sail(F_, 'fan', 'tail2', False, 4, 16, th=.014, rb=.008, sc=.12, bead=4); K.pals['fan']['fn'] = sailpaint(7)
-exec(use('def plume(', 'plume(['))
+exec(use('def sunk(', 'plume(['))
 plume([(.098, .100, .06), (.126, .112, -.10), (.152, .172, -.30), (.156, .272, -.50)], [(.126, .070, .02), (.148, .072, -.14), (.170, .108, -.31), (.172, .178, -.46)], 3, .82, 'plumeA', .013, T_=14)
 G_ = [[h(.116, y0, -.06), h(.166, y1, -.16), h(.202, y2, z2)] for y0, y1, y2, z2 in ((.008, .000, .012, -.30), (-.026, -.044, -.052, -.295), (-.056, -.090, -.120, -.255))]; K.pal('plumeB', ['#0f5a69']); K.sail(G_, 'plumeB', 'head', True, 4, 12, th=.011, rb=.005, sc=.14); K.pals['plumeB']['fn'] = plumepaint(2)
 exec(use("K.pal('plate'", '# the rows climb', ('while s_ > .30:', 'while s_ > 99:'), ('(.50, 1.02)', '(.62,)'), ('* q * 1.12', '* q * .95')))

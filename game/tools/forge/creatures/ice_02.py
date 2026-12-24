@@ -40,7 +40,7 @@ class Glacier(Beast):
     def _pal(s, p, t, x, P, N, wob=0.):
         k = p.get('kind'); n = len(t); f = N @ unit(V(.45, .65, .60))
         if k == 'fall':      # a lock of violet wool, frost on the last of it. t: root to tip, x: round the lock
-            st_ = noise3(np.c_[x * 3. + P[:, 2] * 16, t * 1.2, P[:, 0] * 16], 1., 3); a = p.get('a', .80); ha = (.5 + .5 * np.cos(x * 6.283 * 4 + 1.6 * np.sin(t * 3. + P[:, 2] * 5) + 3 * st_)) ** .8; c = ramp(['#22125a', '#4a2ab0', '#7a56e0', '#b49cff'], np.clip(-.06 + t / a * .92 + .34 * (st_ - .5) + .12 * f, 0, 1)) * (.62 + .50 * ha)[:, None] * (.45 + .55 * smooth(.0, .30, t))[:, None]
+            st_ = noise3(np.c_[x * 3. + P[:, 2] * 16, t * 1.2, P[:, 0] * 16], 1., 3); a = p.get('a', .80); ha = (.5 + .5 * np.cos(x * 6.283 * 4 + 1.6 * np.sin(t * 3. + P[:, 2] * 5) + 3 * st_)) ** .8; c = ramp(['#22125a', '#4a2ab0', '#7a56e0', '#b49cff'], np.clip(-.06 + t / a * .92 + .34 * (st_ - .5) + .12 * f, 0, 1)) * (.62 + .50 * ha)[:, None] * (.45 + .55 * smooth(.0, .30, t))[:, None] * (.62 + .80 * noise3(P * V(1, .05, 1), 34. / max(.4, s.H), 2))[:, None]
             li = smooth(a - .10, a + .16, t + .30 * (st_ - .5)); hu = ends(np.clip((t - a) / (1.02 - a), 0, 1)); c = mix(c, hu * (.74 + .34 * ha)[:, None], li); return c, .0022 * ha, .86 - .40 * li, hu * (li * .38)[:, None]
         if k == 'icicle':      # a strand that froze through: wool only at the root, then clear ice with a light in it
             st_ = noise3(np.c_[x * 5, t * 4., P[:, 2] * 9], 1., 2); c = ramp(['#3a2292', '#4a6fe0', '#5fd0ee', '#9ffbe2', '#f0fffb'], np.clip(t * 1.05 + .30 * (st_ - .5) + .10 * f, 0, 1)); return c, .003 * st_, np.full(n, .20), c * (.10 + .42 * smooth(.2, .9, t))[:, None]
@@ -324,4 +324,4 @@ dense_unwrap([(.62, lambda c: out_(c) > .010), (2.9, lambda c: (c[:, 2] > .80) &
 K.parts = [q for q in K.parts if q[2] != 'perch']          # picture floors stay empty: the ice that answers on the ground is drawn by the game (js/combat/fx/bring.js)
 from wonder import wonder
 wonder(K, trace='frost', power=(0, 2.10, -.05), reach=.80)
-K.save(tris=22000, head_tex=1.)
+K.save(tris=19000, head_tex=1.)

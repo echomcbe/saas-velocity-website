@@ -67,8 +67,8 @@ fan = lambda th: (1 - .20 * np.exp(-((th - .10) / .15) ** 2)) * (1 + .22 * np.si
 for r0, k0, tw, zz, n_, sm in ((.262, .128, .060, .066, 13, .022), (.205, .080, .060, .092, 9, .010)):
     for th in np.radians(np.linspace(76, -62, n_)):
         ra = V(np.cos(th), np.sin(th), 0); nn = unit(V(-.42 * np.cos(th), -.15 * np.sin(th), 1)); ra = unit(ra - nn * np.dot(ra, nn)); Rm = np.stack([ra, np.cross(nn, ra), nn], 1); w = fan(th); b.ell('head', h(*(PC + V(np.cos(th) * r0 * (.55 + .45 * w), np.sin(th) * r0 * (.55 + .45 * w), zz - .05 * (1 - w)))), V(k0 * w * (1 + .035 * np.sin(th * 13)), tw, .024) * H, sm * H, Rm)
-EY_ = [(-.98, -.08), (-.66, .26), (-.08, .42), (.50, .33), (1.00, -.02), (.82, -.36), (.34, -.57), (-.24, -.60), (-.76, -.40)]
-K.decal((.100, .032, .200), (.34, -.02, .94), .076, EY_, -8, .012, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.48, tall=.52, iris=(-.02, -.09, .74), edge=.05, glow=.05))
+EY_ = [(-.90, -.08), (-.66, .32), (-.08, .54), (.52, .44), (.90, -.02), (.79, -.44), (.34, -.72), (-.26, -.75), (-.73, -.50)]
+K.decal((.100, .032, .200), (.34, -.02, .94), .071, EY_, -8, .012, dict(top='#c8381e', low='#ffc83c', pupil='#160a24', lash='#24123c', slit=.44, tall=.47, iris=(.0, -.10, .92), edge=.026, glow=.05))
 def soft_eye(x, y, shape, base=hero.eye_paint, **k):
     """The whole year in one eye: autumn at the upper lid, gold, and young green at the lower rim. An old kind lid over it."""
     c_, e_ = base(x, y, shape, **dict(k, spark=0., pupil=k['low'], slit=.01)); ins = smooth(.0, -.12, poly(x.ravel(), y.ravel(), catmull(np.c_[np.vstack([shape, shape[:1]]), np.zeros(len(shape) + 1)], 90)[:-1, :2]).reshape(x.shape)); ix, iy, ir = k['iris']; r = np.hypot(x - ix, y - iy) / ir; q = (y - iy) / ir + .06 * np.sin(np.arctan2(y - iy, x - ix) * 9)
@@ -124,7 +124,7 @@ def hugged(p, n, d, l):
         E.append(q)
     return np.array(E)
 LK, HAIR = [], {}
-PROF = dict(hair=([0, .16, .40, .66, .86, 1], [.70, 1., 1., .74, .38, .015]), leaf=([0, .14, .34, .50, .60, .72, .84, 1], [.66, .92, .88, .62, .56, 1.08, .88, .012]))
+PROF = dict(hair=([0, .16, .40, .66, .86, 1], [.70, 1., 1., .74, .38, .015]), leaf=([0, .14, .34, .50, .60, .72, .84, 1], [.66, .92, .88, .62, .56, 1.08, .88, .012]), blade=([0, .10, .30, .55, .80, 1], [.04, .50, 1., .92, .50, .010]), beard=([0, .15, .40, .62, .82, 1], [.70, 1., .84, .48, .18, .006]))
 def lock(p, n, d, L_, w, pal, bone, mir=True, curl=0., sag=.25, lift=.045, kind=None, m=7, g=V(0, -1, 0), hug=False):
     """One strand of hair. Kind 'leaf': its last third opens into a slender autumn leaf."""
     kind = kind or ('leaf' if KIND[pal] == 'leafhair' else 'hair'); n = unit(np.asarray(n, float)); d = unit(V(*d) - n * np.dot(V(*d), n)); sd = np.cross(d, n); t = np.linspace(0, 1, m) if kind == 'hair' else np.array([0, .20, .44, .61, .73, .87, 1.]); ph = rr.uniform(0, 6); C = hugged(p, n, d, np.diff(t) * L_) if hug else p + d * (t * L_)[:, None]
@@ -180,18 +180,20 @@ for i, el in enumerate((-30, -10, 10, 30, 50, 70)):
     for k in range(m):
         a = np.radians((k + .5 * (i % 2)) / (m - 1) * 128); e_ = np.radians(el); d = V(np.sin(a) * np.cos(e_), np.sin(e_), -np.cos(a) * np.cos(e_)); p, n = K.hit(h(0, .06, -.04), d, .6); q = (p - K.hc) / H
         if q[2] > .055 and q[1] < .235: continue
-        lock(p, n, V(d[0] * .9, -.8 if q[1] < .2 else -.1, d[2] * .8 - .35), np.interp(el, [-32, 20, 80], [.38, .32, .24]) * rr.uniform(.85, 1.2), .036 * rr.uniform(.85, 1.2), tone(), 'head', p[0] > .008, rr.uniform(-.6, .6), .22 if el < 20 else .04, .018 if el > 20 else .026, None, hug=el > 20)
+        lock(p, n, V(d[0] * .9, -.8 if q[1] < .2 else -.1, d[2] * .8 - .35), np.interp(el, [-32, 20, 80], [.38, .32, .24]) * rr.uniform(.85, 1.2), .036 * rr.uniform(.85, 1.2), tone(), 'head', p[0] > .008, rr.uniform(-.6, .6), .22 if el < 20 else .04, .018 if el > 20 else .026, 'blade' if el > 40 else None, hug=el > 20)
 for i, el in enumerate((82, 70, 58, 46, 34)):   # the crown: leaves that stand up from the forehead like a flame and fall back
-    for k in range(6):
-        a = np.radians(lerp(104 + 8 * i, 180, (k + .5 * (i % 2)) / 5.5)); e_ = np.radians(el); d = V(np.sin(a) * np.cos(e_), np.sin(e_), -np.cos(a) * np.cos(e_)); p, n = K.hit(h(0, .06, -.04), d, .6)
+    for k in range(8):
+        a = np.radians(lerp(104 + 8 * i, 180, (k + .5 * (i % 2)) / 7.5)); e_ = np.radians(el); d = V(np.sin(a) * np.cos(e_), np.sin(e_), -np.cos(a) * np.cos(e_)); p, n = K.hit(h(0, .06, -.04), d, .6)
         if (p - K.hc)[1] / H < .175: continue
-        lock(p, n + V(0, .3, 0), V(d[0] * 1.6 + rr.uniform(-.15, .15), 1.3, -.55 - .12 * i), (.30 - .018 * i) * rr.uniform(.80, 1.2), .030 * rr.uniform(.85, 1.2), tone(), 'head', p[0] > .006, rr.uniform(-.7, .7), .10, .012 + .004 * i)
+        lock(p, n + V(0, .3, 0), V(d[0] * 1.6 + rr.uniform(-.15, .15), 1.3, -.55 - .12 * i), (.30 - .018 * i) * rr.uniform(.80, 1.2), .030 * rr.uniform(.85, 1.2), tone(), 'head', p[0] > .006, rr.uniform(-.7, .7), .10, .012 + .004 * i, 'blade')
+for k in range(15):   # a row of small leaves in front hides every root
+    a = np.radians(lerp(112, 180, (k + .5) / 15)); d = V(np.sin(a), .52 + .10 * (k % 2), -np.cos(a)); p, n = K.hit(h(0, .06, -.04), d, .6); lock(p, n + V(0, .2, .1), V(d[0] * 1.2, 1., .10 + .25 * (k % 2)), rr.uniform(.12, .17), rr.uniform(.019, .025), tone(), 'head', True, rr.uniform(-.5, .5), .06, .016, 'blade')
 for i, th in enumerate(np.radians(np.linspace(80, -58, 11))):   # a mane that comes out behind the plates and frames them
     for k in range(2): t_ = th + .06 * k; p, n = K.hit(h(np.cos(t_) * .20, -.03 + np.sin(t_) * .20, -.05), V(np.cos(t_), np.sin(t_), -.35 - .5 * k), .6); lock(p, n, V(np.cos(t_) * 1.1 + .25, .55 * np.sin(t_) - .45, -.25), np.interp(i, [0, 4, 10], [.30, .42, .28]) * rr.uniform(.8, 1.2), .034 * rr.uniform(.8, 1.2), tone(), 'head', True, rr.uniform(-.8, .8), .55, .020)
 
 for i, (yq, zq, L_) in enumerate(((-.246, .040, .36), (-.244, .080, .38), (-.238, .120, .36), (-.232, .160, .32), (-.224, .196, .26))):   # the beard parts over the throat, so that the light can come out
-    for k in range(6): x = .030 + (k + .5 * (i % 2)) * .0185; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p - n * .010, unit(V(x * 4., .12, 1.)), V(.05 + x * 1.5, -1., .10), L_ * (.62 + 3.6 * x) * rr.uniform(.75, 1.2), .0260 * rr.uniform(.8, 1.2), 'beard', 'jaw', True, rr.uniform(-.45, .45), .10, .008 + .004 * i, 'hair', 7)   # every lock hangs straight down, none crosses another
-for i in range(6): yq = lerp(-.25, -.19, i / 5); p, n = K.hit(h(.10, yq, .02), V(1, -.35, -.1), .4); lock(p, n, V(.25, -1., -.05), .28 * rr.uniform(.8, 1.2), .022, 'beard', 'head', True, rr.uniform(-.6, .6), .15, .016, 'hair')
+    for k in range(8): x = .028 + (k + .5 * (i % 2)) * .0138; p, n = K.hit(h(x * .9, yq + .05, zq - .02), V(x * 2.2, -1, .28 + .15 * i), .3); lock(p - n * .010, unit(V(x * 4., .12, 1.)), V(.05 + x * 1.5, -1., .10), L_ * (.62 + 3.6 * x) * rr.uniform(.75, 1.2), .0205 * rr.uniform(.75, 1.25), 'beard', 'jaw', True, rr.uniform(-.75, .75), .10, .008 + .004 * i, 'beard', 7)   # every lock hangs straight down, none crosses another
+for i in range(6): yq = lerp(-.25, -.19, i / 5); p, n = K.hit(h(.10, yq, .02), V(1, -.35, -.1), .4); lock(p, n, V(.25, -1., -.05), .28 * rr.uniform(.8, 1.2), .019, 'beard', 'head', True, rr.uniform(-.6, .6), .15, .016, 'beard')
 lay()
 # ------------------------------------------------------------------ the ring: a collar of three branches, woven over and under, closed by one ripe fig
 RC = V(0, 1.22, .0); KEY = [(0, V(0, -.60, 1.)), (40, V(.52, -.28, .84)), (90, V(1., .62, .10)), (140, V(.62, .74, -.76)), (180, V(0, .70, -1.))]
@@ -199,11 +201,11 @@ def onbody(a):
     a = (a + 180) % 360 - 180; s_ = np.sign(a) or 1.; a = abs(a); w = np.array([np.interp(a, [k[0] for k in KEY], [k[1][j] for k in KEY]) for j in range(3)]); w[0] *= s_; return unit(w)
 AA = np.linspace(-180, 180, 73)[:-1]; P0 = np.array([K.hit(RC, onbody(a), 1.2)[0] for a in AA]); N0 = np.array([onbody(a) for a in AA])
 for _ in range(10): P0 = P0 * .5 + (np.roll(P0, 1, 0) + np.roll(P0, -1, 0)) * .25
-P0 += N0 * np.interp(np.abs(AA), [0, 50, 90, 180], [.066, .086, .078, .076])[:, None]; T0_ = unit3(np.roll(P0, -1, 0) - np.roll(P0, 1, 0)); B0 = unit3(np.cross(T0_, N0)); N0 = unit3(np.cross(B0, T0_))
+P0 += N0 * np.interp(np.abs(AA), [0, 50, 90, 180], [.074, .098, .088, .084])[:, None]; T0_ = unit3(np.roll(P0, -1, 0) - np.roll(P0, 1, 0)); B0 = unit3(np.cross(T0_, N0)); N0 = unit3(np.cross(B0, T0_))
 def ringpt(u): i = (u * 72) % 72; j = int(i); f_ = i - j; g = lambda Q: Q[j] * (1 - f_) + Q[(j + 1) % 72] * f_; return g(P0), g(N0), g(B0)
 for s_ in range(3):
     q = []
-    for u in np.linspace(0, 1, 145): p, n, e_ = ringpt(u); ph = 2 * pi * (u * 7 + s_ / 3); q.append(p + e_ * .043 * np.sin(ph) + n * .025 * np.sin(2 * ph + .6))
+    for u in np.linspace(0, 1, 145): p, n, e_ = ringpt(u); ph = 2 * pi * (u * 6 + s_ / 3); lo = 1 + .22 * np.sin(2 * pi * (u * 5 + s_ * .37)); q.append(p + e_ * .057 * lo * np.sin(ph) + n * .036 * lo * np.sin(2 * ph + .6))
     v0 = len(K.parts); tube(np.array(q), [.0265, .0250, .0275, .0255, .0265], ('twig', 'twig2', 'trunk')[s_], 'chest', 0, 8, False, .10, 9.)
 for u, d in ((.40, (-.8, .5, .7)), (.44, (-.5, -.9, .6)), (.555, (.6, -.8, .6)), (.60, (.9, .4, .7)), (.30, (-.9, -.5, .5)), (.70, (.9, -.5, .5))): p, n, e_ = ringpt(u); K.hard2([p + n * .01, p + n * .03 + V(*d) * .03, p + n * .035 + V(*d) * .055], [.0095, .007, .003], 'twig2', 'chest', False, n=5, seg=6)   # cut ends that stand off
 def blade(items, pal, bone, xf=None, nl=7, fold=.30, droop=.35):
@@ -217,7 +219,8 @@ def blade(items, pal, bone, xf=None, nl=7, fold=.30, droop=.35):
     v = np.vstack(vv); mesh(v if xf is None else xf(v), np.vstack(ff), np.concatenate(tt), np.concatenate(xx), pal, bone, False)
 def fig(o, ax, r, bone, xf=None):  # a ripe fig: pear shape, short neck, a little crown at the eye
     ax = unit(V(*ax)); egg(o, V(r, r * 1.18, r), 'fig', bone, False, ax, 13, 16, [.30, .72, .96, 1.0, .90, .62, .36, .22], xf); egg(o - ax * r * 1.10, V(r * .22, r * .10, r * .22), 'ramb', bone, False, ax, 5, 8, None, xf)
-pf, nf, ef = ringpt(.5); fig(pf + nf * .052 + V(0, -.030, 0), (0, 1, .10), .080, 'chest'); blade([(pf + nf * .045 + V(sx * .012, .072, 0), (sx, .30, .45), nf + V(0, .6, 0), .135, .036) for sx in (-1, 1)] + [(pf + nf * .03 + V(0, .075, 0), (.15, 1., .5), nf, .085, .024)], 'leafg', 'chest')
+pf, nf, ef = ringpt(.5); FT = pf + nf * .070 + V(0, -.175, .010); fig(FT, (0, 1, .10), .070, 'chest'); SB = FT + V(0, .078, .008); tube([pf + nf * .010, pf + nf * .050 + V(.010, -.020, 0), lerp(pf + nf * .060, SB, .6), SB + V(0, -.010, 0)], [.013, .010, .0085, .0110], 'vine', 'chest', 12, 7, False)   # it hangs on its stem from the collar
+blade([(SB + V(sx * .006, .004, .004), (sx, -.10 - .25 * (sx > 0), .42), nf + V(0, .8, 0), .165 - .035 * (sx > 0), .044) for sx in (-1, 1)] + [(SB + V(0, .012, .004), (.35, .55, .7), nf + V(0, .3, 0), .090, .028)], 'leafg', 'chest')
 blade([(ringpt(u)[0] + ringpt(u)[1] * .02, d, ringpt(u)[1] + V(0, .5, 0), .115, .030) for u, d in ((.375, (-.6, -.8, .5)), (.40, (-1., .2, .4)), (.625, (.6, -.8, .5)), (.60, (1., .2, .4)))], 'leafg', 'chest')
 # ------------------------------------------------------------------ the staff: a stem that he once planted himself, worn smooth where the fist closes. It still grows and bears fruit
 SF = 'fcR'; sp = lambda y, dx=0., dz=0.: SX + SY * y + V(dx, 0, dz)

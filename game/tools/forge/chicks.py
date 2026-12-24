@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plans import *
 from skywind import Air
 from eyes import alive
-from fairykit import borrow, pelt
+from fairykit import borrow, pelt, gleam
 PI = np.pi; pch = lambda x, y: PchipInterpolator(x, np.asarray(y, float)); rad = np.radians
 PROF = {k: pch(*v) for k, v in dict(
     prim=([0, .08, .30, .55, .80, .94, .985, 1], [.30, .62, .98, 1., .74, .42, .22, .02]),
@@ -32,10 +32,12 @@ def along(m): return np.r_[np.linspace(0, .84, m - 3), .92, .97, 1.]
 class Bird(Beast):
     """Feathers as fine sheets: free ones for wing and tail, hugging ones that lie on the body. And a real eyeball in a socket."""
     hugs = []
-    def eyeball(s, at, d, tilt, z, k, lid, sink=.0, hollow=(1.5, 1.3, .72), lift=.36, rim=(.0060, .0105), paint=None):
+    def eyeball(s, at, d, tilt, z, k, lid, sink=.0, hollow=(1.5, 1.3, .72), lift=.36, rim=(.0060, .0105), paint=None, deep=None):
         """at: point on the head, d: where the eye looks, z: half width of the opening, k: ball radius / z, lid: outline of the opening, all in head units."""
         b, H = s.b, s.H; d = unit(V(*d)); u = unit(np.cross(V(0, 1, 0), d)); v = np.cross(d, u); c, n = np.cos(rad(tilt)), np.sin(rad(tilt)); u, v = u * c + v * n, v * c - u * n; z = z * H; R = k * z; L = catmull(np.array([(x, y, 0) for x, y in lid + lid[:1]]), 30)[:-1, :2]
-        o = s.drop(b.arrays(), s.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1)); b.ell('head', c0, [R - .003] * 3, .012 * H)
+        o = s.drop(b.arrays(), s.h(*at)[None], d)[0]; c0 = o - d * (R + sink * H); b.cut('head', o + d * lift * z, np.array(hollow) * z, .020 * H, np.stack([u, v, d], 1))
+        if deep: y0, y1 = L[:, 1].min(), L[:, 1].max(); b.cut('head', o + v * (y0 + y1) / 2 * z + d * .20 * z, np.array([1.10, 1.10 * (y1 - y0) / 2, 1.45]) * z * deep, .006 * H, np.stack([u, v, d], 1))   # deep=1.: the socket is as wide as the drawn opening all the way down to the ball. Without it skin can cover the rim of the eye: python eyeopen.py ID measures that
+        b.ell('head', c0, [R - .003] * 3, .012 * H)
         s.ball = dict(c=c0, R=R, z=z, u=u, v=v, d=d, shape=L, rim=rim); s.eyepaint = paint; P = np.array([c0 + u * x * z + v * y * z + d * np.sqrt(R * R - (x * x + y * y) * z * z) for x, y in L]); r = lambda y: lerp(*rim, float(smooth(-.35, .45, y))) * H
         for i in range(len(P)): j = (i + 1) % len(P); b.cap('head', P[i], P[j], r(L[i, 1]), r(L[j, 1]), .009 * H)
         s.dec.append(dict(o=c0 + d * R, d=d, u=u, v=v, z=z * 1.15, shape=L, paint=None, bone='head'))
@@ -105,14 +107,15 @@ def start(K, wind=('#ffffff', '#ffffff', '#eef4ff', '#dfe9ff'), glow=.22):
     def pal(n, c, bars=None, under=0., tip=None, vane=0, edgec=None, lead=0., horn=0, sheen=0., beamrib=None, fluff=0., **k): K.pal(n, c, **k); K.pals[n].update(fluff=fluff, horn=horn, sheen=sheen, beamrib=beamrib, bars=bars, under=under, tip=tip, vane=vane, edgec=edgec, lead=lead)
     return K.b, K.b.bone, pal, Air(K, wind, glow=glow)
 
-def iris(cols, rim='#120a14', dark='#08060e', pupil=.44, ring=None, radial=False, calm=.75, top=.50, light=(-.28, .28), glow=.65, size=.97):
-    """A young eye: big pupil, soft light. cols from low in the eye to high (radial: from the pupil outward). ring: colour of a thin bright ring round the pupil."""
+def iris(cols, rim='#120a14', dark='#08060e', pupil=.44, ring=None, radial=False, calm=.75, top=.50, light=(-.28, .28), glow=.65, size=.97, window=None):
+    """A young eye: big pupil, soft light. cols from low in the eye to high (radial: from the pupil outward). ring: colour of a thin bright ring round the pupil. window=.6: a small soft window of light in place of the hard white one."""
     def paint(x, y):
         S = x.shape; dx, dy = x + .05, y + .03; r = np.hypot(dx, dy) / size; an = np.arctan2(dy, dx); un = np.stack([np.cos(an), np.sin(an), r * .1], 2).reshape(-1, 3); st = (noise3(un, 9., 3) - .5).reshape(S) + .5 * (noise3(un + 5, 26., 2) - .5).reshape(S)
         q = np.clip((r - pupil) / (1 - pupil), 0, 1) if radial else np.clip((dy + .92) / 1.62, 0, 1); C = ramp(cols, np.clip(q.ravel() + .08 * st.ravel(), 0, 1)).reshape(*S, 3) * (1 + .6 * st * smooth(pupil, pupil + .14, r))[..., None]
         if ring: C = mix(C, hexc(ring), np.exp(-((r - pupil - .07) / .05) ** 2) * .7)
         C = mix(C, hexc(dark), smooth(pupil + .02, pupil - .02, r)); C = mix(C, hexc(rim), smooth(.88, .99, r)); E = C * (.30 * smooth(.4, -.5, dy) * smooth(pupil, pupil + .08, r) * smooth(.95, .82, r))[..., None]
-        return alive(C, C * .04 + E, x, y, iris=(-.05, -.03, size), pupil=(pupil, pupil), calm=calm, glow=glow, top=top, light=light)
+        c, e = alive(C, C * .04 + E, x, y, iris=(-.05, -.03, size), pupil=(pupil, pupil), calm=calm, glow=glow, top=top, light=light, **({} if window is None else dict(glint=0.)))
+        return (c, e) if window is None else gleam(c, e, x, y, at=(light[0], light[1] - .02), size=(.105, .135), k=window)
     return paint
 
 def legs(K, J, R, toes, par='hips', claw='claw', foot=.030, thigh=None, base=0., hang=0.):

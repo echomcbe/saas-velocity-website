@@ -188,11 +188,12 @@ AT = A0[np.isin(A0[:, 1], [b.names[z_] for z_ in ('neck', 'chest', 'spine') if z
 def front_of(x, y):      # where the breast is, seen from the front
     p0 = np.c_[x, y, np.interp(y, [.90, 1.22, 1.54, 1.86], [.82, .82, 1.06, 1.10]) + .30]; t = np.linspace(0, .75, 260); F_ = field(AT, (p0[:, None] - V(0, 0, 1.) * t[None, :, None]).reshape(-1, 3)).reshape(len(p0), -1); i = np.where((F_ < 0).any(1), np.argmax(F_ < 0, 1), -1); return p0 - V(0, 0, 1.) * t[i][:, None], i > 0
 def breast(n=11, y0=1.832, dy=.0700):
-    from scipy.spatial import cKDTree; k_ = ok & (P[:, 1] < 1.95) & (P[:, 2] > .35); TW = cKDTree(P[k_]); WB = W[k_]; t = np.array([0, .22, .46, .68, .84, .94, 1., .965]); of = np.array([-.004, .0045, .0090, .0125, .0148, .0138, .0085, .0025]); sx = np.linspace(-1, 1, 21); rng_ = np.random.default_rng(4)
+    from scipy.spatial import cKDTree; k_ = ok & (P[:, 1] < 1.95) & (P[:, 2] > .35); TW = cKDTree(P[k_]); WB = W[k_]; t = np.array([0, .22, .46, .68, .84, .94, 1., .965]); of = np.array([-.022, -.012, .0015, .0105, .0148, .0145, .0110, .0030]); sx = np.linspace(-1, 1, 21); rng_ = np.random.default_rng(4)
+    def soft_w(v): d, j = TW.query(v, k=160); g = np.exp(-(d / .055) ** 2) + 1e-9; w = (WB[j] * g[..., None]).sum(1); return w / w.sum(1, keepdims=True)      # neighbours move together, no edge breaks when he tucks his chin
     for i in range(n):
         yt = y0 - dy * i; wd = float(np.interp(yt, [1.05, 1.25, 1.6, 1.9], [.178, .176, .134, .104])) * (1 + .03 * rng_.uniform(-1, 1)); L_ = dy * 1.62; s_, t_ = np.meshgrid(sx, t); r_ = np.abs(s_); y = yt - L_ * t_ * (1 - .42 * r_ ** 3.2) + .30 * wd * r_ ** 2 * .55 - .012 * (1 - r_ ** 2); x = s_ * wd; q, okq = front_of(x.ravel(), y.ravel())
         if okq.mean() < .98: print('plate', i, 'left out', okq.mean().round(2)); continue
-        n_ = grads(AT, q, .004); o_ = (np.repeat(of, 21) * (1 - r_.ravel() ** 5) - .004 * r_.ravel() ** 8) * lerp(1., .70, smooth(8, 11, i)); v = q + n_ * o_[:, None]; f = facing(v, grid_f(len(t), 21), V(0, .1, 1)); nn = normals(v, f); part(v, f, 7, np.c_[.5 + .5 * s_.ravel(), np.repeat(np.array([0, .22, .46, .68, .84, .94, .985, 1.]), 21)], WB[TW.query(v)[1]], False, nn)
+        n_ = grads(AT, q, .004); o_ = (np.repeat(of, 21) * (1 - r_.ravel() ** 5) - .004 * r_.ravel() ** 8) * lerp(1., .70, smooth(8, 11, i)); v = q + n_ * o_[:, None]; f = facing(v, grid_f(len(t), 21), V(0, .1, 1)); nn = normals(v, f); part(v, f, 7, np.c_[.5 + .5 * s_.ravel(), np.repeat(np.array([0, .22, .46, .68, .84, .94, .985, 1.]), 21)], soft_w(v), False, nn)
     print('breast plates', n)
 breast()
 # ============================================================ the atlas of the new parts

@@ -13,7 +13,8 @@
 //                       a held bow gets obj.userData.pull = 0..1 and obj.userData.nock (Vector3, where the fingers hold the string, in the space of the bow)
 //   player.aimMode(on, {fov, clip})        camera over the shoulder, the body turns with the view, walking is slow. player.aimPoint(range, out) = where the middle of the screen points
 //   player.lookAt(pos | actor | null, seconds)   where the head looks
-//   player.teleport(pos, yaw)   player.setSpawn(pos, yaw)   player.respawn()   player.gainXp(n)   player.useStamina(n) -> had enough
+//   player.catch        falls that end on the last rest stone: see catch.js, player.catch.watch({...}) for a course of your own.   player.air.k   how much the air carries here, 0..1 (air.js)
+//   player.teleport(pos, yaw)   player.put(pos, yaw) = the same without loading, for short ways   player.setSpawn(pos, yaw)   player.respawn()   player.gainXp(n)   player.useStamina(n) -> had enough
 //   Events sent: player:state {state, from}, player:down, player:respawn, player:hurt {amount, why}, step {foot, speed}, level {player: true, level}
 import * as THREE from 'three';
 import { clamp, lerp, smooth, damp, dampAng, angDiff } from '../util.js';
@@ -21,6 +22,8 @@ import { Humanoid } from './humanoid.js';
 import { CameraRig } from './camera.js';
 import { Walker } from './walker.js';
 import { Beast } from './beast.js';
+import { Air } from './air.js';
+import { Catch } from './catch.js';
 
 export const HERO = { build: 'medium', skin: '#e6b48c', eyes: '#2f7f86', hair: { style: 'tousled', color: '#4a2f20' }, top: { type: 'jacket', color: '#2f5f73', trim: '#e2c27c', under: '#f2e8d5' }, legs: { type: 'trousers', color: '#6b5a48' }, boots: { color: '#4a3020', top: 0.38 }, scarf: { color: '#d9822b', tip: '#a83d22' }, gauntlet: { color: '#6b3d26', trim: '#e6bb62' }, pack: null, model: 'hero' };
 const A = new THREE.Vector3(), B = new THREE.Vector3(), v3 = () => new THREE.Vector3(), xpNeed = (l) => Math.round(60 + l * 34 + l * l * 3);
@@ -35,18 +38,18 @@ export class Player {
     this.state = 'ground'; this.wish = v3(); this.wishLen = 0; this.canMove = true; this.moveScale = 1; this.rolling = 0; this.crouch = 0; this.visY = 0; this.turnRate = 0; this.slopeAhead = 0; this.steep = 0; this.wade = 0; this.dive = 0; this.breath = 1; this.vigour = 1; this.aiming = false; this.burden = false; this.spent = false; this.tired = false; this.faceYaw = null; this.sprinting = false; this.restT = 0; this.bank = 0; this.powers = null; this.climbUp = 0; this.climbSide = 0; this.climbPitch = 0; this.slidePitch = 0; this.visible = true; this.spots = []; this.near = null; this.idleT = 0; this.gazeAt = null; this.gazeT = 0; this.lookFor = 0; this.doing = null; this.safe = v3(); this.safeT = 0; this.spawn = null; this.spawnYaw = 0; this.mercy = 0; this.downT = 0; this.last = v3(); this.real = v3(); this.shot = null;
   }
   async init() {
-    const g = this.g; this.human = new Humanoid(g, { look: HERO }); this.human.m.auto = false; this.root = this.human.root; g.scene.add(this.root); this.walker = new Walker(g, this); this.beast = new Beast(g, this); this.cam = new CameraRig(g, this); this.human.onStep = (s, v) => this.footstep(s, v); await this.human.ready; this.root.updateMatrixWorld(true);
-    this.restBody(); g.save?.slice?.('player', () => ({ pos: [this.pos.x, this.pos.y, this.pos.z].map((q) => +q.toFixed(2)), yaw: +this.yaw.toFixed(2), level: this.level, xp: this.xp, hp: Math.round(this.hp), spawn: this.spawn && [this.spawn.x, this.spawn.y, this.spawn.z], sy: this.spawnYaw }), (s) => { if (!s) return; if (s.pos) this.pos.set(...s.pos); this.yaw = s.yaw || 0; this.camYaw = this.yaw + Math.PI; this.level = s.level || 1; this.xp = s.xp || 0; this.maxHp = this.hpFor(this.level); this.hp = clamp(s.hp || this.maxHp, 1, this.maxHp); if (s.spawn) this.setSpawn(new THREE.Vector3(...s.spawn), s.sy); });
+    const g = this.g; this.human = new Humanoid(g, { look: HERO }); this.human.m.auto = false; this.root = this.human.root; g.scene.add(this.root); this.walker = new Walker(g, this); this.beast = new Beast(g, this); this.cam = new CameraRig(g, this); this.air = new Air(g, this); this.catch = new Catch(g, this); this.human.onStep = (s, v) => this.footstep(s, v); await this.human.ready; this.root.updateMatrixWorld(true);
+    this.restBody(); g.save?.slice?.('player', () => ({ pos: [this.pos.x, this.pos.y, this.pos.z].map((q) => +q.toFixed(2)), yaw: +this.yaw.toFixed(2), thin: this.air.told ? 1 : 0, level: this.level, xp: this.xp, hp: Math.round(this.hp), spawn: this.spawn && [this.spawn.x, this.spawn.y, this.spawn.z], sy: this.spawnYaw }), (s) => { if (!s) return; if (s.pos) this.pos.set(...s.pos); this.air.told = !!s.thin; this.yaw = s.yaw || 0; this.camYaw = this.yaw + Math.PI; this.level = s.level || 1; this.xp = s.xp || 0; this.maxHp = this.hpFor(this.level); this.hp = clamp(s.hp || this.maxHp, 1, this.maxHp); if (s.spawn) this.setSpawn(new THREE.Vector3(...s.spawn), s.sy); });
     this.pos.y = g.world.groundAt(this.pos.x, this.pos.y + 1, this.pos.z); this.safe.copy(this.pos); this.last.copy(this.pos); const on = (n, f) => g.bus.on?.(n, f); on('ring:unwear', () => this.afterWear()); on('hit', (e) => { if (e?.target === this) this.wasHit(e); });
   }
   hpFor(l) { return 100 + (l - 1) * 8; }
 
   // ---------- every frame
   update(dt) {
-    const g = this.g, I = g.input, st0 = this.state; this.canMove = this.controlled !== false && this.alive && !g.ui?.current && !g.rings?.busy && !this.script && I.enabled !== false; if (this.mercy > 0) this.mercy -= dt; this.wishes(); this.condition(dt); const F = (this.mode === 'creature' && this.body ? this.body : this).fight; this.acting = !!(F?.act || F?.charging > 0.05) || !!this.doing || this.stuck > 0; if (this.stuck > 0) this.stuck -= dt; if (this.rolling > 0) this.rolling -= dt; this.dodging = this.rolling > 0.2 || F?.iT > 0; this.invulnerable = this.mercy > 0 || (this.ownDodge && this.rolling > 0.16);
+    const g = this.g, I = g.input, st0 = this.state; this.canMove = this.controlled !== false && this.alive && !g.ui?.current && !g.rings?.busy && !this.script && !this.catch.busy && I.enabled !== false; this.air.look(); if (this.mercy > 0) this.mercy -= dt; this.wishes(); this.condition(dt); const F = (this.mode === 'creature' && this.body ? this.body : this).fight; this.acting = !!(F?.act || F?.charging > 0.05) || !!this.doing || this.stuck > 0; if (this.stuck > 0) this.stuck -= dt; if (this.rolling > 0) this.rolling -= dt; this.dodging = this.rolling > 0.2 || F?.iT > 0; this.invulnerable = this.mercy > 0 || (this.ownDodge && this.rolling > 0.16);
     if (this.mode === 'creature' && this.body) { const b = this.body; if (this.beast.b !== b) { this.dropAll(); this.beast.take(b); this.cam.idle = 0; } this.powers = this.beast.pw; this.radius = 0.4; if (this.controlled !== false || g.rings?.busy !== true) this.beast.update(dt); this.stamina = Math.min(this.maxStamina, this.stamina + 26 * dt); this.lastBody = b; }
     else { if (this.beast.b) { this.beast.b = null; this.powers = null; this.bank = 0; this.walker.reset(); } this.humanDodge(dt); if (this.script) this.follow(dt); else if (this.alive) this.walker.update(dt); else this.lie(dt); this.showHuman(dt); }
-    if (st0 !== this.state) g.bus.emit('player:state', { state: this.state, from: st0 }); this.lockKeys(dt); this.interact(dt); if (!this.alive) this.fallen(dt); this.cam.update(dt);
+    if (st0 !== this.state) g.bus.emit('player:state', { state: this.state, from: st0 }); this.air.feel(dt); this.catch.update(dt); this.lockKeys(dt); this.interact(dt); if (!this.alive) this.fallen(dt); this.cam.update(dt);
   }
   wishes() { // the direction you ask for, in the world, seen from the camera
     const m = this.g.input.move, l = Math.min(1, Math.hypot(m.x, m.y)), f = this.camYaw + Math.PI, s = Math.sin(f), c = Math.cos(f); this.wishLen = l < 0.12 || !this.canMove ? 0 : l; if (this.wishLen) this.wish.set(s * m.y - c * m.x, 0, c * m.y + s * m.x); else this.wish.set(0, 0, 0);
@@ -107,7 +110,8 @@ export class Player {
   async respawn() {
     if (this.respawning) return; this.respawning = true; try { const to = this.spawn || this.safe; await this.teleport(to, this.spawn ? this.spawnYaw : this.safeYaw || 0); this.alive = true; this.downT = 0; this.hp = Math.round(this.maxHp * 0.7); this.stamina = this.maxStamina; this.spent = false; this.mercy = 3; this.lockTarget = null; this.human.stop(); this.human.play('getup'); this.stuck = 0.9; this.g.bus.emit('player:respawn', {}); } finally { this.respawning = false; }
   }
-  async teleport(p, yaw) { const w = this.g.world; if (w.teleport) await w.teleport(p); this.pos.copy(p); this.pos.y = w.groundAt(p.x, p.y + 0.6, p.z); this.vel.set(0, 0, 0); if (yaw !== undefined) { this.yaw = yaw; this.camYaw = yaw + Math.PI; this.camPitch = 0.22; } if (this.body && this.mode === 'creature') { this.body.pos.copy(this.pos); this.body.yaw = this.yaw; this.beast.take(this.body); } else this.walker.reset(); this.last.copy(this.pos); this.human.planted = false; this.human.frames = 0; this.cam.snap(); this.restBody(); }
+  async teleport(p, yaw) { const w = this.g.world; if (w.teleport) await w.teleport(p); this.put(p, yaw); }
+  put(p, yaw) { const w = this.g.world; this.pos.copy(p); this.pos.y = w.groundAt(p.x, p.y + 0.6, p.z); this.vel.set(0, 0, 0); if (yaw !== undefined) { this.yaw = yaw; this.camYaw = yaw + Math.PI; this.camPitch = 0.22; } if (this.body && this.mode === 'creature') { this.body.pos.copy(this.pos); this.body.yaw = this.yaw; this.beast.take(this.body); } else this.walker.reset(); this.last.copy(this.pos); this.human.planted = false; this.human.frames = 0; this.cam.snap(); this.restBody(); }
   gainXp(n) { this.xp += Math.max(0, Math.round(n)); let up = false; while (this.level < 60 && this.xp >= xpNeed(this.level)) { this.xp -= xpNeed(this.level); this.level++; up = true; } if (up) { this.maxHp = this.hpFor(this.level); this.hp = this.maxHp; this.g.bus.emit('level', { player: true, level: this.level }); } return this.level; }
   get xpNeed() { return xpNeed(this.level); }
 

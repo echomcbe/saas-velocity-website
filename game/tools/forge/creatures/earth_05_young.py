@@ -75,17 +75,24 @@ for bn, Q in (('fdR', FT), ('bdR', BT)):
     for q in Q: K.ball(q + V(0, -.002, -.004), by(.016, .021), 'nail', bn, sq=(1.05, .85, 1.0))
 # ================================================================ wool: where the mountains will be there are two tufts of snow / a crown and the first beard
 r_g = np.random.default_rng(4); NW = [0]; K.pal('wool', ['#b89ab4', '#e6d6ea', '#fbf8fd', '#ffffff'], rough=.72); _cut('def wool(', 'from fairykit import pelt')
-cz = by(((.145, 'chest', 1.), (-.165, 'hips', .86)), ())
-for z0, bn, k in cz:      # each one stands up like a flame of snow and leans over at its tip
-    for ring_, (rr, L_, nn) in enumerate(((.0, .150, 1), (.026, .140, 6), (.052, .112, 9), (.076, .078, 12))):
-        for i in range(nn): a = i / max(nn, 1) * 6.283 + ring_ * .4; d = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(V(d[0] * rr * .9, .55, z0 + d[2] * rr), V(d[0] * .3, 1, d[2] * .2), .5); wool(p - V(0, .010, 0), unit(V(d[0], .5, d[2]) if nn > 1 else V(0, 0, 1)), V(d[0] * (.25 + 5 * rr), 1., d[2] * (.25 + 5 * rr) - .15), L_ * k * r_g.uniform(.88, 1.12), .024, bn, .010, r_g.uniform(-.6, .6), False)
-for a in np.linspace(0, 3.1416, by(5, 7)):      # a little on the head, it lies back
-    for k_ in range(by(1, 2)): p, n = K.hit(h(0, .02, -.02), V(np.sin(a) * (.14 + .20 * k_), 1, np.cos(a) * .16 - .14 - .16 * k_), .5); m_ = .02 < a < 3.1; p = p if m_ else p * V(0, 1, 1); wool(p, n, V(np.sin(a) * .8, .15 - .30 * k_, np.cos(a) * .5 - .75), by(.105, .130) * r_g.uniform(.85, 1.15), by(.022, .026), 'head', .018, r_g.uniform(-1, 1) * m_, m_)
-if not one:
-    NC = catmull([V(0, .87, .33)] + N + [h(0, -.03, -.09)], 25)
-    for r_, t in enumerate(np.linspace(.20, .90, 9)):
-        j = int(t * 24); d = unit(NC[min(24, j + 1)] - NC[max(0, j - 1)]); u = unit(np.cross(d, V(1, 0, 0))); u = u if u[2] - .5 * u[1] > 0 else -u; L_ = np.interp(t, [.2, .4, .6, .9], [.15, .21, .20, .11])
-        for a in (np.arange(4) + .5 * (r_ % 2)) * .30: p, n = K.hit(NC[j], u * np.cos(a) + V(np.sin(a), 0, 0), .5); m_ = a > .01; p = p if m_ else p * V(0, 1, 1); wool(p, n, V(.06 * np.sin(a), -1, .02) - d * .22, L_ * (1 - .30 * a) * r_g.uniform(.80, 1.15), .028, nbn[min(3, int(t * 4))], .010, r_g.uniform(-1, 1) * m_, m_)
+from fairykit import pelt
+for i, c_ in enumerate((['#c3a8bf', '#e0d0e3', '#f6f1f9'], ['#d3bfd0', '#efe6f2', '#fefcff'], ['#d0ae98', '#edd9cc', '#faf2ea'])): K.pal(f'hr{i}', c_, glow=(.0, .06), rough=.92)
+_tn = lambda P, N: np.array(['hr0', 'hr1', 'hr2'])[np.clip(np.searchsorted([.44, .72], .5 + 1.3 * (noise3(P, 13., 2) - .5) + .8 * (noise3(P, 90., 1) - .5)), 0, 2)]; _bn = lambda P, N: ek.bone_at(K, P); U3 = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9)
+def _eyefree(P):
+    A = abx(P); ok = np.ones(len(P), bool)
+    for e in K.dec: d = A - e['o']; ok &= ~((np.hypot(d @ e['u'], d @ e['v']) < e['z'] * 1.35) & (np.abs(d @ e['d']) < .12))
+    return ok
+_top = lambda P, N: (np.hypot(hq(P)[:, 0] * 1.15, (hq(P)[:, 2] + .06) * .80) < by(.140, .175)) & (N[:, 1] > .10) & (hq(P)[:, 1] > .05) & _eyefree(P)
+def _whirl(P, N): q = hq(P); x = np.sign(P[:, 0]) * q[:, 0]; z = q[:, 2] + .10; return U3(np.c_[x * 1.1, np.full(len(P), -.02), z]) + V(0, 0, .10) + np.c_[-z, 0 * z, x] * .45
+pelt(K, h(0, -.05, -.40), h(.34, .38, .32), _top, _whirl, by(.058, .088), by(.0092, .0110), _bn, _tn, lift=by(.55, .28), width=.10, sag=by(.10, .25), m=5, sway=.34, n0=70000, name='crown')
+if one:      # where the mountains will be stand two puffs of snow: long and upright in the middle, short at the edge, the tips lean together
+    ZC = ((.145, .100), (-.165, .086)); _rr = lambda P: np.min([np.hypot(P[:, 0], P[:, 2] - z) / r for z, r in ZC], 0); _zc = lambda P: np.where(np.abs(P[:, 2] - ZC[0][0]) < np.abs(P[:, 2] - ZC[1][0]), ZC[0][0], ZC[1][0])
+    pelt(K, (0, .45, -.30), (.13, .80, .27), lambda P, N: (_rr(P) < 1 + .25 * (noise3(P, 24., 2) - .5)) & (N[:, 1] > .25), lambda P, N: np.c_[-P[:, 0], np.full(len(P), .02), _zc(P) - P[:, 2] - .03], lambda P, N: lerp(.128, .046, np.clip(_rr(P), 0, 1) ** 1.3), .0088, _bn, _tn, lift=2.1, width=.085, sag=.0, m=5, sway=.5, n0=90000, name='puffs')
+else:      # the first beard, under the neck and down the chest
+    NC = catmull([V(0, .87, .33)] + N + [h(0, -.03, -.09)], 25); _tc = np.gradient(NC, axis=0); _tc /= np.linalg.norm(_tc, axis=1, keepdims=True); _uc = np.cross(_tc, V(1, 0, 0)); _uc = np.where((_uc[:, 2] - .5 * _uc[:, 1] > 0)[:, None], _uc, -_uc)
+    def _beard(P): j = cKDTree(NC).query(abx(P) * V(0, 1, 1))[1]; f = (P - NC[j]) * V(0, 1, 1); f = (f * _uc[j]).sum(1) / (np.linalg.norm(P - NC[j], axis=1) + 1e-9); return smooth(.10, .75, f + .5 * (noise3(P, 15., 2) - .5)) * smooth(.10, .22, j / 24) * smooth(.97, .88, j / 24), j / 24
+    from scipy.spatial import cKDTree
+    pelt(K, (0, .62, .25), (.26, 1.50, 1.05), lambda P, N: (_beard(P)[0] > .12) & _eyefree(P), lambda P, N: np.c_[np.sign(P[:, 0]) * .05, -np.ones(len(P)), np.full(len(P), .03)], lambda P, N: lerp(.050, .150, _beard(P)[0]), .0125, _bn, _tn, lift=.13, width=.085, sag=.10, m=5, sway=.18, n0=150000, name='beard')
 q = T[-1]
 for i in range(by(5, 7)): a = i / by(5, 7) * 6.283; d_ = V(np.sin(a), 0, np.cos(a)); wool(q + V(0, .015, 0) + d_ * .008, d_, V(d_[0] * .15, -1, d_[2] * .15), by(.085, .140) * r_g.uniform(.85, 1.15), by(.017, .021), f'tail{NT - 1}', .006, r_g.uniform(-1, 1), False)
 K.pal('whisk', ['#8a5a40', '#d9b48a', '#fbeed6'], rough=.7); wk = np.random.default_rng(12)

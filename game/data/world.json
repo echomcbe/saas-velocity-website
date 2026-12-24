@@ -1,19 +1,19 @@
 {
  "size_km": 8,
  "boss": {
-  "name": "Aeonyx", "title": "the First Ring", "region": "The Halo", "home": "the empty middle of the great ring, at the exact centre of the world",
-  "body": "A dragon-serpent longer than a city, coiled into a perfect circle of twelve linked rings. Each ring wears the colour and skin of one class, and there is open sky in the middle.",
-  "story": "Every creature is made of rings. This is the ring they were all cut from. Twelve pieces were taken, one for each class, and the world filled with life. It has slept with an empty middle ever since, and it would like its pieces back.",
-  "unlock": "Beat a legendary from each of the twelve classes. Each win lights one gate of the Halo. When all twelve are lit, the great ring starts to turn.",
-  "reward": "Win, and you carry the First Ring. It can never be bought.",
+  "name": "Aeonyx", "title": "the First Ring", "region": "The Halo", "home": "behind the great gate of the Halo, at the exact centre of the world",
+  "body": "An enormous creature with a neck like a tower, dark warm hide and plates of old ivory. Two immense horns grow from his brow, sweep back over his shoulders and close behind him into one circle, and in it hang all 168 rings of the world. When he turns his head, they answer.",
+  "story": "One man made all the rings, by listening. This was the last one, and it could command every other. He wore it for nine hundred years and never once gave an order. Then he took it off, nobody knows why, and everybody else wanted it. It has been asleep for eighteen years. It is waiting for somebody.",
+  "unlock": "Light the lamps at all twelve gates. Then the Halo turns, and the great gate at the top of the steps can be knocked on. Only a legendary ring that trusts you and has risen can crack the ivory. One is a hope. Three is a plan.",
+  "reward": "The First Ring moves into the empty ring in your pocket. It can never be bought, and it takes no part in matches: it would not be polite.",
   "phases": [
-   {"name": "The Circle", "does": "It coils around the whole arena and attacks with two classes at a time."},
-   {"name": "The Twelve", "does": "It breaks apart into twelve guardians, and the ones you leave standing help each other."},
-   {"name": "The Whole", "does": "The circle closes, the arena rises above the clouds, and it uses all twelve classes together."}],
+   {"name": "The Circle", "does": "He is asleep, rolled up in his own horns, and the floor under you is all the rings of the world. He fights in his dreams."},
+   {"name": "The Twelve", "does": "He is awake. One class after another lights up in his horns and fights with him, and the ones you leave alone help each other."},
+   {"name": "The Whole", "does": "The ivory opens, the glow comes out, and all twelve classes answer at once."}],
   "attacks": [
-   {"name": "Turn of the Wheel", "does": "changes its class, and with it every weakness"},
-   {"name": "Unmake", "does": "drops your creature back one stage for a few seconds"},
-   {"name": "Full Circle", "does": "every attack you used in the fight comes back, in order"}]
+   {"name": "Turn of the Wheel", "does": "turns his head until another class hangs at the top, and with it every weakness changes"},
+   {"name": "Unmake", "does": "he looks at your creature, and for a few seconds it forgets its last stage"},
+   {"name": "Full Circle", "does": "every blow of the fight comes back once, in order"}]
  },
  "regions": [
   {"name": "The Halo", "x": 40, "y": 39, "tone": "#e9d9a6", "h": 0.10, "look": "A broken stone ring as wide as a town, standing upright in the middle of the world. You can see it from everywhere.", "place": "final boss arena, one kilometre across"},

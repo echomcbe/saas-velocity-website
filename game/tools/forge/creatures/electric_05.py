@@ -21,7 +21,8 @@ A3 = lambda a, b_, c_: (a, b_, c_)[ST - 1]
 K = Beast('electric_05' + (f'_s{YOUNG}' if YOUNG else '')); b = K.b; B = b.bone; rnd = np.random.default_rng(5); UP = V(0, 1, 0); K.shade = (.74, .66, .92)
 K.pal('neonP', ['#ffd6ec', '#ff8cc8', '#ff4fa3'], glow=A3(.55, .8, .92), rough=.5); K.pal('neonC', ['#e6fdff', '#8af2fa', '#3fd6f0'], glow=A3(.55, .8, .92), rough=.5); K.pal('fur5', ['#251c46', '#45346e', '#77589e'], rough=.8); K.pal('furP', ['#251c46', '#4a3474', '#b84f9c', '#ff8ac6'], glow=(.0, .55), rough=.8); K.pal('furC', ['#251c46', '#3a3f7c', '#4a9cc0', '#8af2fa'], glow=(.0, .55), rough=.8); K.pal('pale', ['#4a3a74', '#8f7cba', '#d9ccf2'], rough=.8)
 K.pal('lamp', ['#ffffff']); K.pal('claw5', ['#1a1230', '#4a3a78', '#a896d8', '#efe6ff'], glow=(.0, .22), rough=.5); K.pal('fang5', ['#b9a6d8', '#fff8f0'], glow=.05, rough=.5); K.pal('whisk', ['#4a3a74', '#b86ad0', '#ffd6ec'], glow=(.0, .7), rough=.6)
-K.pal('core', ['#ffffff', '#ffffff', '#ffffff'], glow=1.); K.pal('halo', ['#ffe9f6', '#e68cff', '#7a5cff'], glow=.95)
+for q_, a_, z_ in (('P', '#ff4fa3', '#ffd0ea'), ('C', '#3fd6f0', '#d6fbff')): K.pal('sash' + q_, [a_, a_, a_], glow=.9, rough=.5); K.pal('tip' + q_, [a_, a_, z_], glow=.9, rough=.5)
+K.pal('furD', ['#1a1336', '#33265c', '#584284'], rough=.8); K.pal('core', ['#ffffff', '#ffffff', '#ffffff'], glow=1.); K.pal('halo', ['#ffe9f6', '#e68cff', '#7a5cff'], glow=.95)
 # ------------------------------------------------------------ bones: long back, high hips, clever hands
 K.S, K.L, K.H = A3(.24, .42, .50), A3(.2, .35, .45), A3(.47, .50, .60); H = K.H; K.hc = A3(V(0, .355, .190), V(0, .535, .345), V(0, .610, .470)); NK = A3(V(0, .270, .110), V(0, .440, .225), V(0, .515, .300)); K.nk = [NK, K.hc]; K.nb = NK; h = K.h
 TPTS = A3([(0, .170, -.215), (0, .150, -.310), (0, .185, -.405), (0, .275, -.455), (0, .370, -.445)], [(0, .395, -.300), (0, .365, -.420), (0, .420, -.580), (0, .570, -.690), (0, .745, -.700), (0, .890, -.625), (0, .960, -.500)], [(0, .500, -.400), (0, .440, -.600), (0, .490, -.850), (0, .690, -1.060), (0, .960, -1.120), (0, 1.220, -1.010), (0, 1.370, -.790), (0, 1.370, -.550), (0, 1.250, -.380)])
@@ -54,7 +55,7 @@ mark('tail', i0)
 c, e = K._c, K._e; K.nz = .44; K.nos = []; i0 = len(b.p); mz_ = A3(.80, 1.02, 1.)  # the snout grows last
 e('head', (0, .045, -.030), A3((.265, .245, .255), (.225, .205, .235), (.235, .208, .240)), .06); e('head', (.135, -.050, .045), A3((.145, .125, .140), (.112, .105, .130), (.132, .112, .142)), .07); e('head', (0, .050, .120), (.150, .110, .130), .07)
 c('head', (0, -.035, .150), (0, -.078, .150 + .235 * mz_), .108, .056, .060); e('head', (.032, -.098, .120 + .250 * mz_), (.044, .036, .056), .024); e('head', (0, -.052, .152 + .278 * mz_), (.034, .027, .027), .010); c('jaw', (0, -.130, .130), (0, -.138, .120 + .230 * mz_), .058, .030, .026); NZ = V(0, -.052, .152 + .278 * mz_)
-EN = unit(V(.42, .16, .90)); EX = unit(np.cross(unit(V(.36, 1., -.06)), EN)); eb, et = A3((V(.170, .165, -.035), V(.235, .290, -.060)), (V(.140, .160, -.035), V(.225, .345, -.065)), (V(.148, .165, -.035), V(.232, .335, -.065))); b.slab('head', h(*eb), h(*et), .086 * H, A3(.050, .034, .040) * H, EN, .30, .022 * H); em_ = lerp(eb, et, .52) + EN * .036; b.cut('head', h(*em_), V(.044, .080, .022) * H, .014 * H, np.stack([np.cross(unit(et - eb), EN), unit(et - eb), EN], 1)); mark('face', i0)
+EN = unit(V(.42, .16, .90)); EX = unit(np.cross(unit(V(.36, 1., -.06)), EN)); eb, et = A3((V(.170, .165, -.035), V(.235, .290, -.060)), (V(.140, .160, -.035), V(.225, .345, -.065)), (V(.148, .165, -.035), V(.232, .335, -.065))); b.slab('head', h(*eb), h(*et), .086 * H, A3(.050, .034, .040) * H, EN, .42, .022 * H); em_ = lerp(eb, et, .47) + EN * .036; b.cut('head', h(*em_), V(.044, .062, .022) * H, .014 * H, np.stack([np.cross(unit(et - eb), EN), unit(et - eb), EN], 1)); mark('face', i0)
 EY, ER, D0 = A3((V(.128, .010, .150), .092, unit(V(.40, .02, .92))), (V(.112, .022, .160), .074, unit(V(.44, .03, .90))), (V(.118, .026, .162), .076, unit(V(.46, .03, .89)))); LK = ER / .0585; U0 = unit(np.cross(UP, D0)); V0 = np.cross(D0, U0); borrow(G_, 'electric_03_s1', 'shell')
 i0 = len(b.p); shell(0., A3(-.02, -.06, -.14), .86, A3(.76, .70, .60), A3(1.20, 1.22, 1.26), A3(4., 10., 13.)); mark('face', i0)
 K.my = lambda P: np.full(len(P), K.hc[1] - .115 * H); K.mz = (.16, .46); K.dec.append(dict(o=h(*(EY + D0 * ER)), d=D0, z=ER * .9 * H))
@@ -80,18 +81,21 @@ for i in range(NSEG):
             a = np.pi * (j + .5 * (row % 2) + .25) / nr_; u_ = V(1, 0, 0) * np.sin(a) + e1 * np.cos(a); p, n = K.hit(tp(s), u_, RT(s) * 1.6); pal = ('furP' if i % 2 == 0 else 'furC') if row and not (ST == 2 and i == 2) else 'fur5'
             lock(p, n, T, SEG * L_ * rnd.uniform(.85, 1.15), RT(s) * A3(.26, .24, .22), pal, f'tail{i}', True, .16)
 # ------------------------------------------------------------ ruff, bib, elbows; along the spine the hair stands on end
-for row, (z, l0) in enumerate(((-.02, .100), (-.10, .125), (-.19, .150)) if ST > 1 else ((-.04, .075), (-.14, .085))):
-    m_ = A3(8, 9, 12)
-    for i in range(m_): f = np.radians(38 + (i + .5 * (row % 2)) * 142 / m_); p, n = K.hit(h(0, -.02, z), V(np.sin(f), np.cos(f), .0)); lock(p, n, V(.55 * np.sin(f), .45 * np.cos(f) - .10, -1.), l0 * H / .6 * rnd.uniform(.8, 1.2) * (1.35 if 68 < np.degrees(f) < 118 else 1.), .020 * H / .6, 'pale' if row == 0 else 'fur5', 'head' if row == 0 else 'neck', True, .24)
+from fairykit import pelt, follow
+def zone(P): O = owner(BASE, P)[:, 0].astype(int); q = K.hp(P); return LAB[O], q, np.abs(q[:, 0])
+def keep(P, N):
+    lb, q, X = zone(P); ear = (q[:, 1] > .135) & (X > .075); return np.where(lb == 2, (q[:, 2] < .010 - .5 * np.clip(q[:, 1], 0, 1)) & ~ear, np.where(lb == 0, True, (lb == 1) & (P[:, 1] > K.S * .32)))
+def flow(P, N):
+    lb, q, X = zone(P); return np.where((lb == 2)[:, None], np.c_[.45 * N[:, 0], .30 * N[:, 1] - .18, -np.ones(len(P))], np.where((lb == 0)[:, None], np.c_[.10 * N[:, 0], -.22 - .30 * np.abs(N[:, 0]), -np.ones(len(P))], np.c_[0 * X, -np.ones(len(P)), -.55 * np.ones(len(P))]))
+def ruffy(P): return smooth(K.L * .45, K.L * .72, P[:, 2])  # head, neck and breast
+def flen(P, N): lb, q, X = zone(P); return A3(.70, .72, 1.) * np.where(lb == 2, lerp(.070, .125, smooth(.02, -.16, q[:, 2])), np.where(lb == 0, lerp(.066, .118, ruffy(P)) + .030 * smooth(.2, -.6, N[:, 1]), .052 + .050 * smooth(.2, -.7, N[:, 2])))
+def fgap(P, N): lb, q, X = zone(P); return A3(.52, .56, .72) * np.where(lb == 2, .0215, np.where(lb == 0, lerp(.050, .030, ruffy(P)), .040))
+def fpal(P, N): lb, q, X = zone(P); u = noise3(P, 9., 3); return np.where((lb == 2) & (q[:, 2] > -.075 + .06 * (u - .5)) & (q[:, 1] < .10), 'pale', np.where(u > .52, 'fur5', 'furD'))
+pelt(K, (0, K.S * .30, -K.L - .10), (.34, K.hc[1] + .22 * H, K.hc[2] + .12 * H), keep, flow, flen, fgap, lambda P, N: np.where(P[:, 2] > K.hc[2] - .10 * H, 'head', np.where(P[:, 2] > .12, 'chest', np.where(P[:, 2] > -.18, 'spine', 'hips'))), fpal, lift=.12, width=.105, sag=.12, n0=110000, m=4, name='coat')
 if ST > 1:
     for k in range(A3(0, 9, 15)):  # static
         s = k / A3(1, 8, 14); y0, z0 = A3(0, .385, .470), lerp(A3(0, .150, .230), A3(0, -.230, -.330), s); bn = 'chest' if s < .3 else 'spine' if s < .7 else 'hips'
         for x in (.12, .42): p, n = K.hit(V(0, y0, z0), V(x, 1., 0)); lock(p, n, V(.0, .30, -1.), A3(0, .072, .115) * rnd.uniform(.8, 1.25), A3(0, .0085, .0125), 'furP' if (k + (x > .2)) % 2 else 'furC', bn, True, .95)
-for bn, a_, c_, n_, wl in (('faR', S_, E_, 3, 1.), ('baR', A_, N_, 3, 1.15)):
-    for i in range(n_):
-        for j in range(4):
-            an = np.radians(-60 + j * 44 + 20 * (i % 2)); ax_ = unit(c_ - a_); e1 = unit(V(1, 0, 0) - ax_ * ax_[0]); u = unit(e1 * np.cos(an) + np.cross(ax_, e1) * np.sin(an)); p, n = K.hit(lerp(a_, c_, (i + .5) / n_), u, .5)
-            if np.linalg.norm(p - lerp(a_, c_, (i + .5) / n_)) < .15 * w_: lock(p, n, ax_ + V(0, 0, -.35), .085 * w_ * wl * rnd.uniform(.85, 1.2), .0155 * w_, 'fur5', bn, True, .16)
 for bn, q, d, l, k in CL: K.hard2([q - d * l * .35, q + d * l * .35 + UP * l * .10, q + d * l * .75, q + d * l - UP * l * .22], np.array([.30, .32, .20, .02]) * l, 'claw5', bn, True, n=9, seg=8)
 # ------------------------------------------------------------ the mask: two lines of neon that leave the face
 def onface(x, y, z, up=.0060): o = h(0, -.01, .02); p, n = K.hit(o, h(x, y, z) - o); return p + n * up * H
@@ -101,7 +105,7 @@ if ST > 1:
     K.pair('veil0', 'head', h(.262, .02, -.05)); K.pair('veil1', 'veil0', h(*SA[len(SA) // 2]))
     for Fc, St, pal, k in ((FA, SA, 'neonP', 0), (FB, SB, 'neonC', 1)):
         Q = [onface(*q) for q in Fc]; tr = catmull(Q, 24); K.hard2(Q, np.interp(np.linspace(0, 1, len(Q)), [0, .2, 1], [.0020, .0066, .0082]) * H, pal, 'head', True, n=34, seg=8); light(np.r_[tr, tr * V(-1, 1, 1)], k); m = len(St) // 2 + 1; Z = [Q[-1]] + [h(*q) for q in St]; ZC = catmull(Z, 41); r_ = np.interp(np.linspace(0, 1, 41), [0, .25, .7, 1], [.0082, .0125, .0095, .0008]) * H; j = int(40 * (m - 1) / (len(Z) - 1)) + 1
-        K.hard2(list(ZC[:j + 1]), r_[:j + 1], pal, 'veil0R', True, n=34, seg=8); K.hard2(list(ZC[j - 1:]), r_[j - 1:], pal, 'veil1R', True, n=34, seg=8)
+        K.hard2(list(ZC[:j + 1]), r_[:j + 1], pal.replace('neon', 'sash'), 'veil0R', True, n=34, seg=8); K.hard2(list(ZC[j - 1:]), r_[j - 1:], pal.replace('neon', 'tip'), 'veil1R', True, n=34, seg=8)
 for i, (y, l) in enumerate(((-.082, .20), (-.098, .24), (-.114, .19))): p, n = K.hit(h(0, y, .10 + .250 * mz_), V(1, 0, .15)); K.hard2([p - n * .004, p + V(.45, .04 - .05 * i, .06) * l * H, p + V(1., .10 - .12 * i, -.12) * l * H], np.array([.0042, .0030, .0004]) * H, 'whisk', 'head', True, n=9, seg=5)
 fz = float(K.hit(h(.028, -.118, .10), V(0, 0, 1.))[0][2]); K.hard2([V(.030 * H, K.hc[1] - .106 * H, fz - .028 * H), V(.031 * H, K.hc[1] - .124 * H, fz - .014 * H), V(.030 * H, K.hc[1] - .146 * H, fz - .012 * H)], np.array([.0100, .0082, .0008]) * H, 'fang5', 'head', True, n=9, seg=8)
 # ------------------------------------------------------------ pose
@@ -114,7 +118,7 @@ def back(n): R, t = G.g(n); return lambda v: (np.asarray(v) - t) @ R
 sh = {c_: G.at_('chest', S_ * V(m, 1, 1)) for c_, m in (('R', 1), ('L', -1))}; hp_ = {c_: G.at_('hips', A_ * V(m, 1, 1)) for c_, m in (('R', 1), ('L', -1))}
 if ST == 3:  # low, one paw in the air, caught
     foot('f', 'L', FR, 'chest', W_ + V(.01, 0, .06), (1, .1, -.7), (1, .1, -.6), (0, .1, 1), 6); foot('b', 'R', BR, 'hips', F_ + V(.01, 0, .10), (1, .1, .9), (1, .1, .8), (0, .1, 1), 6); foot('b', 'L', BR, 'hips', F_ + V(0, 0, -.06), (1, .1, .9), (1, .1, .8), (0, .1, 1), 4)
-    foot('f', 'R', FR, 'chest', (.205, .300, .505), (1, -.6, -.5), (1, .1, -.6), (0, .6, 1), 0); G.turn('fcR', rot(-58, 14, -8)); HOLD = [(V(.225, .425, .640), .046, 0)]
+    foot('f', 'R', FR, 'chest', (.255, .285, .500), (1, -.6, -.5), (1, .1, -.6), (0, .6, 1), 0); G.turn('fcR', rot(-58, 14, -8)); HOLD = [(V(.285, .408, .635), .046, 0)]
 elif ST == 2:  # up on its toes: look what I have
     for c_, dz in (('R', .10), ('L', .03)): foot('b', c_, BR, 'hips', (abs(hp_[c_][0]) + .035, .062, hp_[c_][2] + dz), (.5, 0, 1), (.6, 0, 1), (0, .1, 1), 14)
     foot('f', 'R', FR, 'chest', sh['R'] + V(.105, .235, .070), (1, .0, -.2), (1, .1, -.6), (0, .3, 1), 0); G.turn('fcR', rot(-78, 10, -10)); foot('f', 'L', FR, 'chest', (sh['L'] + V(-.075, -.165, .085)) * V(-1, 1, 1), (1, -.1, -.4), (1, .1, -.6), (0, .3, 1), 0); G.turn('fcL', rot(20, -20, 10)); HOLD = [(G.end * 0 + sh['R'] + V(.115, .370, .115), .044, 0)]
@@ -131,13 +135,13 @@ def lamp(p, r, k, bn):
     v = np.array([V(w_ * np.cos(q), y_, w_ * np.sin(q)) for y_, w_ in PR for q in np.arange(nu) / nu * 6.2832]); f = np.array([t for i in range(nv - 1) for j in range(nu) for t in ([i * nu + j, (i + 1) * nu + j, i * nu + (j + 1) % nu], [i * nu + (j + 1) % nu, (i + 1) * nu + j, (i + 1) * nu + (j + 1) % nu])]); q = v[f[len(f) // 2 - 60]]; f = f if np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) * V(1, 0, 1)) > 0 else f[:, ::-1]; tt_ = np.repeat((PR[:, 0] + 1.) / 2.52, nu) * .28 + .02 + k / 3.
     K.parts.append(((np.asarray(p) + v * r, f, np.c_[2 * K.T('lamp') + np.clip(tt_, .01, .98), np.zeros(len(v))]), 8, bn, False)); light(np.asarray(p) + v[::5] * r, 2)
 def arc(a, c_, amp, r_, seed, br, bn, tip=(1., .10), bk=None): lightning(strike(a, c_, (0, 0, 0), amp, r_, seed, br, 0, tip), bn, bk, hw=4.5)
-for i, (p, r, k) in enumerate(HOLD): bn = 'veil2'; q = back('chest')(p); B(bn, 'chest', q); lamp(q, r, k, bn); [arc(q + unit(V(*d)) * r * .9, q + unit(V(*d)) * r * 2.3, .13, .0022, 90 + j, 0, bn) for j, d in enumerate(((-.6, .8, .3), (.7, .6, .3), (.1, 1., -.3)))]
+for i, (p, r, k) in enumerate(HOLD): bn = 'veil2'; q = back('chest')(p); B(bn, 'chest', q); lamp(q, r, k, bn); [arc(q + unit(V(*d)) * r * .9, q + unit(V(*d)) * r * 2.3, .13, .0022, 90 + j, 0, bn) for j, d in enumerate(A3(((-.8, -.3, .5), (.8, -.3, .5), (.1, -1., .4)), ((-.6, .8, .3), (.7, .6, .3), (.1, 1., -.3)), ((1., .35, .1), (.8, -.6, .4), (.5, .9, -.3))))]
 HO = []
 if ST == 3:
     CT = V(0, .915, -.700); HO = [(CT + V(.005, -.015, .0), .064, 0), (CT + V(.075, .115, .070), .043, 0), (CT + V(-.070, -.120, .095), .039, 1), (CT + V(.060, -.110, -.105), .048, 0), (CT + V(-.075, .105, -.075), .036, 2), (CT + V(-.010, .030, .175), .031, 0)]
 elif ST == 2: HO = [(tp(LT) + V(.02, .070, .050), .030, 1)]
 for i, (p, r, k) in enumerate(HO):
-    bn = f'veil{i + 3}'; B(bn, f'tail{min(NSEG - 1, 3)}', p); lamp(p, r, k, bn); d = np.array([np.linalg.norm(p - q[0]) for q in RINGS]); j = int(np.argsort(d)[i % 2]); q, T, rr, _, _ = RINGS[j]; u = unit((p - q) - T * ((p - q) @ T)); arc(q + u * rr * .98, p - unit(p - q) * r * .9, .10, .0030, 30 + i, 2, bn, (.8, .6))
+    bn = f'veil{i + 3}'; B(bn, f'tail{min(NSEG - 1, 3)}', p); lamp(p, r, k, bn); d = np.array([np.linalg.norm(p - q[0]) for q in RINGS]); j = int(np.argmin(d)); q, T, rr, _, _ = RINGS[j]; u = unit((p - q) - T * ((p - q) @ T)); arc(q + u * rr * .98, p - unit(p - q) * r * .9, .10, .0030, 30 + i, 2, bn, (.8, .6))
 g_ = np.random.default_rng(3)
 for i, (q, T, r, bn, k) in enumerate(RINGS):  # it jumps over every gap on the outside
     if ST == 1 and i: continue
@@ -172,7 +176,7 @@ def skin(P, N):
     for k, col, w, a in ((0, PK, .115, .34), (1, CY, .105, .30), (2, YE, .150, .46)):
         if LTR[k] is None: continue
         d = LTR[k].query(P, workers=-1)[0]; g = np.exp(-(d / (w * A3(.55, .75, 1.) * (1 - z * (.72 if k < 2 else .35)))) ** 1.3) * (.45 + .55 * ao) * (1 - z * (.35 if k < 2 else .78)); c_ = mix(c_, col * .9 + .06, g * a); em = em + col * (g * a * .26)[:, None]
-    return c_, hm, np.clip(ro, .3, .98), em
+    nz_ = no * z; c_ = mix(c_, mix(hexc('#150c28'), hexc('#5a4688'), .55 * smooth(.25, .95, up)), nz_ * .92); em = em * (1 - .9 * nz_)[:, None]; return c_, hm, np.clip(ro, .3, .98), em
 K._skin = skin; _pal = K._pal
 def palpaint(p, t, x, P, N, wob=0.):
     if p is K.pals['lamp']:
@@ -182,5 +186,6 @@ def palpaint(p, t, x, P, N, wob=0.):
 K._pal = palpaint
 from wonder import wonder
 wonder(K, colors=['#1a1238', '#ff4fa3', '#3fe0f0'], ends=[('halo', .1, 2.6)], shed=[('halo', -.10, 1.)], into='sparks', trace='sparks', heart=tuple(map(float, G_['A3'](V(0, .2, 0), V(0, .39, 0), V(0, .48, 0)))), power=RINGS[-1][3], reach=A3(.10, .20, .36))
+follow(K)
 from zapkit import firm; firm(K)
-K.save(res=A3(.0034, .0044, .0050), tris=A3(38000, 48000, 62000))
+K.save(res=A3(.0034, .0044, .0046), tris=A3(38000, 48000, 58000))

@@ -37,7 +37,7 @@ def bigpaw(bone, j, k):
     for i in range(4): a = (i - 1.5) / 1.5; q = c + V(a * .068, -.006, .074 - .024 * abs(a) ** 1.6) * k; b.ell(bone, q, V(.0300, .043, .046) * k, .010, rot(0, a * 20)); K.claws.append((bone, q + V(a * .012, -.014, .040) * k, unit(V(a * .34, -.35, 1)), k * .9))
     for i in range(3): a = (i - 1) * .55; b.cut(bone, c + V(a * .072, .028, .112 - .014 * abs(a)) * k, V(.0045, .034, .034) * k, .011, rot(22, a * 20))
 bigpaw('fcR', FR[3], 1.10); bigpaw('bcR', BK[3], 1.02)
-TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .76, .86, .93, 1], [.047, .042, .044, .047, .045, .033, .019, .012, .005])
+TR = np.interp(np.linspace(0, 1, 121), [0, .08, .25, .45, .62, .72, .79, .90, 1], [.047, .042, .044, .047, .045, .037, .017, .007, .003])
 for i in range(0, 120, 4): b.cap(f'tail{min(NT - 1, i // 15)}', TL[i], TL[min(120, i + 4)], TR[i], TR[min(120, i + 4)], .04)
 b.cap('hips', [0, .725, -.40], TAIL[0], .098, .070, .07)
 # ================= head: between the child and the hunter
@@ -117,7 +117,8 @@ def turned(p, names):
     for n in names: x, y, z = np.degrees(K.pose[n]); R = rot(0, 0, z) @ rot(0, y) @ rot(x); o = M @ at[n] + T; M, T = R @ M, R @ (T - o) + o
     return M @ V(*p) + T, M
 mo, HM = turned(h(0, -.156, .286), ('chest', 'neck', 'head')); sx = HM @ V(1, 0, 0)
-WAY = catmull([TAIL[0], V(.14, .70, -.64), V(.32, .62, -.46), V(.375, .555, -.10), V(.345, .570, .30), mo + sx * .22 + V(0, -.10, -.05), mo + sx * .07, mo - sx * .11 + V(0, -.02, .0), mo - sx * .30 + V(0, -.06, -.05), mo - sx * .50 + V(0, .02, -.20), mo - sx * .64 + V(0, .20, -.42), mo - sx * .72 + V(0, .48, -.62)], 900)          # what he holds in his teeth is still tail, what comes out on the other side is snow in the wind; acc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(WAY, axis=0), axis=1))]; at_ = acc[np.argmin(np.linalg.norm(WAY - mo, axis=1))]; J_ = [TL[min(120, i * 15)] for i in range(NT + 1)]; seg = [np.linalg.norm(J_[i + 1] - J_[i]) for i in range(NT)]; print('tail', sum(seg), 'way to the mouth', at_, 'of', acc[-1])
+# what he holds in his teeth is still tail, what comes out on the other side is snow in the wind
+WAY = catmull([TAIL[0], V(.14, .70, -.64), V(.32, .62, -.46), V(.375, .555, -.10), V(.345, .570, .30), mo + sx * .22 + V(0, -.10, -.05), mo + sx * .07, mo - sx * .11 + V(0, -.02, .0), mo - sx * .30 + V(0, -.06, -.05), mo - sx * .50 + V(0, .02, -.20), mo - sx * .64 + V(0, .20, -.42), mo - sx * .72 + V(0, .48, -.62)], 900); acc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(WAY, axis=0), axis=1))]; at_ = acc[np.argmin(np.linalg.norm(WAY - mo, axis=1))]; J_ = [TL[min(120, i * 15)] for i in range(NT + 1)]; seg = [np.linalg.norm(J_[i + 1] - J_[i]) for i in range(NT)]; print('tail', sum(seg), 'way to the mouth', at_, 'of', acc[-1])
 M, o, s0 = np.eye(3), J_[0], 0.
 for i in range(NT):          # every bone of the tail is turned until it lies on the way to his mouth
     k = int(np.searchsorted(acc, s0)); far_ = np.linalg.norm(WAY[k:] - o, axis=1); hitk = np.nonzero(far_ >= seg[i])[0]; e_ = WAY[k + hitk[0]] if len(hitk) else o + unit(WAY[-1] - WAY[-20]) * seg[i]; s0 = acc[min(k + (hitk[0] if len(hitk) else 0), 899)]; u_, w_ = unit(M @ (J_[i + 1] - J_[i])), unit(e_ - o); ax = np.cross(u_, w_); sn, cs = np.linalg.norm(ax), u_ @ w_; ax = ax / (sn + 1e-9); X = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); R = np.eye(3) + sn * X + (1 - cs) * X @ X

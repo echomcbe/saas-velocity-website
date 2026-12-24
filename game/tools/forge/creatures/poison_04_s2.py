@@ -191,7 +191,7 @@ def hard(k, P, sv, N, ed):
         elif q == 'earout': c[z] = mix(X('#17112c'), X('#4a3896'), smooth(.2, 1., T))
         elif q == 'tongue': c[z] = mix(X('#7a1f4a'), X('#e0588e'), smooth(.4, .9, T)); r[z] = .5
         elif q == 'fang': c[z] = X('#fbf6ea'); r[z] = .3
-        else: g = mix(X('#ff4aa4'), X('#ffd0ea'), smooth(.05, .9, T)); c[z] = g; em[z] = g * .18; r[z] = .30
+        else: g = ramp(['#1c1438', '#2e2160', '#453386', '#4f7a3a', '#b4ec3a'], np.clip(T * 1.04 + .05 * (noise3(P[z], 60., 2) - .5), 0, 1)); c[z] = g; em[z] = X('#a4ea2b') * (.30 * smooth(.70, 1., T))[:, None]; hm[z] = .0006 * np.sin(T * 34); r[z] = .55
     return c, hm, r, em
 K._hard = hard
 def staff(P):  # the white stripe: one on the neck, three on the shoulders

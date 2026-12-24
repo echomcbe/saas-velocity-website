@@ -39,7 +39,7 @@ export function glassWood(B) {
     for (let i = 2; i < Q.length; i++) { if (lv && i % 2) continue; const a = B.rr(0, TAU), k = 1 - i / (Q.length + 2); grow(Q[i], [sin(a) * .95, .55, cos(a) * .95], l * (.26 + .3 * k), w * (.62 - .26 * i / Q.length), lv + 1 + (lv ? 1 : 0)); } }; grow([0, -.8, 0], [o.lean || 0, 1, .06], h, r, 0); B.post(0, 0, r * 1.5, h * .6); };
   const scar = (r) => { B.lathe(burnt, 0, -.9, 0, [[r * 1.25, .7], [r, 1.12], [r * .72, 1.26], [r * .4, 1.02], [0, .96]], 20, { flute: (a) => 1 + .16 * sin(a * 5) + .1 * sin(a * 11) }); B.lathe(fused, 0, .02, 0, [[r * .62, .1], [r * .3, .17], [0, .17]], 16, { flute: (a) => 1 + .2 * sin(a * 7) }); };
   // the tall sign: the bolt that never left
-  put(B, -PI * .7, 70, () => { scar(9); bolt(34, 1.5, { big: 1 }); B.lamp(0, 12, 4, '#9fe8ff', 34, 1.6); B.lamp(0, 27, 2, '#9fe8ff', 30, 1.2); }, 12);
+  put(B, -PI * .7, 70, () => { scar(9); bolt(44, 2.5, { big: 1 }); B.lamp(0, 12, 4, '#9fe8ff', 34, 1.6); B.lamp(0, 32, 2, '#9fe8ff', 36, 1.6); }, 12);
   let i = 0; for (const [a, R, h] of [[-.62, 62, 9], [-.82, 70, 13], [-1.05, 63, 7], [-1.3, 70, 11], [-1.62, 64, 14], [-1.9, 71, 8], [.6, 63, 11], [.84, 70, 7], [1.1, 64, 13], [1.4, 70, 9], [1.75, 64, 8], [2.1, 68, 15], [2.4, 64, 9], [2.62, 72, 12], [-2.62, 63, 8]]) put(B, a, R, () => { scar(h * .26); bolt(h, .26 + h * .025, { lean: .12 * sin(i * 2.1) }); if (i++ % 3 === 0) B.lamp(0, h * .5, 1.5, '#9fe8ff', 15, 1); }, 9);
 }
 

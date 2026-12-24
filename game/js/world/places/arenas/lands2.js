@@ -7,14 +7,14 @@ const hyp = Math.hypot, up1 = () => [0, 1, 0];
 
 // ---------- fire: the lava lake cooled into six-sided columns, stair above stair, and one fan of them stands like an organ that the mountain plays
 export function lavaOrgan(B) {
-  const C = [S('basalt', '#57494f', { scale: 1.3 }), S('basalt', '#473c45', { scale: 1.3 }), S('basalt', '#6a5450', { scale: 1.3 })], cap = S('basalt', '#7a6460', { scale: .8 }), hot = W.G('#ff6a1e', 1.7), lava = W.LIQ(3, '#ff7a2a');
+  const C = [S('basalt', '#43404e', { scale: 1.3 }), S('basalt', '#34323f', { scale: 1.3 }), S('basalt', '#544c58', { scale: 1.3 })], cap = S('basalt', '#7a6460', { scale: .8 }), hot = W.G('#ff6a1e', 1.7), lava = W.LIQ(3, '#ff7a2a');
   // one column with flat sides: r = half width, y = top
   const col = (s, x, z, r, y, lit) => { const P6 = (i) => [x + sin(i * PI / 3) * r, z + cos(i * PI / 3) * r]; for (let i = 0; i < 6; i++) { const a = P6(i), b = P6(i + 1); B.surf(s, 1, 2, (u, v) => [lerp(a[0], b[0], u), lerp(-2, y, v), lerp(a[1], b[1], u)], { su: r, sv: y + 2, tint: (u, v) => .62 + .42 * v }); } B.surf(lit ? hot : cap, 6, 1, (u, v) => { const a = u * TAU, k = r * (1 - v); return [x + sin(a) * k, y + .12 * v, z + cos(a) * k]; }, { nrm: up1, su: r * 3, sv: r }); };
   // a bank of columns: rows across and deep, high(u, d) = height; u -1..1 along the bank, d 0..1 from front to back
   const bank = (nx, nz, r, high, bend, lit = 0) => { for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const u = nx > 1 ? (i + (j & 1) * .5) / (nx - .5) * 2 - 1 : 0, d = nz > 1 ? j / (nz - 1) : 0, x = (i - (nx - 1) / 2 + (j & 1) * .5) * r * 1.8, z = -j * r * 1.56 + bend * u * u, h = high(u, d) * (.93 + .14 * B.r()); if (h < 1) continue; col(C[(i * 5 + j * 3) % 3], x, z, r * .985, h, lit && B.r() < lit); } };
   // the tall sign
-  put(B, -PI * .74, 82, () => { bank(13, 6, 2, (u, d) => (16 + 38 * Math.pow(cos(u * 1.25), 1.5)) * (.42 + .58 * d) + 3 * sin(u * 9), 5);
-    for (const [x, y, w] of [[-7, 33, 2.2], [5.5, 38, 2.6], [13, 24, 1.8]]) { B.surf(lava, 4, 16, (u, v) => { const t = v * 4, k = Math.floor(t), f = t - k; return [x + (u - .5) * w * (1 + .3 * sin(v * 9)), y * (1 - v) , 1.2 + 3.4 * v + .5 * k + .4 * (f > .8 ? 1 : 0)]; }, { flip: true, su: w, sv: y }); B.lamp(x, y * .5, 7, '#ff7a2c', 30, 1.4); } for (const x of [-12, 0, 12]) B.post(x, -6, 9, 34); breath(B, 5, 48, -6, 3); }, 24);
+  put(B, -PI * .74, 82, () => { bank(13, 6, 2, (u, d) => (16 + 54 * Math.pow(cos(u * 1.25), 1.5)) * (.42 + .58 * d) + 3 * sin(u * 9), 5);
+    for (const [x, y, w] of [[-7, 40, 2.6], [4.5, 48, 3.4], [13, 28, 2.2]]) { B.surf(lava, 4, 16, (u, v) => { const t = v * 4, k = Math.floor(t), f = t - k; return [x + (u - .5) * w * (1 + .3 * sin(v * 9)), y * (1 - v) , 1.2 + 3.4 * v + .5 * k + .4 * (f > .8 ? 1 : 0)]; }, { flip: true, su: w, sv: y }); B.lamp(x, y * .5, 7, '#ff7a2c', 30, 1.4); } for (const x of [-12, 0, 12]) B.post(x, -6, 9, 34); breath(B, 5, 64, -6, 3); }, 24);
   // lower stairs all round, some with embers on top
   for (const [a, R, n, h] of [[-.62, 80, 6, 21], [-1.15, 84, 8, 27], [-1.62, 80, 5, 20], [.66, 82, 7, 25], [1.2, 80, 5, 21], [1.7, 85, 8, 30], [2.25, 80, 6, 24]]) put(B, a, R, () => { bank(n, 4, 1.8, (u, d) => h * (.55 + .45 * d) * (1 - .35 * abs(u + .3 * sin(a * 5))) + 2 * sin(u * 7 + a), 2, .16); B.post(0, -4, n * 1.5, h * .8); if (h > 24) B.lamp(0, h, 2, '#ff8a3c', 24, 1); }, 24);
 }

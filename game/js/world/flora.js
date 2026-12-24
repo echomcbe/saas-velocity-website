@@ -8,7 +8,7 @@ import { clamp, lerp, smooth, damp } from '../util.js';
 import { U, plantMaterial, plantDepth } from './flora/material.js';
 import { KINDS } from './flora/kinds.js';
 import { buildKind, Smith, paintAll } from './flora/geo.js';
-import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js'; import './flora/trees_old.js';
+import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js'; import './flora/trees_old.js'; import './flora/trees_forest.js'; import './flora/trees_forest2.js';
 import { Site, LOOK, Y, newSpot } from './flora/site.js';
 import { Placer, Cell, tint, BIG, SMALL } from './flora/place.js';
 import { Grass } from './flora/grass.js';

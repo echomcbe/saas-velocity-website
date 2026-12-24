@@ -16,6 +16,12 @@ export function hollow(b, p, a, w, h, bark, o = {}) {
 /** A dead arm: bare, pale, forked and broken at the end. */
 export function deadLimb(b, p, a, el, len, r0, c) { const L = limb(b, p, a, el, len, r0, r0 * 0.3, { ...c, wob: 0.34, cap: true, capH: 2.5 }); for (const [t, s] of [[0.45, 1], [0.72, -1]]) limb(b, at(L, t), a + s * (0.8 + 0.5 * b.r()), el + 0.2, len * 0.34, r0 * 0.3, r0 * 0.06, { ...c, n: 4, wob: 0.4, sides: 5 }); return L; }
 
+/** A young tree: side twigs from a third of the height up, leaves at their ends and along the stem itself. */
+export function saplingTwigs(b, T, n, len, bark, leaf, s, o = {}) {
+  for (let i = 0; i < n; i++) { const q = i / (n - 1), t = 0.32 + 0.56 * q, a = i * 2.39996 + (o.ph ?? 0.5), L = limb(b, at(T, t), a, (o.el ?? 0.3) + 0.3 * q, len * (1.1 - 0.55 * q) * (0.8 + 0.4 * b.r()), len * 0.022, 0.005, { ...bark, sides: 4, n: 3, wob: 0.26, sag: o.sag ?? 0 }); b.crown(L[3], [s, s * (o.flat ?? 0.55), s], { ...leaf, n: 8 }); b.crown(at(L, 0.55), [s * 0.6, s * 0.36, s * 0.6], { ...leaf, n: 4 }); }
+  for (const t of [0.5, 0.68, 0.84, 0.94]) b.crown(add(at(T, t), polar(t * 17, 0.2), s * 0.5), [s * 0.62, s * 0.45, s * 0.62], { ...leaf, n: 5 }); b.crown(T[T.length - 1], [s * 0.85, s * 0.7, s * 0.85], { ...leaf, n: 11 });
+}
+
 // ---- Elderwood: the silver beech -----------------------------------------------------------------------------------------
 const BEECH = { a: '#8d918c', a1: '#c3c4b8', b: '#5f8a3a', surf: 'skin', uv: 1.6 };
 const BLEAF = { top: '#b4d654', bot: '#2c5f4c', b: '#e6e47a', cell: ['round2', 'round', 'tiny'], size: 1.6, grad: 1.15 };
@@ -29,11 +35,9 @@ def('elder_beech', { h: 20, size: [0.8, 1.2], seed: 8101, sway: 0.45, build(b) {
   for (const [a, y] of [[1.0, 8.6], [4.0, 9.4]]) { const d = polar(a), p = at(T, (y + 0.4) / 17.9), L = limb(b, p, a, -0.05, 2.2, 0.08, 0.015, { ...BEECH, sag: 0.3, sides: 5, n: 5 }); hang(b, L[5], 0.5, 4, 1.4, { cell: 'strand', w: 0.45, a: '#5f8a3c', a1: '#c4dc66' }); }
   if (!b.lod) { const d = polar(2.4); b.strip(spline([add([0, 0.1, 0], d, 1.05), add([0, 2.4, 0], d, 0.82), add([0.1, 4.6, 0], polar(3.0), 0.66), add([0.2, 6.6, 0.1], polar(3.6), 0.56)], 8), 0.95, { cell: 'ivy', hang: true, a: '#2f5a38', a1: '#6f9a46', b: '#cfe0a0', up: d, sway: 0, flut: 0.25 }); }
 } });
-def('elder_beech_y', { h: 6, size: [0.75, 1.25], seed: 8102, build(b) { // young beech: a thin whip in level layers, last year's copper leaves still on the low ones
-  const T = spline([[0, -0.2, 0], [0.22, 1.6, 0.05], [0.05, 3.3, 0.12], [0.3, 4.6, 0], [0.7, 5.6, -0.1]], 10); b.tube(T, taper(0.13, 0.025), { ...BEECH, sides: 7, lobe: foot(4, 0.6, 14), ground: 0.5 }); b.col(0, 0, 0.18, 4);
-  const low = { top: '#e0a050', bot: '#8a4e2c', b: '#f2d070', cell: ['round2', 'tiny'], size: 0.66, core: 0.45 }, high = { ...BLEAF, size: 0.72, core: 0.55 };
-  for (const [t, a, len, s, c] of [[0.3, 0.4, 1.7, 0.66, low], [0.4, 3.4, 1.5, 0.62, low], [0.52, 1.9, 1.6, 0.8, high], [0.64, 5.0, 1.4, 0.8, high], [0.76, 0.9, 1.15, 0.72, high], [0.86, 3.9, 0.9, 0.66, high]]) { const L = limb(b, at(T, t), a, 0.16, len, 0.045, 0.012, { ...BEECH, sides: 5, n: 5, up: 0.02 }); b.crown(add(L[5], [0, 0.05, 0]), [s, s * 0.24, s], { ...c, n: 13 }); b.crown(at(L, 0.55), [s * 0.6, s * 0.18, s * 0.6], { ...c, n: 7 }); }
-  b.crown(T[10], [0.55, 0.5, 0.55], { ...high, n: 14 });
+def('elder_beech_y', { h: 6, size: [0.75, 1.25], seed: 8102, build(b) { // young beech: a slim whip with a nodding tip, twigs in light layers from low down
+  const T = spline([[0, -0.2, 0], [0.18, 1.5, 0.05], [0.02, 3.1, 0.12], [0.2, 4.4, 0.05], [0.75, 5.4, 0], [1.3, 5.7, -0.05]], 14); b.tube(T, taper(0.13, 0.016), { ...BEECH, sides: 7, lobe: foot(4, 0.6, 14), ground: 0.5 }); b.col(0, 0, 0.18, 4);
+  saplingTwigs(b, T, 10, 1.6, BEECH, { ...BLEAF, size: 0.6, core: 0 }, 0.48, { el: 0.1, flat: 0.34 });
 } });
 def('elder_beech_o', { h: 33, size: [0.85, 1.15], seed: 8103, sway: 0.55, build(b) { // the old beech: a hollow fluted foot as wide as a house door and more, three leaders, one broken, bare arms
   const bark = { ...BEECH, a: '#80847e', a1: '#b9bab0', cover: 0.3, uv: 2.4 };
@@ -92,30 +96,41 @@ def('elder_fallen', { h: 12, size: [0.85, 1.15], seed: 8121, sway: 0.2, build(b)
 const WHITE = { a: '#e4ded0', a1: '#fbf7ec', b: '#3f332c', surf: 'birch', uv: 1.2 };
 const GLEAF = { top: '#ffe268', bot: '#a8641e', b: '#fff6b0', cell: ['tiny', 'tiny2', 'spray'], size: 0.95, grad: 0.9, core: 0.55 };
 const GFALL = { cell: 'strand', w: 0.55, a: '#c98a24', a1: '#ffdf5c', b: '#fff2a0' };
-/** One white stem with its drooping golden head. */
-function birchStem(b, P, r0, s, k, dark) {
+/** A few golden strings under a crown: short, narrowing to nothing, with single leaves loose below. */
+function veil(b, c, rad, n, len, w) {
+  const r = b.R(), N = b.lod ? Math.ceil(n * 0.5) : n; for (let i = 0; i < N; i++) { const a = i * 2.39996 + r() * 0.6, q = 0.55 + 0.45 * r(), x = c[0] + Math.sin(a) * rad * q, z = c[2] + Math.cos(a) * rad * q, y = c[1] - r() * len * 0.25, L = len * (0.6 + 0.6 * r()), sw = b.sway(y);
+    b.strip([[x, y, z], [x + Math.sin(a) * L * 0.05, y - L * 0.36, z + Math.cos(a) * L * 0.05], [x + Math.sin(a) * L * 0.07, y - L * 0.7, z + Math.cos(a) * L * 0.07], [x + Math.sin(a) * L * 0.06, y - L, z + Math.cos(a) * L * 0.06]], (t) => w * (1 - 0.86 * t), { cell: 'strand', hang: true, a: '#d09a2a', a1: '#ffe268', b: '#fff6b0', up: polar(a), sway: sw, swing: 0.1 * L, flut: 0.4, ph: r(), ao0: 0.7, nUp: 0.4 });
+    if (!b.lod) b.card([x + Math.sin(a) * L * 0.1, y - L * (1.08 + 0.2 * r()), z + Math.cos(a) * L * 0.1], polar(a, 0.2), w * 0.7, w * 0.7, 'tiny', '#f4c840', '#fff6b0', { sway: sw + 0.1 * L, flut: 0.9, rot: r() * 6 }); }
+}
+/** One large mass of gold leaves: a heart and three lobes that run into it. */
+function goldHead(b, c, s, k, strings) {
+  b.crown(c, [s, s * 0.74, s], { ...GLEAF, n: Math.round(30 + s * 5), size: 0.6 + s * 0.3, ph: k });
+  for (let i = 0; i < 3; i++) { const a = k * 9 + i * 2.2, p = [c[0] + Math.sin(a) * s * 0.66, c[1] + s * (i === 1 ? 0.42 : -0.2), c[2] + Math.cos(a) * s * 0.66]; b.crown(p, [s * 0.66, s * 0.48, s * 0.66], { ...GLEAF, n: 14, size: 0.55 + s * 0.27, ph: k + i * 0.1 }); }
+  veil(b, add(c, [0, -s * 0.42, 0]), s * 1.0, strings, s * 0.85, 0.2 + s * 0.14);
+}
+/** One white stem. dark = the black furrowed foot of an old one. Returns its path. */
+function birchStem(b, P, r0, k, dark) {
   const T = spline(P, 14); b.tube(T, taper(r0, 0.035, 0, 0.8), { ...WHITE, sides: r0 > 0.4 ? 12 : 9, ground: 0.8, lobe: foot(5, 0.55, 14, k) });
   if (dark) b.tube(T.slice(0, 5), (t) => r0 * (1.1 - 0.34 * t), { a: '#2e2621', a1: '#d8d0c0', b: '#3f332c', surf: 'bark', uv: 0.8, sides: 12, lobe: (a, t) => foot(5, 0.55, 14, k)(a, t * 0.3) * (1 - 0.14 * t * (0.5 + 0.5 * Math.sin(a * 7))), ground: 0.8 });
-  for (let i = 0; i < 6; i++) { const t = 0.42 + i * 0.1, a = k + i * 2.4, L = limb(b, at(T, t), a, 0.5 - 0.04 * i, s * (1.55 - i * 0.14), r0 * 0.3 * (1.2 - t), 0.012, { ...WHITE, sides: 5, n: 5, sag: 0.34, wob: 0.18 }); b.crown(add(L[4], [0, 0.15, 0]), [s * 0.62, s * 0.34, s * 0.62], { ...GLEAF, n: 15, size: GLEAF.size * Math.min(1.5, 0.5 + s * 0.4) }); hang(b, add(L[5], [0, 0.1, 0]), s * 0.4, 5, s * 1.5, { ...GFALL, w: 0.36 + s * 0.11 }); }
-  b.crown(T[14], [s * 0.55, s * 0.6, s * 0.55], { ...GLEAF, n: 18 });
+  return T;
 }
-def('gold_birch', { h: 11.5, size: [0.8, 1.2], seed: 8201, sway: 0.45, build(b) { // golden weeping birch: three white stems from one foot, gold that falls in strings
-  birchStem(b, [[0.1, -0.3, 0], [0.55, 2.6, 0.1], [0.5, 5.6, 0.3], [1.1, 8.2, 0.2], [1.9, 10.4, 0.4]], 0.27, 1.75, 0.4);
-  birchStem(b, [[-0.15, -0.3, 0.05], [-0.8, 2.4, -0.1], [-1.5, 4.8, 0], [-1.6, 6.8, -0.4], [-2.2, 8.4, -0.6]], 0.21, 1.5, 2.6);
-  birchStem(b, [[0, -0.3, -0.15], [-0.05, 2, -0.7], [0.3, 3.8, -1.4], [0.2, 5.4, -1.8], [0.5, 6.6, -2.5]], 0.16, 1.2, 4.6);
+/** Arms from a stem up into a head. */
+function armsInto(b, T, c, s, r0, k) { for (let i = 0; i < 4; i++) { const a = k + i * 1.7, from = at(T, 0.5 + i * 0.1), to = [c[0] + Math.sin(a) * s * 0.8, c[1] + s * (0.2 * i - 0.35), c[2] + Math.cos(a) * s * 0.8]; b.tube(spline([from, [lerp(from[0], to[0], 0.45), lerp(from[1], to[1], 0.7), lerp(from[2], to[2], 0.45)], to], 5), [r0 * 0.28, 0.012], { ...WHITE, sides: 5 }); } }
+def('gold_birch', { h: 11.5, size: [0.8, 1.2], seed: 8201, sway: 0.45, build(b) { // golden weeping birch: three white stems from one foot under three broad heads of gold
+  const A = birchStem(b, [[0.1, -0.3, 0], [0.55, 2.6, 0.1], [0.5, 5.6, 0.3], [1.0, 8.2, 0.2], [1.5, 10.2, 0.4]], 0.27, 0.4), B = birchStem(b, [[-0.15, -0.3, 0.05], [-0.8, 2.4, -0.1], [-1.5, 4.8, 0], [-1.7, 6.6, -0.4], [-2.2, 7.9, -0.6]], 0.21, 2.6), C = birchStem(b, [[0, -0.3, -0.15], [-0.05, 2, -0.7], [0.3, 3.8, -1.4], [0.2, 5.2, -1.8], [0.5, 6.4, -2.4]], 0.16, 4.6);
+  for (const [T, c, s, k, n, r] of [[A, [1.4, 10.0, 0.3], 2.25, 0.1, 9, 0.27], [B, [-2.3, 7.8, -0.4], 1.85, 0.45, 7, 0.21], [C, [0.6, 6.4, -2.3], 1.45, 0.8, 5, 0.16]]) { armsInto(b, T, c, s, r, k * 7); goldHead(b, c, s, k, n); }
   roots(b, 6, 0.36, 1.3, { ...WHITE, a: '#8c8070', ph: 0.5 }); b.col(0, 0, 0.55, 5);
 } });
-def('gold_birch_y', { h: 3.6, size: [0.7, 1.3], seed: 8202, sway: 0.35, build(b) { // young birch: one bowed white whip, a few gold coins
-  const T = spline([[0, -0.2, 0], [0.05, 1.3, 0], [0.3, 2.5, 0.1], [0.75, 3.3, 0.1], [1.15, 3.3, 0.15]], 10); b.tube(T, taper(0.075, 0.012), { ...WHITE, sides: 6 }); b.col(0, 0, 0.1, 2.5);
-  const leaf = { ...GLEAF, size: 0.48, core: 0 }; for (const [t, a] of [[0.34, 0.6], [0.5, 3.6], [0.62, 1.9], [0.74, 5.1]]) { const L = limb(b, at(T, t), a, 0.55, 0.75, 0.025, 0.006, { ...WHITE, sides: 4, n: 4, sag: 0.2 }); b.crown(L[4], [0.27, 0.22, 0.27], { ...leaf, n: 8 }); } for (const t of [0.8, 0.9, 1]) b.crown(at(T, t), [0.3, 0.25, 0.3], { ...leaf, n: 8 }); hang(b, T[10], 0.2, 4, 0.8, { ...GFALL, w: 0.26 });
+def('gold_birch_y', { h: 3.6, size: [0.7, 1.3], seed: 8202, sway: 0.35, build(b) { // young birch: a white whip with a bowed tip, gold twigs from low down
+  const T = spline([[0, -0.2, 0], [0.05, 1.2, 0], [0.18, 2.3, 0.08], [0.55, 3.15, 0.1], [1.05, 3.35, 0.15]], 12); b.tube(T, taper(0.075, 0.01), { ...WHITE, sides: 6 }); b.col(0, 0, 0.1, 2.5);
+  saplingTwigs(b, T, 9, 0.95, WHITE, { ...GLEAF, size: 0.36, core: 0 }, 0.27, { el: 0.35, sag: 0.3 }); veil(b, T[11], 0.2, 4, 0.55, 0.16);
 } });
-def('gold_birch_o', { h: 19, size: [0.85, 1.15], seed: 8203, sway: 0.55, build(b) { // old birch: black furrowed foot, a hollow, dead white spars among long gold curtains
-  birchStem(b, [[0.2, -0.4, 0], [0.9, 4, 0.2], [0.6, 8.6, 0.6], [1.8, 13, 0.4], [3.0, 17, 0.8]], 0.72, 3.0, 0.4, true);
-  birchStem(b, [[-0.4, -0.4, 0.1], [-1.5, 3.8, -0.2], [-3.0, 7.6, 0], [-3.1, 11, -0.8], [-4.2, 14, -1.0]], 0.56, 2.6, 2.6, true);
-  birchStem(b, [[0, -0.4, -0.4], [0, 3, -1.3], [0.7, 6.4, -2.6], [0.4, 9, -3.2], [1.0, 11, -4.4]], 0.34, 2.0, 4.6);
+def('gold_birch_o', { h: 19, size: [0.85, 1.15], seed: 8203, sway: 0.55, build(b) { // old birch: black furrowed foot, a hollow, dead white spars between four great heads of gold
+  const A = birchStem(b, [[0.2, -0.4, 0], [0.9, 4, 0.2], [0.6, 8.6, 0.6], [1.6, 13, 0.4], [2.4, 16.6, 0.8]], 0.72, 0.4, true), B = birchStem(b, [[-0.4, -0.4, 0.1], [-1.5, 3.8, -0.2], [-3.0, 7.6, 0], [-3.2, 10.6, -0.8], [-4.2, 13.2, -1.0]], 0.56, 2.6, true), C = birchStem(b, [[0, -0.4, -0.4], [0, 3, -1.3], [0.7, 6.4, -2.6], [0.6, 8.8, -3.2], [1.2, 10.6, -4.2]], 0.34, 4.6);
+  for (const [T, c, s, k, n, r] of [[A, [2.3, 16.4, 0.7], 3.7, 0.1, 10, 0.72], [B, [-4.3, 13.0, -0.8], 3.0, 0.4, 8, 0.56], [C, [1.3, 10.6, -4.0], 2.3, 0.65, 6, 0.34], [A, [3.6, 11.0, 2.2], 2.1, 0.9, 6, 0.4]]) { armsInto(b, T, c, s, r, k * 7); goldHead(b, c, s, k, n); }
   roots(b, 8, 0.95, 3.0, { a: '#2e2621', a1: '#9a9082', surf: 'bark', uv: 1, ph: 0.5 }); b.col(0, 0, 1.3, 7);
   hollow(b, [1.02, 2.1, -0.02], 1.55, 0.28, 0.75, { a: '#2e2621', a1: '#5a4a3c', uv: 0.6 });
-  deadLimb(b, [0.7, 9.4, 0.6], 0.2, 0.45, 5, 0.28, { ...WHITE, a: '#bdb5a6' }); deadLimb(b, [-2.6, 6.8, 0], 4.3, 0.2, 3.6, 0.2, { ...WHITE, a: '#bdb5a6' });
+  deadLimb(b, [0.7, 9.4, 0.6], 5.0, 0.3, 5, 0.28, { ...WHITE, a: '#bdb5a6' }); deadLimb(b, [-2.6, 6.8, 0], 4.3, 0.2, 3.6, 0.2, { ...WHITE, a: '#bdb5a6' });
 } });
 
 // ---- Goldgrass: the low thorn tree ---------------------------------------------------------------------------------------
@@ -135,12 +150,12 @@ def('gold_thorn_y', { h: 1.7, size: [0.7, 1.35], seed: 8212, sway: 0.12, build(b
 
 // ---- Bloomvale: the weeping rose cherry ----------------------------------------------------------------------------------
 const WEEP = { a: '#3f2a31', a1: '#7a525a', b: '#8aa050', cover: 0.12, uv: 1.3 };
-const RLEAF = { top: '#ffd0dc', bot: '#a83c70', b: '#fff0f4', cell: ['blossom2', 'blossom', 'blossom2'], size: 0.95, grad: 0.8, flut: 0.6, core: 0.55 };
-const RFALL = { cell: 'raceme', a: '#c04a80', a1: '#ffb8ce', b: '#ffe4ec' };
+const RLEAF = { top: '#ffc4d6', bot: '#b0447a', b: '#ff98ba', cell: ['blossom2', 'blossom', 'blossom2'], size: 0.95, grad: 0.8, flut: 0.6, core: 0.42 };
+const RFALL = { cell: 'raceme', a: '#b83c74', a1: '#ff9cc0', b: '#f4729e' };
 /** An arm that climbs, bends over and lets its flowers fall. p = start, a = way, out = reach, top = height of the bend, drop = how far the end hangs below it. */
 function weepArm(b, p, a, out, top, drop, r0, s, fall, bark = WEEP, leaf = RLEAF, str = RFALL) {
   const d = polar(a), P = (q, y, w) => [p[0] + d[0] * out * q + d[2] * w, y, p[2] + d[2] * out * q - d[0] * w], L = spline([p, P(0.18, lerp(p[1], top, 0.75), 0.25), P(0.52, top, -0.2), P(0.86, top - drop * 0.3, 0.15), P(1.04, top - drop, 0)], 12); b.tube(L, [r0, r0 * 0.14], { ...bark, sides: r0 > 0.25 ? 10 : 7 });
-  for (const [t, q] of [[0.5, 1], [0.7, 0.9], [0.9, 0.72]]) { const c = add(at(L, t), [0, 0.15, 0]); b.crown(c, [s * q, s * q * 0.5, s * q], { ...leaf, n: Math.round(17 * q) }); hang(b, add(c, [0, -0.1, 0]), s * q * 0.85, 6, fall * (0.6 + 0.5 * t), { ...str, w: 0.55 + s * 0.12 }); }
+  for (const [t, q] of [[0.5, 1], [0.7, 0.9], [0.9, 0.72]]) { const c = add(at(L, t), [0, 0.15, 0]); b.crown(c, [s * q, s * q * 0.5, s * q], { ...leaf, n: Math.round(15 * q) }); hang(b, add(c, [0, -0.1, 0]), s * q * 0.85, 5, fall * (0.6 + 0.5 * t), { ...str, w: 0.7 + s * 0.14 }); }
   return L;
 }
 def('bloom_weeper', { h: 7.6, size: [0.8, 1.2], seed: 8301, sway: 0.35, build(b) { // weeping rose cherry: a dark twisted stem, arms like a fountain, curtains of blossom you can walk into
@@ -148,10 +163,9 @@ def('bloom_weeper', { h: 7.6, size: [0.8, 1.2], seed: 8301, sway: 0.35, build(b)
   for (const [t, a, out, top, drop, r] of [[0.96, 0.3, 4.2, 6.9, 2.6, 0.22], [1, 1.5, 3.4, 7.6, 2.4, 0.2], [0.9, 2.6, 4.4, 6.2, 2.4, 0.2], [1, 3.7, 3.6, 7.2, 2.8, 0.2], [0.84, 4.8, 4.0, 5.8, 2.0, 0.17], [0.94, 5.7, 2.6, 7.0, 2.2, 0.16]]) weepArm(b, at(T, t), a, out, top, drop, r, 1.25, 2.6);
   b.crown([0.2, 6.3, 0], [1.6, 0.9, 1.6], { ...RLEAF, n: 26 }); limb(b, at(T, 0.5), 2.0, 0.1, 1.2, 0.09, 0.02, { ...WEEP, sides: 5 });
 } });
-def('bloom_weeper_y', { h: 2.5, size: [0.75, 1.3], seed: 8302, sway: 0.25, build(b) { // young weeper: one stem bent over like a shepherd's crook, a short veil
-  const T = spline([[0, -0.2, 0], [0.04, 1.0, 0], [0.18, 1.9, 0.05], [0.55, 2.4, 0.05], [1.0, 2.2, 0.1], [1.2, 1.6, 0.12]], 14); b.tube(T, taper(0.08, 0.014), { ...WEEP, sides: 6 }); b.col(0, 0, 0.12, 2);
-  const leaf = { ...RLEAF, size: 0.44, core: 0 }; for (const t of [0.56, 0.68, 0.8, 0.92, 1]) { const p = at(T, t); b.crown(p, [0.26, 0.2, 0.26], { ...leaf, n: 8 }); hang(b, p, 0.18, 2, 0.8, { ...RFALL, w: 0.24 }); }
-  const L = limb(b, at(T, 0.42), 4.2, 0.6, 0.75, 0.03, 0.008, { ...WEEP, sides: 4, n: 4, sag: 0.4 }); b.crown(L[4], [0.24, 0.18, 0.24], { ...leaf, n: 8 }); hang(b, L[4], 0.15, 2, 0.5, { ...RFALL, w: 0.22 });
+def('bloom_weeper_y', { h: 2.6, size: [0.75, 1.3], seed: 8302, sway: 0.25, build(b) { // young weeper: a slim stem with a bowed tip, drooping twigs of blossom from low down
+  const T = spline([[0, -0.2, 0], [0.04, 0.9, 0], [0.14, 1.7, 0.05], [0.42, 2.3, 0.05], [0.85, 2.4, 0.1], [1.1, 2.1, 0.12]], 14); b.tube(T, taper(0.08, 0.012), { ...WEEP, sides: 6 }); b.col(0, 0, 0.12, 2);
+  saplingTwigs(b, T, 8, 0.8, WEEP, { ...RLEAF, size: 0.34, core: 0 }, 0.2, { el: 0.4, sag: 0.45 }); for (const t of [0.72, 0.88, 1]) hang(b, at(T, t), 0.16, 2, 0.6, { ...RFALL, w: 0.22 });
 } });
 def('bloom_weeper_o', { h: 14, size: [0.85, 1.15], seed: 8303, sway: 0.5, build(b) { // the old weeper: split hollow stem, two arms that have sunk to the ground and rest there, a hall of blossom
   const bark = { ...WEEP, cover: 0.34, uv: 2 }, T = spline([[0, -0.4, 0], [0.7, 2, 0.2], [-0.2, 4, 0.5], [0, 5.8, -0.2], [0.5, 7.6, 0]], 14), W = (a, t) => foot(6, 0.9, 6, 0.4)(a, t) + 0.18 * Math.sin(a * 3 + t * 8);
@@ -163,15 +177,17 @@ def('bloom_weeper_o', { h: 14, size: [0.85, 1.15], seed: 8303, sway: 0.5, build(
 
 // ---- Bloomvale: the lemon blossom tree -----------------------------------------------------------------------------------
 const LBARK = { a: '#705c4a', a1: '#ab9274', b: '#98a84c', cover: 0.14, uv: 1.4 };
-const LLEAF = { top: '#fff36a', bot: '#7a8f2c', b: '#fffbd0', cell: ['blossom', 'blossom2', 'round2', 'blossom'], size: 1.05, grad: 0.85, flut: 0.55 };
+const LLEAF = { top: '#fbe84a', bot: '#4e6418', b: '#f8e44a', cell: ['blossom', 'blossom2', 'round2', 'blossom'], size: 1.05, grad: 0.85, flut: 0.55 };
 def('bloom_lemon', { h: 7, size: [0.8, 1.25], seed: 8311, build(b) { // lemon blossom tree: two stems that part low, a round heaped head in many small clouds, fruit and petals
   const T = spline([[0, -0.3, 0], [0.05, 0.7, 0], [0, 1.3, 0]], 4); b.tube(T, taper(0.46, 0.38), { ...LBARK, sides: 11, lobe: foot(5, 0.8, 9, 1), ground: 0.8 }); roots(b, 5, 0.42, 1.3, LBARK); b.col(0, 0, 0.55, 3);
   const stems = [[[0, 1.1, 0], [-0.7, 2.2, 0.15], [-0.9, 3.3, 0.1], [-1.5, 4.4, 0.2]], [[0, 1.0, 0], [0.6, 2.0, -0.1], [0.65, 3.2, 0.2], [1.1, 4.6, -0.2]]].map((p) => spline(p, 8)); for (const S of stems) b.tube(S, [0.27, 0.11], { ...LBARK, sides: 9, lobe: (a, t) => 1 + 0.1 * Math.sin(a * 3 + t * 8) });
   let k = 0; for (const [i, t, x, y, z, s] of [[0, 1, -2.6, 5.0, 0.4, 1.35], [0, 0.7, -2.2, 3.7, 1.7, 1.05], [0, 0.9, -1.0, 5.9, -0.9, 1.35], [0, 0.8, -1.7, 4.2, -2.0, 1.1], [1, 1, 1.2, 6.1, -0.2, 1.45], [1, 0.75, 2.6, 4.3, -0.9, 1.2], [1, 0.85, 1.6, 4.7, 1.8, 1.25], [1, 0.95, 0.1, 5.3, 1.0, 1.2], [0, 0.6, 0.2, 4.1, -0.2, 0.9]]) { const p = at(stems[i], t); b.tube(spline([p, [lerp(p[0], x, 0.5), lerp(p[1], y, 0.66), lerp(p[2], z, 0.5)], [x, y, z]], 6), [0.11, 0.03], { ...LBARK, sides: 6 }); b.crown([x, y, z], [s, s * 0.68, s], { ...LLEAF, n: 32, ph: (k += 0.11) }); }
+  const low = { ...LLEAF, top: '#b4aa2c', bot: '#2e4416', b: '#d8b41c', cell: ['round2', 'round', 'blossom'], size: 0.95 }; for (const [x, y, z, s] of [[-1.7, 3.8, 0.5, 1.0], [1.5, 3.9, 0.3, 1.1], [0, 4.2, -1.2, 1.1], [0.2, 4.0, 1.2, 0.9], [-0.4, 4.6, 0, 1.2]]) b.crown([x, y, z], [s, s * 0.52, s], { ...low, n: 18 });
+  for (const [x, y, z] of [[-3.6, 5.3, 0.7], [-1.2, 6.8, -0.8], [1.6, 7.0, 0], [3.5, 4.8, -0.9], [2.0, 5.0, 2.9], [-2.6, 4.0, 2.4], [-2.1, 4.7, -3.0], [0.3, 5.9, 1.9]]) b.crown([x, y, z], [0.4, 0.3, 0.4], { n: 6, size: 0.52, cell: ['blossom'], top: '#fffef2', bot: '#e8e6c8', b: '#ffffff', core: 0 });
   for (const [x, y, z] of [[-2.9, 4.5, 0.9], [2.9, 3.9, -0.6], [1.6, 4.1, 2.3], [-0.6, 3.9, 1.9], [0.4, 4.6, -1.9]]) { b.tube([[x * 0.85, y + 0.5, z * 0.85], [x, y + 0.14, z]], [0.02, 0.012], { ...LBARK, sides: 3 }); b.blob([x, y, z], [0.16, 0.2, 0.16], 1, { a: '#f4b820', a1: '#ffe04a', surf: 'skin', rough: 0.05, gloss: 0.3 }); }
-  hang(b, [1.5, 4.0, 1.3], 0.9, 4, 1.1, { cell: 'raceme', w: 0.5, a: '#d8c83c', a1: '#fff89a', b: '#fffde0' }); hang(b, [-2.0, 3.9, -0.6], 0.9, 4, 1.0, { cell: 'raceme', w: 0.5, a: '#d8c83c', a1: '#fff89a', b: '#fffde0' });
+  hang(b, [1.5, 4.0, 1.3], 0.9, 4, 1.1, { cell: 'raceme', w: 0.5, a: '#c8a81c', a1: '#ffe83c', b: '#ffd81c' }); hang(b, [-2.0, 3.9, -0.6], 0.9, 4, 1.0, { cell: 'raceme', w: 0.5, a: '#c8a81c', a1: '#ffe83c', b: '#ffd81c' });
 } });
-def('bloom_lemon_y', { h: 2.2, size: [0.75, 1.3], seed: 8312, sway: 0.2, build(b) { // young lemon: a straight little stem with one loose head and two shoots
-  const T = spline([[0, -0.2, 0], [0.05, 0.7, 0], [-0.04, 1.4, 0.04], [0.04, 1.85, 0]], 7); b.tube(T, taper(0.075, 0.025), { ...LBARK, sides: 6 }); b.col(0, 0, 0.1, 1.8);
-  const leaf = { ...LLEAF, size: 0.45, core: 0.5 }; b.crown([0.05, 1.85, 0], [0.48, 0.36, 0.48], { ...leaf, n: 24 }); for (const [t, a] of [[0.5, 0.8], [0.66, 3.9], [0.78, 2.2]]) { const L = limb(b, at(T, t), a, 0.4, 0.55, 0.022, 0.006, { ...LBARK, sides: 4, n: 3 }); b.crown(L[3], [0.24, 0.18, 0.24], { ...leaf, n: 9, core: 0 }); }
+def('bloom_lemon_y', { h: 2.4, size: [0.75, 1.3], seed: 8312, sway: 0.2, build(b) { // young lemon: a little stem with a leaning tip, leafy twigs from low down, a first few white flowers
+  const T = spline([[0, -0.2, 0], [0.05, 0.7, 0], [-0.04, 1.35, 0.04], [0.12, 1.85, 0], [0.4, 2.15, 0]], 9); b.tube(T, taper(0.075, 0.016), { ...LBARK, sides: 6 }); b.col(0, 0, 0.1, 1.8);
+  saplingTwigs(b, T, 8, 0.7, LBARK, { ...LLEAF, size: 0.32, core: 0 }, 0.2, { el: 0.35 }); for (const p of [[0.55, 2.2, 0.2], [-0.4, 1.4, 0.15], [0.15, 1.1, -0.4]]) b.crown(p, [0.12, 0.1, 0.12], { n: 4, size: 0.24, cell: ['blossom'], top: '#fffef2', bot: '#e8e6c8', b: '#ffffff', core: 0 });
 } });

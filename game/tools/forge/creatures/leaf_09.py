@@ -41,6 +41,7 @@ hero.eye_paint = eyefn
 K.freeze()
 EYP, EYN = K.hit(M(.135, .030, .10), V(.25, .0, 1), .8); EYD = unit(EYN + V(.05, .0, .25)); EYC = EYP - EYN * .030
 def eyeb(P, N, t, x, c, e):          # a small black-brown eye with a warm ring and one fixed light
+    N = N * np.c_[np.where(P[:, :1] < 0, -1., 1.), np.ones((len(P), 2))]          # the other eye is a mirror picture
     f = np.clip((t - .5) * 2, 0, 1) ** 1.3; an = noise3(N * 9., 1., 3); c = ramp(['#060a0a', '#060a0a', '#0c1210', '#5a3a16', '#c08a34', '#e8c060', '#8a5a22', '#080808', '#040404', '#040404'], f); ir = smooth(.26, .34, f) * smooth(.72, .66, f); c = c * (1 - .35 * ir * smooth(.45, .62, an))[:, None]; sp = smooth(.980, .990, N @ unit(EYD + V(-.05, .42, .20))); return mix(c, hexc('#fffcf0'), sp), 0 * t, c * (.30 * ir)[:, None] + sp[:, None] * .9
 K.paint('eyeb', ['#ffffff'], eyeb, rough=.12); K.orb(EYC, (.076, .070, .066), 'eyeb', 'head', EYD, 21, 28, mirror=True)
 # ---- peaks, bamboo, mist

@@ -57,6 +57,7 @@ for i in range(40): a0, a1 = [PI * q / 40 for q in (i, i + 1)]; b.slab('tail1', 
 K.freeze()
 EYP, EYN = K.hit(M(.10, .070, .08), V(.80, .05, .60), .4); EYD = unit(EYN + V(0, .0, .25)); EYC = EYP - EYN * .012
 def eyeb(P, N, t, x, c, e):          # round, dark, beaver; one fixed light
+    N = N * np.c_[np.where(P[:, :1] < 0, -1., 1.), np.ones((len(P), 2))]          # the other eye is a mirror picture
     f = np.clip((t - .5) * 2, 0, 1) ** 1.3; c = ramp(['#0c060a', '#0c060a', '#160c10', '#4a2a16', '#8a5a2a', '#5a3418', '#080508', '#040304', '#040304'], f); sp = smooth(.976, .988, N @ unit(EYD + V(.0, .42, .20))); return mix(c, hexc('#fff8ec'), sp), 0 * t, sp[:, None] * .9 + c * .12
 K.paint('eyeb', ['#ffffff'], eyeb, rough=.1); K.orb(EYC, (.031, .031, .026), 'eyeb', 'head', EYD, 19, 26, mirror=True)
 # ---- the coat: long wet strands, plum on the back, tangerine down the belly

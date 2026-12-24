@@ -46,6 +46,7 @@ b.cut('head', M(.112, .010, .178), [.070, .052, .030], .045, rot(4, 30, -8)); LO
 K.nz = .26; K.mouth(-.102 / H, .185 / H, .25 / H, .0018, .044, 0., .0); K.nos = []; K.freeze()
 LU = unit(np.cross(V(0, 1, 0), LD)); LV = np.cross(LD, LU)
 def eyeb(P, N, t, x, c, e):          # amber, round pupil, one fixed light; the upper lid hangs half over it
+    N = N * np.c_[np.where(P[:, :1] < 0, -1., 1.), np.ones((len(P), 2))]          # the other eye is a mirror picture
     f = np.clip((t - .5) * 2, 0, 1) ** 1.2; an = noise3(N * 9., 1., 3); c = ramp(['#141430', '#141430', '#2a2030', '#a85a1e', '#f0a43a', '#ffd878', '#f0b040', '#0c0a10', '#060508', '#060508'], f); ir = smooth(.24, .32, f) * smooth(.76, .70, f); c = c * (1 - .35 * ir * smooth(.45, .62, an))[:, None]; sp = smooth(.978, .989, N @ unit(LD + V(-.02, .20, .10))); return mix(c, hexc('#fffcf0'), sp), 0 * t, c * (.30 * ir)[:, None] + sp[:, None] * .9
 K.paint('eyeb', ['#ffffff'], eyeb, rough=.12); K.orb(LO, (.052, .050, .046), 'eyeb', 'head', LD, 21, 28, mirror=True); K.paint('lidp', ['#6fb8c0', '#86ccc6', '#5a9ab0'], rough=.7)
 K.tube([LO + LU * a_ + LV * b_ + LD * c_ for a_, b_, c_ in ((-.058, .004, .004), (-.034, .024, .030), (0, .031, .039), (.034, .025, .030), (.058, .000, .004))], [.004, .020, .026, .020, .004], 'lidp', 'head', 14, 9, True)

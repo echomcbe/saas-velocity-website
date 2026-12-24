@@ -6578,7 +6578,7 @@
  "ice_12": {
   "file": "assets/creatures/ice_12.glb",
   "far": "assets/creatures/ice_12_far.glb",
-  "tris": 25993,
+  "tris": 25950,
   "head": [
    0,
    1.82,

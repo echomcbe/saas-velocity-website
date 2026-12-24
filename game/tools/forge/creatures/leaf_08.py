@@ -39,6 +39,7 @@ b.cap('head', M(.440, .172, .275), M(.462, .182, .125), .020, .018, .045); b.cap
 K.freeze()
 EYP, EYN = K.hit(M(0, .086, .200), V(1, 0, .0), 1.2); EYD = unit(EYN + V(0, -.02, .16)); EYC = EYP - EYN * .040
 def eyeb(P, N, t, x, c, e):          # a small dark wise eye: warm brown ring, wide pupil, wet
+    N = N * np.c_[np.where(P[:, :1] < 0, -1., 1.), np.ones((len(P), 2))]          # the other eye is a mirror picture
     f = np.clip((t - .5) * 2, 0, 1) ** 1.3; an = noise3(N * 9., 1., 3); c = ramp(['#08201c', '#08201c', '#0a241e', '#4a2a12', '#a8702a', '#e0b05a', '#7a4a1e', '#0a0c0c', '#040606', '#040606'], f); iris = smooth(.26, .34, f) * smooth(.72, .66, f); c = c * (1 - .35 * iris * smooth(.45, .62, an))[:, None]; sp = smooth(.980, .989, N @ unit(EYD + V(.05, .42, .24))); return mix(c, hexc('#f4fff4'), sp), 0 * t, c * (.18 * iris)[:, None] + sp[:, None] * .8
 K.paint('eyeb', ['#ffffff'], eyeb, rough=.12); K.orb(EYC, (.082, .062, .078), 'eyeb', 'head', EYD, 25, 36, mirror=True)
 WZ, WY, WA, WB = -.18, Y0 - .06, 1.22, .62; b.cut('spine', [.74, WY, WZ], [.69, WB, WA], .05)          # a deep basin of clear water in each flank, a wall of dark water between them

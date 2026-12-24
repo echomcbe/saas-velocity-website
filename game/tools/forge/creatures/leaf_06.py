@@ -15,7 +15,7 @@ K = Leafy('leaf_06'); K.joint = 0.16; b = K.b; B = b.bone; X_ = V(1, 0, 0); rr =
 # ---- a leaf like a lit window: dark ribs as glazing bars, warm lime behind, shadows of seedlings, a magenta rim
 def pane(P, N, t, x, c, e):
     n = noise3(P, 1.3, 3) - .5; mid = smooth(.055, .025, x); f = (t * 7.5 - x * 2.3) % 1; side = smooth(.075, .035, np.minimum(f, 1 - f)) * smooth(1., .9, x); bar = np.maximum(mid, side * .85); core = np.exp(-((t - .40) / .36) ** 2) * smooth(1.05, .15, x)
-    g = ramp(['#1f7a4a', '#7ac832', '#d6ee4a', '#fff6a8'], np.clip(core * 1.05 + .30 * n, 0, 1)); sh = np.zeros(len(t))
+    g = ramp(['#1f7a4a', '#68b82a', '#a8d02c', '#d8d448'], np.clip(core * 1.05 + .30 * n, 0, 1)); sh = np.zeros(len(t))
     for x0, t0, h, s_ in ((.36, .16, .24, 1.), (.62, .30, .15, .7), (.22, .46, .17, .75)):          # seedlings: a stalk and two leaves, as shadows
         u, v = (x - x0) * .42, t - t0; st_ = smooth(.007, .003, np.abs(u - .02 * np.sin(v / h * 2.5))) * (v > 0) * (v < h); lf = 0
         for sg in (-1, 1): a, b_ = u - .02 * np.sin(2.5) - sg * .030 * s_, v - h - .016 * s_; ca, sa = np.cos(.6 * sg), np.sin(.6 * sg); lf = np.maximum(lf, smooth(1.15, .85, ((a * ca + b_ * sa) / (.036 * s_)) ** 2 + ((-a * sa + b_ * ca) / (.017 * s_)) ** 2))
@@ -54,11 +54,14 @@ EYC, EYD = M(.207, .020, .150), unit(V(.90, .04, .40))
 E1 = unit(np.cross(V(0, 1, 0), EYD)); E2 = np.cross(EYD, E1)
 def eyeb(P, N, t, x, c, e):
     """The iris is a young leaf held against the sun: a midrib, side veins, light between them; the pupil is the gap of a bud."""
-    u, v, w = N @ E1, N @ E2, N @ EYD; r_ = np.arccos(np.clip(w, -1, 1)); ir = smooth(1.02, .94, r_); n = noise3(N * 6., 1., 3) - .5
-    I = ramp(['#fff6a0', '#e6f050', '#a4d832', '#4f9a2a', '#143c24', '#08201c'], np.clip(r_ / .98 + .10 * n, 0, 1)); k = (v * 5.2 - np.abs(u) * 3.0 + .15 * n) % 1; rib = np.maximum(smooth(.050, .018, np.abs(u)), .85 * smooth(.13, .04, np.minimum(k, 1 - k))); I = mix(I, hexc('#2a6a20'), .75 * rib)
-    pu = smooth(1.08, .92, (np.abs(u) / .20) ** 1.35 + (np.abs(v) / .40) ** 1.35); c = mix(np.tile(hexc('#08181a'), (len(P), 1)), I, ir); c = mix(c, hexc('#04080a'), pu); sp = smooth(.986, .993, N @ unit(EYD + V(.05, .40, .24)))
+    N = N * np.c_[np.where(P[:, :1] < 0, -1., 1.), np.ones((len(P), 2))]          # the other eye is a mirror picture
+    u, v, w = N @ E1, N @ E2, N @ EYD; r_ = np.arccos(np.clip(w, -1, 1)); ir = smooth(1.30, 1.18, r_); n = noise3(N * 6., 1., 3) - .5
+    I = ramp(['#fff6a0', '#e6f050', '#a4d832', '#4f9a2a', '#143c24', '#08201c'], np.clip(r_ / 1.16 + .10 * n, 0, 1)); k = (v * 5.2 - np.abs(u) * 3.0 + .15 * n) % 1; rib = np.maximum(smooth(.050, .018, np.abs(u)), .85 * smooth(.13, .04, np.minimum(k, 1 - k))); I = mix(I, hexc('#2a6a20'), .75 * rib)
+    pu = smooth(1.08, .92, (np.abs(u) / .20) ** 1.35 + (np.abs(v) / .40) ** 1.35); c = mix(np.tile(hexc('#08181a'), (len(P), 1)), I, ir); c = mix(c, hexc('#04080a'), pu); sp = smooth(.986, .993, N @ unit(EYD + V(.0, .27, .22)))
     return mix(c, hexc('#fffbe8'), sp), 0 * t, c * (.62 * ir * (1 - pu) * (1 - .6 * rib))[:, None] + sp[:, None] * .8
 K.paint('eyeb', ['#ffffff'], eyeb, rough=.15); K.orb(EYC, (.072 * H, .078 * H, .083 * H), 'eyeb', 'head', EYD, 29, 40, mirror=True)
+K.paint('lidp', ['#6d9478', '#7fa685', '#6d9478'], lambda P, N, t, x, c, e: (c * (.80 + .35 * noise3(P, 6., 2))[:, None], 0 * t, e), rough=.7)
+for up_, r_ in ((1, .013), (-1, .006)): K.tube([EYC + (E1 * a_ + E2 * b_ * up_ + EYD * c_) * H for a_, b_, c_ in ((-.074, .020, .010), (-.050, .056, .040), (0, .068, .052), (.050, .054, .040), (.074, .014, .010))], [.004 * H, r_ * .8 * H, r_ * H, r_ * .8 * H, .004 * H], 'lidp', 'head', 14, 9, True)          # lids of skin hold the eye: it sits in the skull, not on it
 # ---- the point of the beak: a nut's tip, drawn down over the lower half; it is hard and stays with the skull
 def nutc(P):          # polished nut: warm brown, a little lighter to the tip, fine lines that run from the root to the tip
     z = (P[:, 2] - hc[2]) / H; y = (P[:, 1] - hc[1]) / H - np.interp(z, [.40, .56, .63], [-.045, -.090, -.140]); th = np.arctan2(P[:, 0] / H, y); ln = noise3(np.c_[np.cos(th) * 11, np.sin(th) * 11, z * 2.6], 1.6, 3); f = smooth(.47, .60, ln) * .34 + smooth(.52, .57, noise3(np.c_[np.cos(th) * 26, np.sin(th) * 26, z * 3.2], 1.6, 2)) * .16
@@ -67,12 +70,12 @@ K.paint('nut', ['#ffffff'], lambda P, N, t, x, c, e: (nutc(P) * .86, 0 * t, e), 
 # ---- bark: one line from the root of the beak over the brow and the skull to the first leaf of the sail, moss between the plates
 mid_y = lambda z: np.interp(z, [-6.6, -5.9, -5., -4., -2.9, -1.8, -.95, .25, 1.3, 3.], [2.95, 2.55, 2.35, 2.55, 2.95, 3.15, 3.1, 2.75, 2.35, 1.8])
 it, mo = {}, {}; mid = lambda z: M(0, .02, z) if z > -.22 else V(0, mid_y(hc[2] + z * H), hc[2] + z * H); bnz = lambda z: 'head' if z > -.24 else 'neck1' if hc[2] + z * H > 2.9 else 'neck'
-for k, (x0, n_, L, z0, z1) in enumerate(((.20, 11, .165, .385, -.56), (.62, 10, .160, .340, -.50), (1.25, 7, .135, .02, -.44))):
+for k, (x0, n_, L, z0, z1) in enumerate(((.20, 16, .165, .385, -.52), (.60, 14, .160, .340, -.42), (1.15, 9, .140, .02, -.32))):
     for i in range(n_):
-        u = i / (n_ - 1); z = lerp(z0, z1, u); p, n = K.hit(mid(z), V(x0, 1, 0), .6 * H); g_ = np.sin(PI * (.18 + .74 * u)); d = unit(V(.30 * x0, .10, -1)); d = unit(d - n * (d @ n) * .74); it.setdefault(bnz(z), []).append((p - d * .045 * H - n * .004 * H, d, n, L * H * (.62 + .45 * g_), .054 * H * (.55 + .55 * g_), .06, rr.normal(0, .06)))
-        if i % 2 == k % 2: q, m_ = K.hit(mid(z - .03), V(x0 + .24, 1, 0), .6 * H); [mo.setdefault(bnz(z), []).append((q - m_ * .02, m_ + V(rr.normal(0, .7), .1, rr.normal(-.4, .6)), unit(V(.3, 1, .2)), rr.uniform(.13, .24), rr.uniform(.030, .050), -.3)) for _ in range(3)]
+        u = i / (n_ - 1); z = lerp(z0, z1, u); p, n = K.hit(mid(z), V(x0, 1, 0), .6 * H); g_ = np.sin(PI * (.18 + .74 * u)); d = unit(V(.30 * x0, .10, -1)); d = unit(d - n * (d @ n) * .74); it.setdefault(bnz(z), []).append((p - d * .045 * H - n * .004 * H, d, n, L * H * (.62 + .45 * g_), .062 * H * (.45 + .65 * g_), .06, rr.normal(0, .06)))
+        if i % 2 == k % 2 and bnz(z) != 'head': q, m_ = K.hit(mid(z - .03), V(x0 + .24, 1, 0), .6 * H); [mo.setdefault(bnz(z), []).append((q - m_ * .02, m_ + V(rr.normal(0, .7), .1, rr.normal(-.4, .6)), unit(V(.3, 1, .2)), rr.uniform(.13, .24), rr.uniform(.030, .050), -.3)) for _ in range(3)]
 K.tube([M(.120, .112, .372), M(.180, .112, .290), M(.224, .104, .175), M(.226, .098, .060), M(.190, .100, -.050)], [.004 * H, .036 * H, .052 * H, .040 * H, .004 * H], 'bark', 'head', 16, 10, True, .10, flat=.46, up=(0, 1, 0))          # one ledge of bark, grown out of the skull and thin at both ends: it shades the eye
-for bn, q in it.items(): K.blades(q, 'bark', bn, 'broad', 7, 5, fold=.22, wave=.05, waves=3, thick=.20, mirror=True)
+for bn, q in it.items(): K.blades(q, 'bark', bn, 'broad', 6, 3, fold=.22, wave=.05, waves=3, thick=.20, mirror=True)
 for bn, q in mo.items(): K.leaflets(q, 'moss', bn, mirror=True)
 for q, (L, w) in enumerate(((.21, .040), (.27, .050), (.31, .056), (.29, .052), (.22, .044))):
     a = lerp(-.75, .95, q / 4); p, n = K.hit(M(0, -.075 + .030 * q, -.045 - .014 * q), X_, .6 * H); d = unit(V(.62, np.sin(a), -.72 * np.cos(a))); K.blades([(p - n * .02 * H, d, unit(V(.75, .1, .65)), L * H, w * H, .12, 0.)], 'fan', 'head', 'mango', 13, 7, fold=.22, wave=.04, waves=3, thick=.04, mirror=True)
@@ -86,7 +89,7 @@ for i, (z, L) in enumerate(LFS):
 # smaller leaves crowd round every root, thorns on the tail
 it = {}
 for z in np.arange(-4.6, 2.9, .17): x = rr.uniform(.0, .42); p, n = K.hit(V(0, mid_y(z), z), V(x * np.interp(abs(z + .7), [0, 4], [1.6, .9]), 1, 0), 2.2); it.setdefault(seg(z), []).append((p - n * .03, n + V(rr.uniform(-.1, .8), .1, rr.normal(0, .6)), unit(V(.4, 1, 0)), rr.uniform(.35, .65), rr.uniform(.09, .14), -.35))
-for bn, q in it.items(): K.blades(q, 'moss', bn, 'mango', 9, 5, fold=.25, thick=.05, mirror=True)
+for bn, q in it.items(): K.leaflets(q, 'moss', bn, mirror=True)
 for q_, a, L in ((9.2, .35, 1.95), (11.0, .20, 1.70)): j = int(q_); p = lerp(TL[j], TL[j + 1], q_ - j); K.tube([p + V(.10, .05, -.02), p + V(.24, .12, -.05), p + V(.55, .30, -.12) * L * .55, p + V(.80, .62, -.40) * L], [.10, .185, .150, .008], 'thorn', 'tail3', 12, 9, True)
 K.claw(1.6)
 # ---- hide: big pebbles, light from the leaves falls on the back

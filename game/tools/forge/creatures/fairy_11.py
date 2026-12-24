@@ -29,8 +29,8 @@ for i in range(3): q = PAW + V(.002 * (i - 1), (i - 1) * .030, 0); b.cap('fcR', 
 K.nz = .24; e_('head', (0, .022, -.028), (.202, .188, .178), .06); e_('head', (0, .052, .052), (.134, .098, .096), .08); e_('head', (.106, -.068, .035), (.112, .092, .108), .07)
 c_('head', (0, -.044, .080), (0, -.054, .198), .078, .041, .055); c_('head', (0, -.054, .198), (0, -.050, .290), .041, .022, .028); e_('head', (0, -.045, .298), (.023, .021, .022), .016); e_('jaw', (0, -.118, .080), (.078, .042, .092), .045)
 ep, eu, ev, ed = K.seat_eye((.099, -.004, .135), (.42, .03, .91), 3, .057, [(-.98, -.04), (-.76, .52), (-.14, .86), (.54, .80), (.98, .34), (.96, -.26), (.52, -.72), (-.16, -.84), (-.76, -.56)], ball=(.066, .064, .052), sink=.0545, socket=(.067, .063, .028), so=.026)
-K.eyelid((0, 1, 2, 3, 4), .17, .0100, .0, .011); K.eyelid((5, 6, 7, 8), -.14, .0060, .0, .010)
-MO = K.drop(b.arrays(), [h(*p) for p in catmull([V(0, -.072, .266), V(.011, -.075, .256), V(.022, -.080, .236), V(.031, -.084, .216)], 14)], unit(V(.30, -.55, .80)))
+K.eyelid((0, 1, 2, 3, 4), .23, .0062, .0, .016); K.eyelid((5, 6, 7, 8), -.14, .0060, .0, .010)
+MO = K.drop(b.arrays(), [h(*p) for p in catmull([V(0, -.077, .266), V(.011, -.077, .256), V(.022, -.076, .236), V(.031, -.074, .216)], 14)], unit(V(.30, -.55, .80)))
 MT = cKDTree(catmull(MO, 90))
 K.pair('ea', 'head', h(.130, .140, -.040)); EC = h(.158, .183, -.035); ER = rot(-6, 24, -30); b.cap('eaR', h(.112, .120, -.045), h(.145, .165, -.040), .046, .040, .03); b.ell('eaR', EC, V(.052, .055, .024), .020, ER); b.ell('eaR', EC + ER @ V(0, .004, .026), V(.034, .037, .017), .010, ER, -1)
 K.claws = []; K.nos = []; K.tail = [V(0, .3, -.3), V(0, .3, -.4)]; K.nline = catmull([V(0, .52, 0), *K.nk, h(0, 0, -.03)], 60); K.bline = catmull([K.nk[0], V(0, .42, -.1), V(0, .3, -.2)], 60); K.freeze()
@@ -42,7 +42,7 @@ def q_spine(P):
     """Below zero where the head wears spines: everything outside the face, its frame running from the brow behind the cheeks."""
     q = P - HC; face = np.sqrt((q[:, 0] / .168) ** 2 + ((q[:, 1] + .040) / .148) ** 2) - 1.
     face = np.where((q[:, 2] > -.015), face, .5); out = np.maximum(face * -.15, 0) + np.minimum(-face * .15, 0)
-    return np.where((np.linalg.norm(q, axis=1) < .275) & ((q[:, 1] > -.095) | (q[:, 2] < -.07)), out, 1.)
+    return np.where((np.linalg.norm(q, axis=1) < .275) & ((q[:, 1] > .0) | (q[:, 2] < -.075)), out, 1.)
 def coat(A, N, q, P):
     n = len(A); w = noise3(P, 6., 3) - .5; f1 = noise3(P * V(1, .5, 1), 30., 2) - .5; y = A[:, 1]
     if GREY:
@@ -54,38 +54,29 @@ def coat(A, N, q, P):
     paw = np.maximum(arm * smooth(.10, .045, np.linalg.norm(A - FR[3], axis=1)), smooth(.085, .035, y)); c = mix(c, ramp(['#8a4e40', '#b87460', '#d8988a'], .5 + .4 * N[:, 1] + .6 * w), paw)
     # the face
     x, yy, z = q[:, 0], q[:, 1], q[:, 2]; ax = np.abs(x); hd = smooth(.30, .255, np.linalg.norm(q * V(1, 1, .78), axis=1)) * smooth(-.085, -.035, z) * smooth(-.22, -.15, yy)
-    hc = ramp(['#705038', '#8c6a4a', '#a4825e'], .5 + 1.2 * w + .4 * N[:, 1])
+    hc = ramp(['#80603f', '#96744f', '#ac8a64'], .5 + .4 * w + .4 * N[:, 1])
     # the cream mask: over muzzle, round the eyes and down the cheeks; a hazel point comes down the middle of the brow
     top = .012 + .040 * np.exp(-((ax - .098) / .055) ** 2) - .030 * np.exp(-(ax / .034) ** 2)
     mask = smooth(.020, -.022, yy - top + .03 * w) * smooth(.170, .125, ax + .25 * np.clip(yy, 0, 1)) * smooth(.045, .115, z)
     cream = ramp(['#e8c198', '#f8dfba', '#fff0d6'], .5 + .45 * N[:, 1] + .8 * w)
     fc = mix(hc, cream, mask)
-    near = eyed(np.c_[np.abs(P[:, 0]), P[:, 1:]]); ring = np.exp(-((near - 1.22) / .24) ** 2); fc = mix(fc, hexc('#6e4a32'), ring * .75); fc = mix(fc, hexc('#6e4a32'), np.exp(-(((ax - .050) / .030) ** 2 + ((yy + .030) / .022) ** 2)) * smooth(.12, .18, z) * .6)
+    near = eyed(np.c_[np.abs(P[:, 0]), P[:, 1:]]); ring = np.exp(-((near - 1.22) / .24) ** 2); fc = mix(fc, hexc('#7e5a3c'), ring * .60 * smooth(.050, -.020, yy)); fc = mix(fc, hexc('#c8a47a'), np.exp(-((ax / .085) ** 2 + ((yy - .040) / .055) ** 2)) * smooth(.06, .11, z) * .75)
     ns = smooth(1.15, .90, np.linalg.norm((np.c_[ax, yy, z] - V(0, -.034, .318)) / V(.035, .030, .030), axis=1)); fc = mix(fc, hexc('#3a1c22'), ns)
     mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0]; fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
-    fc = fc * (1 + .25 * f1)[:, None]
+    fc = fc * (1 + .07 * f1)[:, None]
     c = mix(c, fc, hd)
     ear = smooth(.110, .082, np.linalg.norm(A - EC, axis=1)) * (yy > .11); c = mix(c, ramp(['#7a4628', '#a86a3a', '#d8a070'], (yy - .12) / .12), ear); inn = ear * smooth(.052, .034, np.linalg.norm((A - EC) @ ER * V(1, .9, 0), axis=1)) * (N[:, 2] > 0); c = mix(c, hexc('#e89a8a'), inn * .85)
+    # soft tufts, painted along the growth: outwards from the nose on the face, downwards on the body; more light than dark, never a line
+    d_ = q - V(0, -.036, .318); r_ = np.linalg.norm(d_, axis=1) + 1e-6; u_ = d_ / r_[:, None]
+    face_ = .6 * noise3(np.c_[u_[:, 0] * 26, u_[:, 1] * 26, r_ * 30], 1., 2) + .4 * noise3(np.c_[u_[:, 0] * 46, u_[:, 1] * 46, r_ * 55], 1., 2)
+    body_ = .6 * noise3(P * V(1, .24, 1), 58., 2) + .4 * noise3(P * V(1, .30, 1) + 5., 105., 2)
+    st_ = np.where(hd > .5, face_, body_) - .5; calm = 1. - .65 * np.maximum(bel, mask * hd) ; k_ = np.clip(st_ * 1.5 + .012, -.09, .12) * calm * (1 - paw)
+    c = c * (1 + k_)[:, None]
     e = c * (.05 * hd * mask)[:, None]
     return c, e
-K.coatfn = coat; K.furtip = .02
+K.coatfn = coat; K.furtip = .05
 def paint(A, N, q, P): c, e = K.coatfn(A, N, q, P); return np.ones(len(A)), c, e.max(1) / np.maximum(c.max(1), .05)
-K.coat('#935c34', '#b47c48', '#f0d2a8', 'fur', .030, .35, tone=.05, gap=.10, rough=.92, nose=None, mouthc='#7a3a34', marks=[paint]); K.furpal('fur')
-# ---------------------------------------------------------------- short soft fur
-def bone_of(P):
-    A_ = b.arrays(); ids = [q[0] for q in b.bones]; best = np.full(len(P), 9.); o = np.zeros(len(P), int)
-    for i in np.unique(A_[:, 1]).astype(int):
-        z = A_[(A_[:, 1] == i) & (A_[:, 21] > 0)]
-        if len(z): d = field(z, P); m = d < best; best[m] = d[m]; o[m] = i
-    return np.array([ids[i][:-1] + 'R' if ids[i][-1] in 'LR' and ids[i][:-1] + 'R' in ids else ids[i] for i in o])
-def hq(P): return P - HC
-def onface(P): q = hq(P); return (np.linalg.norm(q * V(1, 1, .78), axis=1) < .31) & (q[:, 1] > -.19) & (q[:, 2] > -.02)
-def keep(P, N): q = hq(P); return (P[:, 1] > .075) & ((P[:, 2] > -.02) | onface(P)) & (q_spine(P) > .0) & (eyed(P) > 1.14) & (np.linalg.norm(q - V(0, -.034, .318), axis=1) > .040) & (MT.query(np.c_[np.abs(P[:, 0]), P[:, 1:]])[0] > .009) & (np.linalg.norm(P - FR[3], axis=1) > .045) & ~((np.linalg.norm(((P - EC) @ ER)[:, :2], axis=1) < .062) & (((P - EC) @ ER)[:, 2] > -.004))
-def flow(P, N):
-    f = onface(P)[:, None]; o = unit3(P - h(0, -.036, .318)) + V(.03, -.12, -.30); bd = V(.05, -1., -.25) + V(.25, 0, .12) * (noise3(P, 7., 2)[:, None] - .5); return np.where(f, o, bd)
-def flen(P, N):
-    q = hq(P); dn = np.linalg.norm(P - h(0, -.036, .318), axis=1); fl = np.interp(dn, [.035, .09, .17, .25, .33], [.006, .011, .022, .040, .046]); bd = np.interp(P[:, 1], [.08, .15, .35, .65], [.013, .021, .027, .027]) * np.where(np.isin(bone_of(P), ['fbR', 'fcR', 'bcR']), .45, 1.); return np.where(onface(P), fl, bd)
-K.pelt([0, .05, -.35], [.34, 1.09, .38], keep, flow, flen, lambda P, N: .0105 + .175 * flen(P, N), lambda P, N: bone_of(P), lambda P, N: np.full(len(P), 'fur'), lift=lambda P, N: np.where(onface(P), .001, .003), width=.20, sag=.02, n0=150000, m=3, sway=.08)
+K.coat('#935c34', '#b47c48', '#f0d2a8', 'fur', .030, .03, tone=.05, gap=.10, rough=.92, nose=None, mouthc='#7a3a34', marks=[paint]); K.furpal('fur')
 # ---------------------------------------------------------------- nose, claws
 K.pal('nose', ['#1c0c14', '#321620', '#54282f'], rough=.10)
 def ellipsoid(c, r, pal, bone, seg=18, n=11):
@@ -245,14 +236,14 @@ def garden():
             th += gap_t / R0; i += 1
     def onhead(d):
         p, n = K.hit(HC, d, .5); q = p - HC
-        if q_spine(p[None])[0] > -.004 or p[1] < .645 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .066: return
+        if q_spine(p[None])[0] > -.004 or (q[1] < .012 and q[2] > -.075) or p[1] < .645 or np.linalg.norm(p - EC * V(np.sign(p[0]), 1, 1)) < .066: return
         front = smooth(-.08, .03, q[2]); one(p, n + rg.normal(0, .04, 3), rg.uniform(.068, .086) + .022 * (1 - front), .0100, 'head', 'spA', .55 + .25 * front)
     rows(HC, .025, .030, onhead)
     AR = _A[_m]
     def onback_(d):
         p, n = K.hit(DC, d, .9); x = abs(p[0])
-        if p[1] < .10 or p[2] > -.035 + .125 * smooth(.12, .235, x) or np.linalg.norm(p - HC) < .232 or field(AR, p[None] * V(np.sign(p[0]) if p[0] else 1, 1, 1))[0] < .006: return
-        up = smooth(.56, .68, p[1] + rg.uniform(-.04, .04)); low = p[1] < .24
+        if p[1] < .10 or p[2] > -.035 + .125 * smooth(.12, .235, x) * smooth(.62, .50, p[1]) or np.linalg.norm(p - HC) < .232 or field(AR, p[None] * V(np.sign(p[0]) if p[0] else 1, 1, 1))[0] < .006: return
+        up = smooth(.56, .68, p[1] + rg.uniform(-.04, .04)); low = False
         one(p, n + rg.normal(0, .05, 3), rg.uniform(.085, .105) * (1 + .40 * up), .0112, 'spine' if p[1] > .36 else 'hips', 'spG' if up > .5 else 'spN' if low else 'spA', .62)
     rows(DC, .030, .034, onback_)
     for sg, sd in ((1, 'R'), (-1, 'L')):      # down the outside of the upper arms

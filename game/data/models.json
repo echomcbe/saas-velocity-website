@@ -7716,7 +7716,7 @@
  "poison_08": {
   "file": "assets/creatures/poison_08.glb",
   "far": "assets/creatures/poison_08_far.glb",
-  "tris": 66636,
+  "tris": 66666,
   "head": [
    0,
    0.872,
@@ -7747,7 +7747,7 @@
    ]
   },
   "stage": 3,
-  "lid": "#7b79a8"
+  "lid": "#6a62a4"
  },
  "magic_11": {
   "file": "assets/creatures/magic_11.glb",
@@ -7848,7 +7848,7 @@
  "fairy_07": {
   "file": "assets/creatures/fairy_07.glb",
   "far": "assets/creatures/fairy_07_far.glb",
-  "tris": 56654,
+  "tris": 58826,
   "head": [
    0,
    1.71,
@@ -7869,7 +7869,7 @@
    ]
   },
   "stage": 3,
-  "lid": "#03060a"
+  "lid": "#cfc4dc"
  },
  "dark_06": {
   "file": "assets/creatures/dark_06.glb",

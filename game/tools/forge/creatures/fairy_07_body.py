@@ -58,8 +58,8 @@ K.nz = .43; nb_ = len(b.p); Beast.mouth(K, -.090, .09, .50, .0030, .2, 0.); del 
 b.cut('head', h(.020, -.014, .449), V(.0045, .015, .011) * H, .003 * H, rot(-20, 15, -32))
 def eyepaint(x, y):
     """Black water in a round eye, one thin moon in it."""
-    S_ = x.shape; r = np.hypot(x, y); C = np.ones((*S_, 3)) * hexc('#04070c'); low = smooth(.0, -1., y) * smooth(1.05, .55, r); C = C + hexc('#0b2c38') * (low * .8)[..., None]; E = hexc('#1c8a8a') * (low * .08)[..., None]; m = smooth(.60, .55, np.hypot(x, y + .02)) * smooth(.57, .63, np.hypot(x - .035, y - .055)); C = mix(C, hexc('#cfe9ee'), m * .9); E = E + hexc('#bfe8ee') * (m * .9)[..., None]; g = smooth(1.2, .7, np.hypot((x + .26) / .08, (y - .20) / .07)); return mix(C, hexc('#ffffff'), g), mix(E, hexc('#ffffff') * .8, g)
-K.eyeball((.150, .010, .135), (.84, .10, .54), 0, .086, 1.25, [(-1.02, -.10), (-.62, .36), (.0, .52), (.62, .40), (1.02, -.02), (.66, -.54), (.02, -.74), (-.64, -.58)], sink=-.011, hollow=(1.08, .90, .64), lift=.30, rim=(.0036, .0080), paint=eyepaint)
+    S_ = x.shape; r = np.hypot(x, y); C = np.ones((*S_, 3)) * hexc('#04070c'); low = smooth(.0, -1., y) * smooth(1.05, .55, r); C = C + hexc('#0b2c38') * (low * .8)[..., None]; E = hexc('#1c8a8a') * (low * .08)[..., None]; m = smooth(.60, .55, np.hypot(x, y + .06)) * smooth(.57, .62, np.hypot(x - .025, y + .005)); C = mix(C, hexc('#cfe9ee'), m * .7); E = E + hexc('#bfe8ee') * (m * .45)[..., None]; g = smooth(1.2, .7, np.hypot((x + .26) / .08, (y - .20) / .07)); return mix(C, hexc('#ffffff'), g), mix(E, hexc('#ffffff') * .8, g)
+K.eyeball((.150, .010, .135), (.84, .10, .54), 0, .086, 1.25, [(-1.02, -.10), (-.60, .33), (.0, .46), (.60, .37), (1.02, .02), (.66, -.54), (.02, -.74), (-.64, -.58)], sink=-.011, hollow=(1.08, .90, .64), lift=.30, rim=(.0036, .0125), paint=eyepaint)
 K.freeze()
 K.coat('#54585c', '#5d6165', '#73777a', 'hide', .05, .10, tone=.04, gap=.10, nose='#55595d', mouthc='#6a6e72', rough=.55, marks=[lid_line(K, '#1a1c1f', .0030, .0070)])
 K.pose = dict(head=[.10, .10, 0], neck1=[0, .08, 0])

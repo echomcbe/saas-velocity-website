@@ -1,0 +1,17 @@
+// What people have built on The Stray: two cottages, a boat turned upside down, a rope over the sea and a tower with no light in it.
+import * as T from '../../vendor/three.module.js';
+const RAW = [1.25, 1.2, 1.15], WHITE = [3.4, 3.35, 3.2], GREEN = [1, 1.7, 1.1], BLUE = [.8, 1.5, 2.2], MUST = [3.1, 2.1, .7], V = T.Vector3;
+// Somebody's own seat by their fire: a box or a block as high as they need, turned the way it should lie.
+const seat = (v, id, k, x, z, fx, fz, s, sink, turn) => { const yaw = Math.atan2(fx - x, fz - z); v.put(k, x, z, yaw + turn, s, -sink); v.solid(x, z, .5); (v.own || (v.own = {}))[id] = { x, z, yaw, h: v.kit[k].size.y * s - sink }; };
+export function build(v) {
+  const L = v.land, at = n => L.places.find(p => p.name === n), H = -Math.PI / 2; v.pier = { x0: 9000, x1: 9001, z: 9000, w: 1, y: 0 };
+  // Hesper's cottage: low, whitewashed, everything numbered
+  { const p = at('hesper'); v.open('hesper', p.x, p.z, 420); const h = v.house({ x: p.x - 9, z: p.z - 3, yaw: Math.PI / 2 - .25, w: 7.4, d: 5, h: 2.3, rise: 2.3, stoneGable: true, tint: WHITE, door: .7, doorTint: MUST, shutter: MUST, trim: [1.5, 1.35, 1.2], over: .42, wins: [[0, -1.6, .8, .75, .8], [1, 0, .8, .7, .8], [3, 0, .8, .7, .8]], chim: -.36, roofTint: [.7, .72, .62] }); v.homes = { hesper: { at: h.at, y: h.y, o: { w: 7.4, d: 5, h: 2.3, rise: 2.3, over: .42, chim: -.36, yaw: Math.PI / 2 - .25 } } }; v.spots.hesper = h.at(1, 0, 5); v.lampAt(h.at(1.75, 1.5, 2.72)); v.fire(p.x, p.z + 1); seat(v, 'hesper', 'crate', p.x - 2.1, p.z + .4, p.x, p.z + 1, .8, .015, 1.57); v.put('bench', p.x + .6, p.z + 3.4, Math.PI, 1.25); v.put('barrel', p.x - 5.6, p.z + 2.2, 0, .95); v.put('basket', p.x - 3.6, p.z - 2.8, 1, 1.2); v.put('bucket', p.x - 5.2, p.z + 3.1, 0, 1); v.post(p.x + 5.5, p.z - 4.5); }
+  // the museum: Pell's boat, keel up
+  { const p = at('pell'); v.open('pell', p.x, p.z, 300); v.puffs.push(new V(-3.33, L.at(-.4, 43.4) + 3.98, 43.47)); v.fire(p.x + 1.5, p.z + 3.5, .9); seat(v, 'pell', 'crate', p.x + .3, p.z + 1.7, p.x + 1.5, p.z + 3.5, .98, .02, 1.52); v.put('crate', p.x + 7.4, p.z - 1.4, .4, 1.1); v.put('barrel', p.x - 7.2, p.z - 3.6, 0, .9); v.put('basket', p.x - 2.2, p.z + 4.6, .4, 1.1); v.post(p.x + 4.2, p.z + 6.4); }
+  // Corwin's yard: everything stacked by size
+  { const p = at('corwin'); v.open('corwin', p.x, p.z, 420); const h = v.house({ x: p.x + 9, z: p.z - 1, yaw: -Math.PI / 2 - .12, w: 9, d: 5.8, h: 2.9, rise: 2.7, stoneGable: true, door: -.9, doorTint: BLUE, shutter: BLUE, wins: [[0, 1.6, .9, .9, 1], [0, 3.1, .9, .7, 1], [1, 0, .9], [3, 0, .9], [3, 0, 3.2, .6, .7]], chim: .33, roofTint: [.6, .62, .68], porch: true }); v.homes.corwin = { at: h.at, y: h.y, o: { w: 9, d: 5.8, h: 2.9, rise: 2.7, over: .5, chim: .33, yaw: -Math.PI / 2 - .12 } }; v.spots.corwin = h.at(-.6, .1, 5.8); v.lampAt(h.at(-1.95, 1.75, 5)); v.fire(p.x - 1, p.z + 1); seat(v, 'corwin', 'barrel', p.x + 1.3, p.z + .4, p.x - 1, p.z + 1, .53, .03, .6); for (let i = 0; i < 4; i++) v.put('barrel', p.x + 2.6 + i * .95, p.z - 9.4, i, 1.05 - i * .07); for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) v.put('trunk', p.x - 5.8 + j * .62 + i * .31, p.z - 7.6, .02, 1.1, i * .42 - .02); v.put('bench', p.x - 3.6, p.z + 2.6, Math.PI / 2 + .3, 1.35); v.put('crate', p.x + 1.2, p.z - 9.2, .1, 1.2); v.post(p.x - 7.5, p.z + 5); }
+  tower(v, at('tower'));
+}
+// The tower itself is built in light.js; here it only gets its place and something to bump into.
+function tower(v, p) { v.open('tower', p.x, p.z, 2600); v.solid(p.x, p.z, 4.15); }

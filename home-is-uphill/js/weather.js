@@ -1,4 +1,5 @@
 // Wind, rain, mist and snow that come and go through the day, the rainbow after rain and the northern lights.
+import { ISLE } from './isle.js';
 import * as T from '../vendor/three.module.js';
 import { AIR, airU, U } from './air.js';
 import { COVER, coverU } from './cover.js';
@@ -6,6 +7,7 @@ import { rng } from './world.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // What this day brings. Sunset is always left alone. a, b: from and to, in the same units as the time of day.
 export function plan(nights) {
+  if (ISLE.plan) return ISLE.plan(nights, rng);
   if (nights === 0) return [{ k: 'wind', a: .4, b: .62, v: .6 }, { k: 'rain', a: 1.3, b: 1.68, v: .85 }];
   const r = rng(77 + nights * 131), out = [], add = (k, a, len, v) => out.push({ k, a, b: a + len, v }); if (r() < .5) add('mist', -.2, .34 + r() * .1, .7 + r() * .3); const n = r(); if (n < .5) add('rain', .3 + r() * .12, .26, .6 + r() * .4); else if (n < .85) add('wind', .3 + r() * .1, .36, .6 + r() * .4); if (r() < .62) add(r() < .55 ? 'rain' : 'wind', 1.32, .34, .7 + r() * .3); return out;
 }

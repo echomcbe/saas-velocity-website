@@ -10,7 +10,7 @@ export const frost = (x, z) => 120 * (1 - sm(GLASS.white, GLASS.white + 56, hyp(
 export const snowAt = (x, z, y) => { const line = U.uSnow.value - frost(x, z) + (vn(x * .021, z * .021) - .5) * 90 + (vn(x * .13, z * .13) - .5) * 26; return sm(line - 14, line + 22, y); };
 
 // All the snow you can get to from the two highest trails is open country, as long as it is not a cliff.
-export function openSnow(w, land) {
+export function openSnow(w, land) { if (!land.places.some(p => p.name === 'hut')) return;
   const n = w.zn, c = w.zc, m = w.zone, B = 8 | 16, at = (i, j) => [(i + .5 - n / 2) * c, (j + .5 - n / 2) * c], good = new Uint8Array(n * n), q = [];
   const i0 = Math.floor(-420 / c + n / 2), i1 = Math.ceil(170 / c + n / 2), j0 = Math.floor(-330 / c + n / 2), j1 = Math.ceil(215 / c + n / 2); const v = { set(x, y, z) { const l = hyp(x, y, z); this.y = y / l; return this; }, normalize() { return this; } };
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const [x, z] = at(i, j), y = land.at(x, z); if (y + frost(x, z) > 338 && land.normal(x, z, v, 3).y > .7) good[j * n + i] = 1; if (m[j * n + i] & B && good[j * n + i]) { good[j * n + i] = 2; q.push(i, j); } }

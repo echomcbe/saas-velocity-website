@@ -83,7 +83,7 @@ export class Shore {
     for (let x = -440.9; x > P.x0; x -= 5) for (const s of [-1, 1]) if (L.at(x, P.z + s * 1.12) < -.3) this.hit(x, P.z + s * 1.12, .22, .3);
     this.coast(); this.wade(); const grow = () => { try { this.dress(); } catch (e) { console.warn('shore', e); } }; setTimeout(grow, 0);
   }
-  show(on) { this.group.visible = on; for (const b of this.boats) { b.g.visible = b.rope.visible = on; } if (!on) this.drops.m.visible = false; }
+  show(on) { this.group.visible = on; for (const b of this.boats) if (b.ok) { b.g.visible = b.rope.visible = on; } if (!on) this.drops.m.visible = false; }
   hit(x, z, k, wide = .6) { const m = this.sea.map(x, z, [0, 0, 0, 0]), E = hyp(m[2], m[3]); if (E > .05 && m[1] < 24) this.hits.push({ x, z, m, E, k, wide, dx: m[2] / E, dz: m[3] / E, n: -1 }); }
   // Where the water meets rock, the waves hit it.
   coast() { const s = this.sea, n = s.n, c = s.c, D = s.D, r = rng(5); for (let j = 3; j < n - 3; j++) for (let i = 3; i < n - 3; i++) { const k = j * n + i; if (D[k] <= 0 || (D[k - 1] > 0 && D[k + 1] > 0 && D[k - n] > 0 && D[k + n] > 0)) continue; const x = (i - n / 2) * c, z = (j - n / 2) * c, up = Math.max(-D[k - 1], -D[k + 1], -D[k - n], -D[k + n]); if (up < c * .3 || r() < .35) continue; this.hit(x + (r() - .5) * c, z + (r() - .5) * c, clamp(up / c * 1.1, .5, 1.35), 1.1); } this.cells = new Map(); for (const h of this.hits) { const k = Math.floor(h.x / 48) + ',' + Math.floor(h.z / 48); (this.cells.get(k) || this.cells.set(k, []).get(k)).push(h); } }

@@ -1,4 +1,5 @@
 // The mountain against you: the cold, the hunger, the hidden fires that help, and what happens when they are too far away.
+import { ISLE } from './isle.js';
 import * as T from '../vendor/three.module.js';
 import { HIDDEN, NOTES, Embers } from './embers.js';
 import { Pocket, ask, near, L } from './stone.js';
@@ -63,8 +64,8 @@ export class Trial {
     t.lit.push(q.id); this.embers.set(t); t.camp = q.id; t.safe = pack(t.bag); g.snd.fx('light'); if (g.bits) for (let i = 0; i < 40; i++) { const b = Math.random() * 6.28, v = Math.random(); g.bits.add(q.x, J.land.at(q.x, q.z) + .35, q.z, Math.cos(b) * v * 1.1, 1.2 + Math.random() * 2, Math.sin(b) * v * 1.1, .02 + Math.random() * .03, .7 + Math.random() * .9, [3, 1.2, .25], .9, 1); } J.keep(); J.hud(true); g.tell(W.light.lit[(t.lit.length - 1) % 6], { story: true, s: 5.5 }); if (t.lit.length === 1) { await g.wait(6); if (g.mode() === 'walk') g.tell('This fire will keep burning. If the mountain gets the better of you, you wake up at the last fire where you rested.', { s: 7 }); }
   }
   note(q) {
-    const g = this.g, J = this.J, t = this.trip, N = NOTES[q.id], first = !t.told.includes('nt-' + q.id), i = W.notes.findIndex(n => n.id === q.id); J.w.auto = null; J.w.v = 0; { const s = g.village.spots[q.id].box, S = g.village.spots[q.id]; let a = Math.atan2(J.w.x - s.x, J.w.z - s.z); J.w.place(s.x + Math.sin(a) * .8, s.z + Math.cos(a) * .8, a + Math.PI); this.shot = null; this.book = { s, S }; } this.embers.open(q.id, true); g.snd.fx('page'); g.snd.sting('clue'); g.tell(''); g.mode('rest'); this.reading = 1;
-    J.talk.scrap('A scrap of paper', 'Pencil, folded small. Number ' + ['one', 'two', 'three', 'four', 'five', 'six'][i] + ' of six.', N.note, () => { this.reading = 0; if (first) t.told.push('nt-' + q.id); J.keep(); J.cam.snap(J.w); g.mode('walk'); g.show('walk'); J.hud(true); g.tell(N.think, { story: true, s: 7 }); });
+    const g = this.g, J = this.J, t = this.trip, N = ISLE.notes ? ISLE.notes[q.id] : NOTES[q.id], first = !t.told.includes('nt-' + q.id), i = W.notes.findIndex(n => n.id === q.id); J.w.auto = null; J.w.v = 0; { const s = g.village.spots[q.id].box, S = g.village.spots[q.id]; let a = Math.atan2(J.w.x - s.x, J.w.z - s.z); J.w.place(s.x + Math.sin(a) * .8, s.z + Math.cos(a) * .8, a + Math.PI); this.shot = null; this.book = { s, S }; } this.embers.open(q.id, true); g.snd.fx('page'); g.snd.sting('clue'); g.tell(''); g.mode('rest'); this.reading = 1;
+    J.talk.scrap(N.title || 'A scrap of paper', N.sub || 'Pencil, folded small. Number ' + ['one', 'two', 'three', 'four', 'five', 'six'][i] + ' of six.', N.note, () => { this.reading = 0; if (first) t.told.push('nt-' + q.id); J.keep(); J.cam.snap(J.w); g.mode('walk'); g.show('walk'); J.hud(true); g.tell(N.think, { story: true, s: 7 }); });
   }
   // 1: kneeling and reading, 2: kneeling with busy hands
   low() { return this.reading ? 1 : this.J.reach && this.J.reach.q.kind === 'fire' && this.J.reach.t < 2 ? 2 : 0; }

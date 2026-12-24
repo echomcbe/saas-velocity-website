@@ -1,7 +1,7 @@
 // All the words of the first island. The plan for the whole story is in story/BIBLE.md.
 export default {
  "title": "Home Is Uphill",
- "titleTagline": "Seven mountains between you and your own front door.",
+ "titleTagline": "Three mountains between you and your own front door.",
  "meta": "A calm 3D adventure about getting home. Walk the trails, sleep by fires, climb cliffs, meet people who will trade and talk, and ski down to the sea lighting lanterns.",
  "INTRO": [
   "I'm Aren. We keep goats at the top of a mountain, a long way north.",
@@ -12,7 +12,7 @@ export default {
   "So I'm going up. Then I'm going home to tell Mum."
 ],
  "start": [
-  "Marta won't sail north until I draw her the rocks. I can only see them from the top of the mountain."
+  "Dad's float washed up here, so I'll ask everybody. Then up. Marta can't sail me home until I draw her the rocks, and you can only see them from the top."
 ],
  "STEPS": {
   "shore": "The Shore Wall",
@@ -42,7 +42,7 @@ export default {
   },
   { "name": "Above the Trees", "part": "Part two", "line": "The rock changes up here. Some of it will not wait for you.", "ledges": ["Thirty-one goats at home. I say their names as I climb. Duchess gets a hold to herself or she sulks.", "I keep practising how to tell Mum. I get as far as \"Mum.\" Then I find something to do with my hands.", "Mina is ten. I promised her a toy boat from the market. It's on the bottom with everything else.", "Snow ahead. Mum will be getting the herd under cover about now. Pudding will be refusing."]
   },
-  { "name": "The Crown", "part": "Part three", "line": "Cold stone. Find the rocks the sun has been sitting on.", "ledges": ["Dad's rule for a lost goat: light the lamp and stay put. If you both go walking, you just miss each other.", "My fingers are stupid with cold. Dad would say put them in your armpits. He had no shame at all.", "If it stays clear I might see home. It's the seventh peak going north. Mum lights the lamp at dusk.", "That's the top. There's a tin box under a flat stone. Climbers keep a summit book in these."]
+  { "name": "The Crown", "part": "Part three", "line": "Cold stone. Find the rocks the sun has been sitting on.", "ledges": ["Dad's rule for a lost goat: light the lamp and stay put. If you both go walking, you just miss each other.", "My fingers are stupid with cold. Dad would say put them in your armpits. He had no shame at all.", "If it stays clear I might see home. It's the third mountain going north. Mum lights the lamp at dusk.", "That's the top. There's a tin box under a flat stone. Climbers keep a summit book in these."]
   }
 ],
  "summitFilm": {
@@ -58,11 +58,11 @@ export default {
   "The last page with writing is in square black pencil. I know those square letters before I can read them. Mum.",
   "\"Bess Tolle and Mina Tolle, goat keepers, with one goat who was not invited. We are looking for a blue boat and two men.\"",
   "\"The young one is tall and talks in his sleep. The older one wears a red woollen hat. If you have seen that hat, please write it here.\"",
-  "\"Aren, Ander, if it's you: go home, light the lamp and stay there. That's your own rule, Ander. We're going to the south sands to look.\"",
+  "\"Aren, Ander, if it's you: go home, light the lamp and stay there. That's your own rule, Ander. We're going on to Cinder Island. Every boat in the north puts in there for the apple market, and somebody will have seen that hat.\"",
   "\"The house is locked and the lamp is out. We've left the goats with Sorley, so you can tell how worried we are. Mina says Aren still owes her a boat.\"",
   "The date is nine days old. Nine days ago I was in Marta's shed, asking a bucket for a drink of water.",
   "I take off the red hat and hold it. Then I look north. The green light is still there, burning in a locked house where nobody is meant to be.",
-  "Mum is sailing the wrong way, into winter. And someone is in our house. Sorley, if that's you in Dad's chair, I'm coming."
+  "They're looking for a red hat, and I'm wearing it. If I go straight home they'll go on looking all winter. So Cinder Island first, for them. Then home, for whoever is sitting in it. Sorley, if that's you in Dad's chair, enjoy it."
 ],
  "PHOTOS": {
   "shore0": ["One of our cheese labels", "A gull must have carried it up. Mum draws the goat. She always gives it five legs by mistake."
@@ -99,7 +99,7 @@ export default {
   },
   "ilse": { "name": "Ilse", "job": "painter", "first": ["Don't move. No, move. I was painting the gap between those two trees and you've filled it with hat.", "I'm Ilse. I paint one thing a day. Today was going to be a gap."], "again": ["That red is very good against the ferns. Has anyone told you? Probably not. Goat people.", "A stag shouted at me last night. It sounded like a gate that wanted to be a trumpet.", "Berries for paint, berries for supper. Some weeks it's a hard choice."], "ask": "Ask why just one thing a day", "story": ["I used to paint lakes for hotels. The same lake, forty times. I had never been to it.", "Then my eyes started to go. It's slow. Faces are soft now. Yours is mostly hat.", "So I stopped painting things I hadn't seen. I sit and look at one thing until I really have it.", "I write the date on the back of each one. I want to know which was the last.", "At night I paint lights. I can still see those. A lit window goes a surprisingly long way."], "after": "At the top, have a good long look for me. Come back and say what you saw first.", "done": ["Look. Nine days ago, I painted the summit. Two specks, one tall, one short, and a white dot.", "I thought the dot was a mistake. I nearly scraped it off."]
   },
-  "bram": { "name": "Bram", "job": "map maker", "first": ["According to my map you're standing in a pond. One of us is wrong.", "I'm Bram. I make maps. Mostly I make corrections."], "again": ["Snow starts past the ridge. Without spikes it's like walking up a wet mattress.", "Clouds like fish mean wind. Clouds like sheep mean nothing. They're only sheep.", "When you draw rocks from the top, draw them bigger than they look. Boats like that."], "ask": "Ask why he never sails", "story": ["I had a boat once. Green, very handsome. I had a chart too, drawn by a man who stayed on the beach.", "From the beach, water looks like water. He'd guessed the rocks. He guessed four. There were about sixty.", "I sat on number nine for a night and a day, holding the mast and saying rude things about him.", "Now I climb and draw what's there. It takes a whole mountain to see one stretch of sea.", "Every island hides the water behind the next one. To get seven islands north, you'd climb seven times. Sorry."], "after": "I haven't set foot in a boat since. But I like to think mine would get you there.", "done": ["I had a cold last week. Someone came through camp and corrected my south shore. In pencil. Rudely."]
+  "bram": { "name": "Bram", "job": "map maker", "first": ["According to my map you're standing in a pond. One of us is wrong.", "I'm Bram. I make maps. Mostly I make corrections."], "again": ["Snow starts past the ridge. Without spikes it's like walking up a wet mattress.", "Clouds like fish mean wind. Clouds like sheep mean nothing. They're only sheep.", "When you draw rocks from the top, draw them bigger than they look. Boats like that."], "ask": "Ask why he never sails", "story": ["I had a boat once. Green, very handsome. I had a chart too, drawn by a man who stayed on the beach.", "From the beach, water looks like water. He'd guessed the rocks. He guessed four. There were about sixty.", "I sat on number nine for a night and a day, holding the mast and saying rude things about him.", "Now I climb and draw what's there. It takes a whole mountain to see one stretch of sea.", "Every island hides the water behind the next one. To get home you'd climb every mountain on the way. That's three. Sorry."], "after": "I haven't set foot in a boat since. But I like to think mine would get you there.", "done": ["I had a cold last week. Someone came through camp and corrected my south shore. In pencil. Rudely."]
   },
   "jonas": { "name": "Jonas", "job": "keeps the last hut", "gave": "axe", "first": ["Come in and shut the door. Yes, you're still outside. I like to get ahead.", "Goat man. I can tell. You looked at my roof to see how you'd get something down off it.", "I'm Jonas. I keep the stove lit."], "again": ["West side of the Crown gets the sun. Warm your hands there before you touch ice.", "I sweep the step every morning. The mountain puts it all back. We get along.", "Eat something. You can't be brave and hungry. I've tried it."], "ask": "Ask how long Jonas has kept the hut", "story": ["Thirty-four years. Before that I went to sea, at eighteen, after a row about porridge.", "I came home after a year, very sorry. House empty. Mother and Father had gone to look for me.", "So I went to look for them. They came home. Found my bag, and off they went again. We were all very busy.", "Six years, that took. In the end my mother sat down in the kitchen and said she was not getting up again.", "We were all round that table within a month. Somebody has to be the one who stands still."], "after": "Take my axe. It'll hold on to ice when your hands won't. Bring it back when you're home. No hurry.", "done": ["See that green star, low in the north? It started five nights ago. Before that there was nothing there."]
   }
@@ -118,7 +118,7 @@ export default {
   "all": "All forty-three. Pip will be impossible to live with.",
   "some": "lanterns lit, all the way down.",
   "look": "If Mum looks back tonight, she'll see them.",
-  "next": "The next mountain is north. So is whoever lit our lamp."
+  "next": "Cinder Island is next. So are Mum and Mina. After that, whoever lit our lamp."
  },
  "wallDoneLines": [
   "There's smoke above the trees. Somebody has a fire going.",
@@ -130,7 +130,7 @@ export default {
   "daily": "Today's wall is done.",
   "islandName": "Kettle Island",
   "islandBefore": "Three walls to the top, with a day or so of walking in between.",
-  "islandAfter": "Six more mountains to home. The next one is across the water, to the north.",
+  "islandAfter": "Two more mountains to home. The next one is across the water, to the north.",
   "summitButton": "Read the summit book again",
   "findsTitle": "Things you found",
   "findsHint": "Some of them need a longer reach.",
@@ -254,7 +254,7 @@ export default {
   },
   { "trail": "any", "text": "I turn round to say something to him. I do that a lot."
   },
-  { "trail": "any", "text": "Seven mountains. All right. I've started."
+  { "trail": "any", "text": "Three mountains. All right. I've started."
   }
 ],
  "endOfIsland": [
@@ -262,5 +262,5 @@ export default {
   "I draw our lamp in the corner, very small. She doesn't ask.",
   "The boat's ready whenever you are."
 ],
- "island2Teaser": "North to Hagg Island. All bog and fog. Marta hears a boat with a goat in it put in there."
+ "island2Teaser": "North to Cinder Island. Apple trees at the bottom, smoke at the top. Marta hears a boat with a goat in it put in there."
 };

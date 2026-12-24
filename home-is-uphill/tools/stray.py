@@ -36,6 +36,8 @@ for x, z, r, t in TEETH:
 h = erode(h.copy(), S, 120000, 26, 5, .45); h = np.where(inl > 60, h * .8 + blur(h, 2.2) * .2, h)
 # --- the cove: a beach of stones under the cliffs
 bx, bz = -345, 268; d = np.hypot((X - bx) * .72, Z - bz - 4); lay = 5.6 - np.clip(Z - 234 + 13 * np.clip(np.abs(X - bx) / 70, 0, 1.6) ** 2 * -1 + 5 * r1, -30, 200) * .105 - np.clip(np.abs(X - bx) - 60, 0, 99) * .02; w = (1 - smooth(54, 78, d)); low = lay; h = h * (1 - w) + low * w; sand = w * smooth(212, 224, Z)
+# the causeway: a tongue of black pillars going down into the sea at the west end of the beach (js/stray/strand.js stands the pillars on it)
+ca = -418 - X; cb = Z - 258 - .3 * ca; cw = 3.45 - .118 * ca - .0034 * cb ** 2 + .22 * r1; h = np.where((ca > -5) & (ca < 60), np.maximum(h, np.where(ca < 0, cw + ca * .5, cw)), h)
 # --- the bar between the halves; the hump in the middle stays dry
 mid = 46 + 9 * np.sin(X * .021 + .6); d = np.abs(Z - mid); bar = .55 - .22 * np.clip(d - 4, 0, 60) + .35 * smooth(60, 98, np.abs(X)) + .1 * r1; hump = 3.9 - (np.hypot((X + 2) * .8, Z - 50) / 15) ** 2 * 3.2; bar = join(bar, hump, 1.2); bar = np.where(np.abs(X) < 150, bar, -99); w = smooth(-9, -4, bar) * smooth(134, 104, np.abs(X)); h = np.where(h < bar, h * (1 - w) + bar * w, h); nk = smooth(9, 4, d) * (np.abs(X) < 96); sand = np.maximum(sand, smooth(26, 8, np.hypot(X * .8, Z - 50)) * .8)
 at = lambda x, z: float(W.read(h, x, z, S))
@@ -55,10 +57,11 @@ h, _ = W.pad(h, X, Z, HX, HZ, 11, 9, 86.2, 0, 0, S)
 # --- places: houses, camps, stations
 places = []; put = lambda name, x, z, **k: places.append(dict(name=name, x=round(float(x), 1), z=round(float(z), 1), y=round(at(x, z), 2), **k)); PADS = [('hesper', -318, -52, 15, 26, None), ('corwin', 262, -8, 16, 26, None), ('westchair', -164, -70, 7, 22, None), ('eastchair', 158, -44, 7, 22, None), ('lip', 200, 64, 7, 12, None), ('hole', 170, 104, 9, 8, 3.4)]
 for name, x, z, r, soft, y in PADS: h, _ = W.pad(h, X, Z, x, z, r, soft, y, S=S)
-# --- trails
+# --- trails: the five of the story, then to the rope chair on each side, and out to the sea cave
 bad = np.zeros_like(h); bad[h < .3] = 1; bad[inl < 9] = np.maximum(bad[inl < 9], .35); bad[(near(-350, 250) < 90) & (h < 7)] = 0; bad[h < .3] = 1
 for q in sites: bad[(np.abs(X - q['x']) < 44) & (Z - q['z'] < 6) & (Z - q['z'] > -14)] = 1
-LEGS = [[(-412, 251), (-372, 247), (-306, 247), (-259, 224)], [(-262, 192), (-330, 150), (-452, 118), (-512, 24), (-436, -92), (-330, -40)], [(-306, -46), (-226, 8), (-140, 34), (-96, 40)], [(204, 58), (222, 34), (252, 2)], [(276, -14), (330, -52), (392, -86), (398, -110)]]; trails = []; dist = np.full(h.shape, 1e9)
+LEGS = [[(-412, 251), (-372, 247), (-306, 247), (-259, 224)], [(-262, 192), (-330, 150), (-452, 118), (-512, 24), (-436, -92), (-330, -40)], [(-306, -46), (-226, 8), (-140, 34), (-96, 40)], [(204, 58), (222, 34), (252, 2)], [(276, -14), (330, -52), (392, -86), (398, -110)],
+        [(262, 0), (206, -30), (168, -42)], [(-172, -69), (-228, -66), (-306, -46)], [(334, -62), (318, -104), (312, -140), (302, -176)]]; trails = []; dist = np.full(h.shape, 1e9)
 for k, leg in enumerate(LEGS):
     P = np.vstack([W.find(h, S, a, b, bad)[(1 if i else 0):] for i, (a, b) in enumerate(zip(leg, leg[1:]))]); P = W.tidy(W.unloop(W.tidy(P, wave=0), h, S))
     if k == 2: Q = np.array([(-96, 40), (-60, 41), (-22, 49), (2, 53), (28, 53.5), (64, 54.5), (92, 51), (112, 54), (124, 63), (146, 84), (163, 100)], float); P = np.vstack([P, W.tidy(Q, wave=.4)[1:]])
@@ -70,12 +73,12 @@ for k, leg in enumerate(LEGS):
         for _ in range(3): h, D, y = W.cut(h, X, Z, S, P)
         dist = np.minimum(dist, D)
     trails.append(P)
-LANES = [[(-330, -40), (-322, -46), (-312, -47), (-306, -46)], [(252, 2), (262, 0), (276, -14)], [(262, 0), (206, -30), (164, -42)], [(-306, -46), (-228, -66), (-170, -69)], [(170, 104), (163, 100)], [(204, 58), (200, 64)]]
+LANES = [[(-330, -40), (-322, -46), (-312, -47), (-306, -46)], [(252, 2), (262, 0), (276, -14)], [(170, 104), (163, 100)], [(204, 58), (200, 64)]]
 for q in LANES:
     q = W.tidy(np.array(q, float), 1.0, wave=.6)
     if len(q) > 40: h, _, _ = W.cut(h, X, Z, S, q)
     for x, z in q: a, b = int(round(x / S + N / 2)), int(round(z / S + N / 2)); sl = (slice(b - 12, b + 13), slice(a - 12, a + 13)); dist[sl] = np.minimum(dist[sl], np.hypot(X[sl] - x, Z[sl] - z) + .35)
-for name, x, z in (('cove', -412, 251), ('arch', -322, 243), ('hesper', -318, -52), ('pell', 0, 50), ('hole', 170, 104), ('lip', 200, 64), ('corwin', 262, -8), ('westchair', -164, -70), ('eastchair', 158, -44), ('tower', HX, HZ), ('cellar', 330, -230)): put(name, x, z)
+for name, x, z in (('cove', -412, 251), ('arch', -322, 243), ('hesper', -318, -52), ('pell', 0, 50), ('hole', 170, 104), ('lip', 200, 64), ('corwin', 262, -8), ('westchair', -141, -71), ('eastchair', 123, -46.5), ('tower', HX, HZ), ('cellar', 330, -230), ('steps', 301, -178)): put(name, x, z)
 trails = [[[round(float(x), 1), round(float(z), 1)] for x, z in P] for P in trails]
 way = dist; h = np.maximum(h, -40); lo, hi = -40.0, float(np.ceil(h.max() + 1)); v = np.round((h - lo) / (hi - lo) * 65535).astype(np.uint32); im = np.zeros((N, N, 3), np.uint8); im[..., 0] = v >> 8; im[..., 1] = v & 255; Image.fromarray(im).save(OUT + 'land.png', optimize=True)
 q = np.zeros((N, N, 3), np.uint8); q[..., 0] = np.clip(255 - way * 12, 0, 255); q[..., 1] = np.clip(sand * 255, 0, 255); q[..., 2] = 255; Image.fromarray(q).save(OUT + 'way.png', optimize=True)

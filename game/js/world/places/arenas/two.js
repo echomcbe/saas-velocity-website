@@ -1,5 +1,6 @@
 // Arenas of sky, electric, fairy, poison, dark and light.
 import { S, V, TAU, PI, sin, cos, abs, min, max, sqrt, hypot, round, lerp, clamp, noise, W, P, H0, annulus, stage, rays, ringOf, gy, spike, limb, entry } from './stage.js';
+import { glassWood, springTowers } from './lands.js';
 import * as N from '../kit/nature.js';
 import * as H from '../kit/shapes.js';
 import { K as KS, plume, harp, kite } from '../towns/stormbreak.js';
@@ -37,6 +38,7 @@ export const electric = { id: 'arena_electric', seed: 212, finish: { cell: 1.35 
   W.classGate(B, { ...KG, gold: COPPER }, 0, H0, -F - 1, 0, 'electric', { r: 7, w: 1.3, d: 1.7, skin: COPPER, foot: BRICK, glow: '#7ff0ff', seamBase: '#c8b8a0', shape: (a) => [1, .1 * (cos(a * 12) > 0 ? 1 : 0)], deco: (b, at, q) => { for (let i = 0; i < 9; i++) { const a = PI * (i + .5) / 9, p = at(a, q.w, 0); b.at(p[0], p[1], 0, 0, () => { b.lathe(CERAM, 0, 0, 0, [[.42, 0], [.5, .2], [.3, .35], [.42, .5], [.25, .7]], 12); b.ball(COPPER, 0, .7, 0, .34, 12); }, 1, 0, a - PI / 2); } } });
   ringOf(B, 24, F + 3, (i) => { B.box(IRON, 0, -.4, 0, .5, 2.2, .5, { bev: .06 }); B.box(COPPER, 0, 1.8, 0, .8, .3, .8, { bev: .06 }); B.post(0, 0, .4, 2); if (i % 2) { B.ball(W.LAMP('#ffd090', 1.7), 0, 2.1, 0, .32, 10); if (i % 4 === 1) B.lamp(0, 2.5, .5, '#ffb868', 13, 1); } }, { gap: .15, gapN: .3 }); for (const r of [F + 3]) for (let i = 0; i < 24; i++) { const a = TAU * (i + .5) / 24, b = TAU * (i + 1.5) / 24, s = abs((((a + b) / 2 + PI) % TAU) - PI); if (s < .3 || PI - s < .42) continue; for (const y of [.7, 1.4]) B.beam(COPPER, [sin(a) * r, y, cos(a) * r], [sin(b) * r, y, cos(b) * r], .1); }
   W.offering(B, { ...KG, gold: COPPER }, 13, F + 5, PI - .3, 'electric', { stone: S('ashlar', '#b8b4a8') }); entry(B, { ...KG, gold: COPPER, foot: BRICK }, F, 'electric', { stone: COPPER, glow: '#a8f0ff' });
+  glassWood(B);
 } };
 
 // ---------- The First Flower: you fight inside a blossom that opens at sunrise. Sylphanthea sleeps on the ribbons behind it and moves her tail when somebody sings.
@@ -61,6 +63,7 @@ export const poison = { id: 'arena_poison', seed: 214, finish: { cell: 1.35 }, b
   ringOf(B, 20, F + 3.2, (i) => { if (i % 2) { B.at(0, 0, 0, 0, () => { B.lathe(S('metal', '#b89a48'), 0, -.4, 0, [[.7, 0], [.3, .5], [.22, 2], [.6, 2.4]], 10); bulb(B, 0, 2, 0, .95, C[i % 5], { bare: 1 }); B.post(0, 0, .7, 3.4); }); } else { B.lathe(wood, 0, -2, 0, [[.55, 0], [.45, 4.4], [.55, 4.6], [0, 4.7]], 9); B.post(0, 0, .5, 2.6); if (i % 4 === 0) { P.lantern(B, KP, 0, 2.7, 0, 1.6); B.lamp(0, 3.2, .6, '#ffd890', 13, 1); } } }, { gap: .16, gapN: .32 });
   W.classGate(B, KP, 0, H0, -F - .5, 0, 'poison', { r: 6.6, w: 1.2, d: 1.6, skin: S('bark', '#8a7a58', { scale: 1.4 }), foot: S('ashlar', '#98a088'), glow: '#b8f04a', seamBase: '#a8a068', shape: (a) => [1 + .03 * sin(a * 7), .1 * sin(a * 9)], deco: (b, at, q) => { for (let i = 0; i < 5; i++) { const a = PI * (.1 + .2 * i), p = at(a, q.w * .8, .5); b.at(p[0], p[1] - .5, p[2] - .4, 0, () => hood(b, 1.15, i), 1, .5, (a - PI / 2) * .7); } } });
   B.at(22, gy(B, 22, -F - 9), -F - 9, -.5, () => { B.lathe(S('dirt', '#5a5236'), 0, -1, 0, [[11, 0], [10, 1.5], [8.4, 1.7], [7.4, 1.2]], 26, { flute: (a) => 1 + .07 * sin(a * 5) }); P.inlay(B, W.LIQ(0, '#5a8a3a'), 0, 0, 0, 7.6, .45, 28); for (let i = 0; i < 5; i++) { const a = -1.4 + i * .7; limb(B, S('dirt', '#4a4430'), [[sin(a) * 7, .8, cos(a) * 7], [sin(a) * 10, .9, cos(a) * 10], [sin(a + .15) * 15, .22, cos(a + .15) * 15]], 1.1, .5, { seg: 7 }); } B.post(0, 0, 10, 1.1); }); B.spot('lair', 16, H0, -F + 7, { yaw: PI }); W.offering(B, KP, 12.5, F + 5, PI - .3, 'poison', { stone: S('ashlar', '#a8b094'), things: () => { for (let i = 0; i < 5; i++) bulb(B, -1.1 + i * .55, 1.15, .1, .14, C[i], { bare: 1 }); } }); entry(B, KP, F, 'poison', { stone: wood });
+  springTowers(B);
 } };
 
 // ---------- The Unshut Door: an island of slate in water that never moves. The stars are on the floor here, and somebody very large walks between them at night.

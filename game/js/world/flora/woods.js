@@ -191,6 +191,19 @@ export class Woods {
       put(k, x, z, small && !y ? .15 + .3 * e : clamp(.45 + .1 * d + .4 * (e - .5)), small && !y ? .72 : giant ? .92 : old ? 1.2 : 1, id); if (f < (old ? .34 : .55)) put(f < .035 ? FIND[reg] || 'g_mushroom' : f < .1 ? pick(l.small, a) : pick(l.low, a), x + 2.6 * (e - .5) + 1.7, z + 2.6 * (b - .5) + 1.7, b, 1, id + 1);
     }
   }
+  /** The floating islands: float trees lean out over the rim, one side of every large island is a real wood with a ruling kind of its own, small groves stand on the far meadows, the rest stays open grass. Same tools as into(). */
+  isles(c, K, S1, look, clash, taken, span) {
+    const x0 = c.cx * S, z0 = c.cz * S, keep = min(1, this.P.keep * 1.3), R3 = ['sky_cloud', 'sky_feather', 'sky_ring'], one = (k, x, z, u, m, id, yaw, rim) => { if (x < x0 || x >= x0 + S || z < z0 || z >= z0 + S || ((x * 12.9898 + z * 78.233) % 1 + 1) % 1 > keep || !look(x, z, S1)) return; const q = K[k], s = lerp(q.size[0], q.size[1], u) * m, R = span(q) * s; if (S1.st > (rim ? .4 : .26) || S1.depth > -.3 || S1.road < R * .3 + 2 || S1.free < (rim ? 2 : R * .6 + 1) || clash(x, z, R * (rim ? .5 : .8))) return; if (this.P.put(c, k, x, S1.y, z, s, yaw, id, { tilt: .15, sink: .1 + S1.st * 1.5 })) taken.push([x, z, R]); };
+    Y.ISLES.forEach((I, n) => { if (abs(I.x - c.x) > S / 2 + I.r || abs(I.z - c.z) > S / 2 + I.r) return; const r = rng(hash(I.id)), side = r() * TAU, rule = R3[n % 3], edge = R3[(n + 1) % 3], big = I.r > 60; let id = 80000;
+      // the rim
+      const m = max(1, round(TAU * I.r / (big ? 21 : 60))); for (let i = 0; i < m; i++) { const a = (i + .7 * r()) / m * TAU, u = r(), pair = r(), v = r(); let d = 0; for (let q = 1; q > .55; q -= .012) if (look(I.x + sin(a) * I.r * q, I.z + cos(a) * I.r * q, S1) && S1.st < .3) { d = I.r * q - 1.5; break; } id += 2; if (!d) continue; one(v < .7 ? 'sky_float' : 'sky_float_y', I.x + sin(a) * d, I.z + cos(a) * d, u, 1, id, a, true); if (pair < .5) one('sky_float_y', I.x + sin(a + 6 / I.r) * (d - 3), I.z + cos(a + 6 / I.r) * (d - 3), v, 1, id + 1, a, true); }
+      if (!big) return;
+      // the wood on one side, and groves on the meadow opposite
+      const groves = []; for (let i = 0; i < round(I.r / 16); i++) { const a = side + PI + (r() - .5) * 4, d = I.r * (.3 + .5 * r()); groves.push([I.x + sin(a) * d, I.z + cos(a) * d, 9 + 7 * r(), R3[floor(r() * 3)]]); }
+      const g = 7.8, N0 = ceil(I.r / g); for (let j = -N0; j <= N0; j++) for (let i = -N0; i <= N0; i++) { const x = I.x + (i + .7 * r() + (j & 1) * .4) * g, z = I.z + (j + .7 * r()) * g, a = r(), b = r(), e = r(); id += 2; const dx = x - I.x, dz = z - I.z, d = hypot(dx, dz); if (d > I.r * .9) continue;
+        const t = (dx * sin(side) + dz * cos(side)) / I.r + .16 * noise(x / 40, z / 40), deep = t - .36; let k = null; if (deep > 0) { if (a < (deep < .1 ? .62 : .84)) k = b < .64 ? (deep < .1 ? edge : rule) : b < .86 ? edge : R3[(n + 2) % 3]; } else for (const q of groves) if (hypot(x - q[0], z - q[1]) < q[2] && a < .8) { k = b < .75 ? q[3] : edge; break; }
+        if (k) one(k, x, z, deep > .2 ? .4 + .6 * e : e, 1, id, a * 40); } });
+  }
   /** Plants what belongs into one 128 m square. K = KINDS, look, clash, taken: tools of place.js. */
   into(c, K, S1, look, clash, taken, span) {
     const l = this.grid.get(c.cx * 4096 + c.cz) || []; const x0 = c.cx * S, z0 = c.cz * S, keep = this.P.keep, sm = this.P.small, one = (k, x, z, u, m, yaw, id, deep, wall) => {

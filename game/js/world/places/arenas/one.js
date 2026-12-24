@@ -1,5 +1,6 @@
 // Arenas of fire, water, ice, earth, leaf and magic.
 import { S, V, TAU, PI, sin, cos, abs, min, max, sqrt, hypot, round, lerp, clamp, noise, W, P, H0, annulus, stage, rays, ringOf, gy, spike, limb, entry } from './stage.js';
+import { tideLand, brokenGeode } from './lands.js';
 import * as N from '../kit/nature.js';
 import * as H from '../kit/shapes.js';
 import { K as KF } from '../towns/cinderhorn.js';
@@ -35,6 +36,7 @@ export const water = { id: 'arena_water', seed: 202, finish: { cell: 1.35 }, bui
   const coil = (x0, z0, x1, z1, h, r) => { const m = [(x0 + x1) / 2, h, (z0 + z1) / 2]; const Q = limb(B, hide, [[x0, -4, z0], [lerp(x0, x1, .2), h * .72, lerp(z0, z1, .2)], m, [lerp(x0, x1, .8), h * .72, lerp(z0, z1, .8)], [x1, -4, z1]], r, r, { seg: 14, n: 22 }); B.detail(1, () => { for (let i = 2; i < Q.length - 2; i++) { const p = Q[i], d = V.norm(V.sub(Q[i + 1], Q[i - 1])), yaw = Math.atan2(d[0], d[2]); const up = V.norm([-d[0] * d[1], 1 - d[1] * d[1], -d[2] * d[1]]); B.surf(S('shell', '#f0a860', { scale: .6 }), 2, 4, (u, v) => V.add(V.add(p, up, r * .9 + 1.5 * sin(v * PI * .5) * (1 - abs(u - .5) * .7)), d, (u - .5) * 1.7 - v * .7), { both: true }); void yaw; } }); for (const [x, z] of [[x0, z0], [x1, z1]]) B.post(lerp(x, m[0], .06), lerp(z, m[2], .06), r * 1.1, 8); };
   coil(56, 24, 66, -6, 13, 2.5); coil(62, -14, 46, -40, 10, 2.2); coil(-54, 30, -66, 4, 11, 2.4); coil(-64, -8, -50, -36, 15, 2.7); B.spot('lair', -34, H0, -26, { yaw: 1 }); void belly;
   ringOf(B, 16, F + 3.4, (i) => { B.lathe(S('ashlar', '#e8dcc8'), 0, -.6, 0, [[.9, 0], [.8, .9], [.42, 1.2], [.36, 3.2], [.7, 3.6], [.7, 3.8], [0, 3.8]], 12); B.post(0, 0, .8, 3.8); if (i % 2) shellBig(B, 0, 3, 0, .8, i); else { B.ball(W.LAMP('#ffe8c0', 1.7), 0, 3.1, 0, .62, 12); B.lamp(0, 3.8, 1, '#ffd8a0', 14, 1.1); } }, { gap: .15, gapN: .5 }); W.offering(B, KW, 13, F + 5, PI - .3, 'water', { stone: pearl }); entry(B, KW, F, 'water', { stone: pearl });
+  tideLand(B);
 } };
 
 // ---------- The Still Lake: ice so clear that the stars are under your feet. Behind it the throne of old Yetharon, with the dent where he sits.
@@ -90,6 +92,7 @@ export const magic = { id: 'arena_magic', seed: 206, finish: { cell: 1.35, floor
   for (let i = 0; i < 6; i++) { const a = TAU * (i + .5) / 6; B.mover(sin(a) * (F + 8), 7.5, cos(a) * (F + 8), { type: 'float', speed: .5 + i * .05, amp: .7, far: 1200 }, () => B.at(0, 0, 0, a + PI, () => { hand(B, white, brass, i % 2 ? 1 : -1); gem(B, 0, 3.6, .8, .8, 2.6, i % 2 ? '#7ad8e8' : '#b088ff'); })); B.lamp(sin(a) * (F + 5), 9, cos(a) * (F + 5), i % 2 ? '#7ad8e8' : '#b088ff', 24, 1.2); }
   W.classGate(B, KM, 0, H0, -F - 1, 0, 'magic', { r: 7, w: 1.2, d: 1.5, skin: white, foot: S('ashlar', '#8f7fc4'), glow: '#c8a0ff', seamBase: '#d8ccf4', deco: (b, at, q) => { for (const [k, y] of [[1.35, 0], [1.6, 0]]) { const Q = []; for (let i = 0; i < 52; i++) { const a = TAU * i / 52; Q.push([cos(a) * q.r * k, q.cy + sin(a) * q.r * k * .32 + y, sin(a) * q.r * .5]); } b.tube(brass, Q, .12, 5, { closed: true }); } } });
   ringOf(B, 18, F + 3.4, (i) => { B.lathe(white, 0, -.6, 0, [[.9, 0], [.8, .8], [.4, 1.2], [.34, 2.8], [.7, 3.2], [0, 3.3]], 8); gem(B, 0, 3.7 + (i % 2) * .5, 0, .42, 1.7, i % 2 ? '#7ad8e8' : '#b088ff'); B.post(0, 0, .8, 3.4); if (i % 3 === 0) B.lamp(0, 4.4, .8, '#c8a0ff', 13, 1); }, { gap: .15, gapN: .24 }); B.spot('lair', 0, H0, -F + 10, { yaw: PI }); W.offering(B, KM, 13, F + 5, PI - .3, 'magic', { things: () => { for (let i = 0; i < 3; i++) gem(B, -.9 + i * .8, 1.15, .1, .14, .6, '#ffd890'); } }); entry(B, KM, F, 'magic', { stone: white, glow: '#d8b8ff' });
+  brokenGeode(B);
 } };
 /** An open hand of stone, palm up, wrist cuff below. m = 1 or -1 for right and left. */
 export function hand(B, s, g, m = 1) { B.lathe(g, 0, -3.4, 0, [[1.5, 0], [1.6, .4], [1.35, .6], [1.35, 1.1]], 14); B.surf(s, 12, 8, (u, v) => { const a = u * TAU, w = lerp(1.15, 2.5, clamp(v * 1.5)) * (v > .8 ? lerp(1, .7, (v - .8) * 5) : 1); return [sin(a) * w, -2.6 + v * 3.6, cos(a) * w * .52 + v * v * .5]; }, { wrap: true, su: 9, sv: 4 }); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 1.1; limb(B, s, [[x, .2, .2], [x * 1.2, 1.9, 0], [x * 1.25, 3.5 - abs(i - 1.6) * .4, .8], [x * 1.1, 4.5 - abs(i - 1.6) * .6, 2]], .62, .3, { seg: 8, n: 7 }); } limb(B, s, [[m * 1.8, -1.3, .3], [m * 3.2, -.2, .8], [m * 3.4, 1.4, 1.7]], .7, .34, { seg: 8, n: 6 }); }

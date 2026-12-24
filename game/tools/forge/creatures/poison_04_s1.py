@@ -71,7 +71,7 @@ RG = np.random.default_rng(9)
 for i, t in enumerate(np.linspace(.04, .97, 11)):  # fluff, all of the same length, standing off like the down of a dandelion; along the spine it is white
     m = 15; an = np.linspace(.0, np.pi, m) if i % 2 == 0 else np.linspace(0, np.pi, m)[:-1] + np.pi / (m - 1) / 2
     for a in an:
-        p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); hz = lerp(-.95, .10, smooth(.35, .0, t)); lk(p, n, V(np.sign(p[0] + 1e-9) * .35 * s_, .20 * np.cos(a) - .25 * s_, hz), .135 * RG.uniform(.78, 1.22), .0300 * RG.uniform(.85, 1.15), 'snow' if a < .50 else 'ink', bone_at(p[2]), .46, V(.30 * s_, -.10 - .3 * s_, hz * .7), .10, thick=.42)
+        p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); hz = lerp(-.95, .10, smooth(.35, .0, t)); lk(p, n, V(np.sign(p[0] + 1e-9) * .35 * s_, .20 * np.cos(a) - .25 * s_, hz), .135 * RG.uniform(.78, 1.22), .0300 * RG.uniform(.85, 1.15), 'snow' if a < .50 and t < .84 else 'ink', bone_at(p[2]), .46, V(.30 * s_, -.10 - .3 * s_, hz * .7), .10, thick=.42)
 for i, u in enumerate(np.linspace(.18, .97, 9)):  # the tail: a brush that stands straight up, black outside, white at the tip
     j = min(int(u * 3), 2); o = lerp(K.tail[j], K.tail[j + 1], u * 3 - j); T = unit(K.tail[j + 1] - K.tail[j]); u0 = V(1, 0, 0); w0 = np.cross(T, u0)
     for k in range(9):

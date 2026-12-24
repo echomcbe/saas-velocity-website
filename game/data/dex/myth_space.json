@@ -166,5 +166,24 @@
    }
   ],
   "line": "It has measured you to the end, and makes room."
- }
+ },
+ "told": [
+  {
+   "by": "A map maker, The Skyshards",
+   "text": "It is larger than the island it was lying on. I measured twice."
+  },
+  {
+   "by": "The same map maker, one day later",
+   "text": "It fits into a hat box. I measured three times."
+  },
+  {
+   "by": "A shepherd, Frostmantle",
+   "text": "It stood behind me. I turned round, and I stood behind it."
+  },
+  {
+   "by": "A letter without a sender",
+   "text": "There is one house that it will not show to anybody."
+  }
+ ],
+ "blank": "Size"
 }

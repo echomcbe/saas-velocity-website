@@ -115,17 +115,17 @@ def eyepaint(x, y):
     C = mix(C, hexc('#0b1040'), smooth(.88, 1.02, r)); E = C * ((.10 + .55 * smooth(.45, -.5, dy)) * smooth(.30, .46, r) * smooth(.98, .80, r))[..., None]
     return gleam(*alive(C, C * .04 + E, x, y, iris=(-.03, -.01, .93), pupil=(.240, .240), calm=.85, glow=.65, top=1.0, light=(-.28, .26), glint=0.), x, y, at=(-.25, .17), size=(.085, .115), k=.60)
 K.eyeball((.226, .046, .128), (.88, .10, .46), 0, .104, 1.50, [(np.cos(a), np.sin(a) * (.97 if a < PI else 1.)) for a in np.arange(12) / 12 * 2 * PI], sink=-.032, hollow=(1.03, 1.03, .36), lift=.15, rim=(.0135, .0155), paint=eyepaint)
-WP = K.drop(b.arrays(), h(.090, -.105, .330)[None], unit(V(.9, -.1, .2)))[0]; b.cap('head', WP - V(.012, 0, 0), WP + V(.009, -.008, -.010), .0100, .0045, .018)   # a small cone of skin for the whisker
+WP = K.drop(b.arrays(), h(.090, -.105, .330)[None], unit(V(.9, -.1, .2)))[0]; b.cap('head', WP - V(.012, 0, 0), WP + V(.006, -.005, -.008), .0060, .0036, .012)   # a small cone of skin for the whisker
 # ---- the gills: three soft folds of his own skin, a deep groove behind each. He breathes clouds, and in the grooves one sees the light they come from
 GILL = []
 for i, (z0, y0, hh, bulge, wd_) in enumerate(((-.082, -.012, .152, .050, .046), (-.160, -.012, .132, .044, .042), (-.232, -.010, .108, .036, .036))):
     q_ = np.linspace(-1, 1, 15); A_ = b.arrays(); zz, yy = z0 - bulge * (1 - q_ ** 2) + .020 * q_, y0 + hh * q_; w_ = np.clip(1 - q_ ** 2, 0, 1) ** .55
     on_ = lambda dz: np.array([K.drop(A_, h(.215, y, z)[None], X_)[0] for y, z in zip(yy, zz + dz)]); GP = on_(0 * w_); PC = on_(wd_ * w_)   # the groove, and the middle of the fold in front of it
-    N_ = grads(A_, GP); N_ = N_ / np.linalg.norm(N_, axis=1, keepdims=True); T_ = unit3(np.gradient(GP, axis=0)); S_ = unit3(np.cross(T_, N_)); S_ = S_ * np.sign(-S_[:, 2:3]); TI = N_ * np.cos(rad(15)) - S_ * np.sin(rad(15))
-    for a in range(14): b.slab('head', PC[a] - N_[a] * .004 * H, PC[a + 1] - N_[a + 1] * .004 * H, (.006 + wd_ * w_[a]) * H, (.006 + wd_ * w_[a + 1]) * H, unit(TI[a] + TI[a + 1]), .36, .012 * H)   # one soft lap of skin, its back edge lifts
-    for a in range(1, 14): b.cut('head', GP[a] + S_[a] * .006 * H - N_[a] * .004 * H, np.array([.030, .0125 * w_[a] + .001, .024 * w_[a] + .002]) * H, .008 * H, np.stack([T_[a], S_[a], N_[a]], 1))
-    GILL.append((GP + S_ * .006 * H, N_, S_, w_))
-GT_ = cKDTree(np.concatenate([catmull(list(g[0][1:-1]), 90) for g in GILL])); GW_ = np.concatenate([np.interp(np.linspace(1, 13, 90), np.arange(15), g[3]) for g in GILL])
+    N_ = grads(A_, GP); N_ = N_ / np.linalg.norm(N_, axis=1, keepdims=True); T_ = unit3(np.gradient(GP, axis=0)); S_ = unit3(np.cross(T_, N_)); S_ = S_ * np.sign(-S_[:, 2:3]); TI = N_ * np.cos(rad(21)) - S_ * np.sin(rad(21))
+    for a in range(14): b.slab('head', PC[a] - N_[a] * .004 * H, PC[a + 1] - N_[a + 1] * .004 * H, (.006 + wd_ * w_[a]) * H, (.006 + wd_ * w_[a + 1]) * H, unit(TI[a] + TI[a + 1]), .40, .012 * H)   # one soft lap of skin, its back edge lifts
+    for a in range(1, 14): b.cut('head', GP[a] + S_[a] * .012 * H - N_[a] * .004 * H, np.array([.030, .0190 * w_[a] + .001, .028 * w_[a] + .002]) * H, .008 * H, np.stack([T_[a], S_[a], N_[a]], 1))
+    GILL.append((GP + S_ * .012 * H, N_, S_, w_))
+GT_ = cKDTree(np.concatenate([catmull(list(g[0][1:-1]), 90) for g in GILL])); GW_ = np.concatenate([np.interp(np.linspace(1, 13, 90), np.arange(15), g[3]) for g in GILL]); GS_ = np.concatenate([np.stack([np.interp(np.linspace(1, 13, 90), np.arange(15), g[2][:, k]) for k in range(3)], 1) for g in GILL])
 K.freeze()
 tq = np.linspace(0, 1, 40); MC = catmull(list(MP), 40); mn = unit3(MC - h(0, -.05, .24)); lw = np.clip(1 - tq ** 5, 0, 1) ** .6 * (.80 + .20 * np.cos(tq * 3))   # lips
 og = np.clip(1 - tq, 0, 1) ** .80 * (.86 + .34 * tq); K.hard2(list(MC - mn * (.0125 * (1 - tq) ** .7 + .0018 * tq ** 3)[:, None] * H), np.maximum(.0150 * H * (1 - tq) ** .7, .0036 * H * og), 'gape', 'jaw', n=70, seg=10)   # the dark between them
@@ -212,7 +212,8 @@ def stroke(pts, w0, w1, col, glow=0., fade=.85, soft=.15):
     return fn
 MASK = stroke(CH((.062, .400), (.072, .320), (.080, .200), (.086, .020), (.070, -.150), (.040, -.300)), .070, .006, '#101c74', soft=.45)
 FRECK = K.m_dots('#ffe9c8', CH((.010, .330), (-.008, .290), (.004, .250), (-.040, -.140), (-.075, -.175), (-.115, -.200)), np.array([.0060, .0090, .0070, .0075, .0100, .0080]), head=True, glow=.6)
-def breathlight(A, N, q, P): d, i = GT_.query(A, workers=-1); return smooth(.030, .010, d / H) * GW_[i], mix(hexc('#ffd2a0'), hexc('#fff6e0'), smooth(.018, .005, d / H)), 1.25   # the light that clouds have inside
+def breathlight(A, N, q, P):   # the light that clouds have inside: it stands in the groove and spills backwards on to the next fold, never forwards, so the lap in front stays a clean edge
+    d, i = GT_.query(A, workers=-1); d = d / H; sd = ((A - GT_.data[i]) * GS_[i]).sum(1) / H; m = np.exp(-(d / lerp(.013, .036, smooth(-.004, .010, sd))) ** 1.5) * smooth(-.016, -.004, sd) * GW_[i]; return np.clip(1.15 * m, 0, 1), ramp(['#ff9a78', '#ffc58e', '#ffecc0', '#fffaf0'], np.clip(m * 1.1, 0, 1)), 1.15 * m
 K.coat('#1a2f9e', '#2f55e0', '#ffffff', 'scales', .036, marks=[paint, dawn, MASK, K.m_lid('#0a0f3c', .0030, .0034, .95), breathlight], tone=.10, gap=.20, under=lambda A, N: np.zeros(len(A)))
 K.shade = (.76, .82, 1.)
 # ---- pose: out of the door, up into the air, banked, four sails open

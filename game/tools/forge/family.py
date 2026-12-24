@@ -32,6 +32,13 @@ def lay(K, names, joints, way, parents=()):
     for i, n in enumerate(names):
         L = np.linalg.norm(J[i + 1] - J[i]); far = np.nonzero(np.linalg.norm(W[k:] - o, axis=1) >= L)[0]; k = k + far[0] if len(far) else len(W) - 1; e = W[k] - o if len(far) else W[-1] - W[-20]; w = e / (np.linalg.norm(e) + 1e-9); u = M @ (J[i + 1] - J[i]); u = u / np.linalg.norm(u); x = np.cross(u, w); s, c = np.linalg.norm(x), u @ w; R = Ro.from_rotvec(x / (s + 1e-9) * np.arctan2(s, c)); K.pose[n] = [float(q) for q in R.as_euler('xyz')]; M = R.as_matrix() @ M; o = o + w * L
     print('lay', names[0], 'length %.3f, path used %.3f of %.3f' % (sum(np.linalg.norm(b - a) for a, b in zip(J[:-1], J[1:])), acc[k], acc[-1])); return acc[k]
+def settle(K, at, look, size, turn=.65):
+    """Put a planned eye onto the face as it really is: `at` goes to the surface, `look` is turned part of the way (turn) to where the face itself points there. An eye that looks forward on a cheek that points sideways dips under the skin at its inner corner. Returns at, look (head units, like K.look wants them)."""
+    import numpy as np; A = K.b.arrays(); H = K.H; L = np.asarray(look, float); L = L / np.linalg.norm(L); a = np.asarray(at, float); from plans import field
+    for _ in range(3):
+        u = np.cross([0, 1., 0], L); u /= np.linalg.norm(u); v = np.cross(L, u); X, Y = [q.ravel() for q in np.meshgrid(np.linspace(-1, 1, 9), np.linspace(-.8, .8, 7))]; z = size * H; q = K.h(*a) + (u * X[:, None] + v * Y[:, None]) * z; t = np.linspace(.22, -.22, 260) * H; dep = np.array([next((s_ for s_, f in zip(t, field(A, p + L * t[:, None])) if f < 0), -.22 * H) for p in q]) / z
+        M = np.c_[np.ones(len(X)), X, Y]; c = np.linalg.lstsq(M, dep, rcond=None)[0]; mid = np.median(dep[(np.abs(X) < .4) & (np.abs(Y) < .4)]); a = a + L * mid * size; n = L - c[1] * u - c[2] * v; n /= np.linalg.norm(n); L1 = L * (1 - turn) + n * turn if _ == 0 else L; L = L1 / np.linalg.norm(L1)
+    print('settle: at', a.round(4), 'look', L.round(3), 'slope left', c[1:].round(2)); return tuple(float(q) for q in a), L
 def ball_socket(K, at, look, size, tilt=0., ahead=.20):
     """Call this instead of a hand-made socket, right before K.look with the same at, look, size (head units). First everything that stands in front of the eye goes away, then a round ball of flesh fills the hole and stands a little ahead of the face, so that the whole drawn eye lies on one convex surface. On a hollow surface the simplified skin cuts through the eye and shows as torn rims or a half covered eye. ahead: how far the ball stands out, in eye half-widths."""
     import numpy as np; from plans import rot

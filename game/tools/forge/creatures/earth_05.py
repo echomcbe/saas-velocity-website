@@ -277,4 +277,4 @@ K.pose = dict(hips=[0, .02, .025], spine=[0, .02, -.01], chest=[0, .02, -.015], 
 from wonder import wonder
 wonder(K, flow=['fall', 'spring', lambda A, N, q, P: (smooth(.150, .095, np.hypot(P[:, 0], P[:, 1] - WY)) * smooth(.15, .10, np.abs(P[:, 2] - WZ)), 0)], shed=[lambda A, N, q, P: (smooth(BY + .30, BY + .52, P[:, 1]) * (P[:, 2] < -.20), 0)], into='sparks', trace='light', power=tuple(SPR + V(0, .14, -.02)), reach=.42)
 print('hard tris', sum(len(q[0][1]) * (1 + bool(q[3])) for q in K.parts), 'parts', len(K.parts))
-K.save(res=.0085, tris=33000)
+K.save(res=.0085, tris=30000)

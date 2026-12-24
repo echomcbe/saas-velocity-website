@@ -86,7 +86,7 @@ for t, L_, a0, m in ((.43, .13, 1.15, 8), (.33, .14, 1.05, 9), (.235, .15, 1.10,
     for a in np.linspace(a0, np.pi, m) + FN.uniform(-.04, .04, m):
         if a > 2.5 and t > .22: continue
         a = min(a, np.pi); p, T, n = K.aim(BL, t, a, .5); s_ = np.sin(a); lk(p, n, V(.10 * s_, -.95, -.30 + .30 * smooth(1.5, 3., a)), L_ * FN.uniform(.8, 1.2), .0215 * FN.uniform(.85, 1.15), 'ink', bone_at(p[2]), .17, V(.10 * s_, -.95, .05), .40, thick=.40)
-for y_, L_, w_, m in ((.36, .100, .0170, 6), (.285, .088, .0155, 6), (.215, .074, .0140, 5), (.150, .056, .0125, 5)):  # front legs: sleeves of fur down to the wrist, longest behind the elbow
+for y_, L_, w_, m in ((.36, .100, .0170, 6), (.285, .088, .0155, 6), (.215, .074, .0140, 5)):  # front legs: sleeves of fur down to the wrist, longest behind the elbow
     u = np.interp(y_, [.040, .130, .315, .47], [3, 2, 1, 0]); j = int(min(u, 2)); o = lerp(f_[j], f_[j + 1], u - j); bn = 'faR' if y_ > .315 else 'fbR'
     for k in range(m): a = TAU * (k + .5 * (y_ in (.285, .150))) / m + FN.uniform(-.15, .15); d0 = V(np.sin(a), 0, np.cos(a)); p, n = K.hit(o, d0, .3); bk_ = smooth(.2, -1., np.cos(a)); lk(p, n, V(.10 * d0[0], -1., .10 * d0[2] - .35 * bk_), L_ * (1 + .45 * bk_) * FN.uniform(.85, 1.15), w_, 'ink', bn, .10 + .10 * bk_, V(.20 * d0[0], -.9, .15 * d0[2] - .55 * bk_), .30, thick=.38)
 TB_ = unit(K.tail[1] - K.tail[0]); UB_ = V(1, 0, 0); WB_ = np.cross(TB_, UB_)

@@ -126,12 +126,12 @@
    "look": "Dusk-blue feathers, tall pale horns, an open burning ring in the breast, and twelve great feathers, one of each class."
   },
   {
-   "name": "Twelvenant",
+   "name": "Twelvarion",
    "look": "The promise is awake. The twelve feathers stand open like a crown, each at its brightest, and none of them is brighter than another."
   }
  ],
  "risen": {
-  "name": "Twelvenant",
+  "name": "Twelvarion",
   "size": 16.8,
   "move": {
    "id": "myth_nature_m7",
@@ -166,5 +166,24 @@
    }
   ],
   "line": "Twelve powers bow to each other. Then all of them bow to you."
- }
+ },
+ "told": [
+  {
+   "by": "A farmer, Goldgrass Plains",
+   "text": "Thirteen feathers. I counted them while it slept in my barley."
+  },
+  {
+   "by": "The farmer across the road",
+   "text": "Twelve. And it was my barley."
+  },
+  {
+   "by": "A traveller, Bloomvale",
+   "text": "I asked why it walks when it can fly. It looked at my shoes for a long time."
+  },
+  {
+   "by": "A weather book, year unknown",
+   "text": "Four seasons in one night. Nobody was cold."
+  }
+ ],
+ "blank": "Number of feathers"
 }

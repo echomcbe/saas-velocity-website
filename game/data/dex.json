@@ -608,11 +608,11 @@
    "stages": [
     {
      "name": "Brandil",
-     "look": "A sooty puffball of a chick with a yellow beak, proudly dragging a twig that is far too long for it."
+     "look": "A sooty puffball of a chick with a yellow beak, proudly dragging one burning feather that is far too long for it."
     },
     {
      "name": "Brandarel",
-     "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and a stick that smokes but will not stay lit."
+     "look": "All wings and no brakes, with patchy flight feathers, a first ember mask round the eyes and one long feather that smokes but will not stay lit."
     },
     {
      "name": "Brandavar",
@@ -19720,7 +19720,7 @@
    "look": "gentle faceless giant of night sky, crescent crown, long cloak, stars fall from its hands",
    "ring": {
     "look": "A broad silver band the colour of a clear night, with a crescent crown standing on it and one star that drifts slowly from side to side.",
-    "motif": "a full moon behind a quiet head"
+    "motif": "a full moon behind a crescent crown, and in the crown a robin on its nest"
    },
    "colors": [
     "#101a45",
@@ -23982,7 +23982,26 @@
      }
     ],
     "line": "For the first time in a thousand years it finishes a movement."
-   }
+   },
+   "told": [
+    {
+     "by": "A fisher, Coral Shallows",
+     "text": "Older than the sea. My grandmother was there when it was born."
+    },
+    {
+     "by": "Her grandmother",
+     "text": "Nonsense. It was tiny, and it asked me the way home."
+    },
+    {
+     "by": "A clockmaker, Cogspire",
+     "text": "I will never forget it. I saw it tomorrow."
+    },
+    {
+     "by": "Written on a harbour wall",
+     "text": "Do not hurry. It has waited for you already."
+    }
+   ],
+   "blank": "Age"
   },
   {
    "id": "myth_space",
@@ -24152,7 +24171,26 @@
      }
     ],
     "line": "It has measured you to the end, and makes room."
-   }
+   },
+   "told": [
+    {
+     "by": "A map maker, The Skyshards",
+     "text": "It is larger than the island it was lying on. I measured twice."
+    },
+    {
+     "by": "The same map maker, one day later",
+     "text": "It fits into a hat box. I measured three times."
+    },
+    {
+     "by": "A shepherd, Frostmantle",
+     "text": "It stood behind me. I turned round, and I stood behind it."
+    },
+    {
+     "by": "A letter without a sender",
+     "text": "There is one house that it will not show to anybody."
+    }
+   ],
+   "blank": "Size"
   },
   {
    "id": "myth_nature",
@@ -24282,12 +24320,12 @@
      "look": "Dusk-blue feathers, tall pale horns, an open burning ring in the breast, and twelve great feathers, one of each class."
     },
     {
-     "name": "Twelvenant",
+     "name": "Twelvarion",
      "look": "The promise is awake. The twelve feathers stand open like a crown, each at its brightest, and none of them is brighter than another."
     }
    ],
    "risen": {
-    "name": "Twelvenant",
+    "name": "Twelvarion",
     "size": 16.8,
     "move": {
      "id": "myth_nature_m7",
@@ -24322,7 +24360,26 @@
      }
     ],
     "line": "Twelve powers bow to each other. Then all of them bow to you."
-   }
+   },
+   "told": [
+    {
+     "by": "A farmer, Goldgrass Plains",
+     "text": "Thirteen feathers. I counted them while it slept in my barley."
+    },
+    {
+     "by": "The farmer across the road",
+     "text": "Twelve. And it was my barley."
+    },
+    {
+     "by": "A traveller, Bloomvale",
+     "text": "I asked why it walks when it can fly. It looked at my shoes for a long time."
+    },
+    {
+     "by": "A weather book, year unknown",
+     "text": "Four seasons in one night. Nobody was cold."
+    }
+   ],
+   "blank": "Number of feathers"
   },
   {
    "id": "aeonyx",
@@ -24461,6 +24518,25 @@
     }
    ],
    "tier": 15,
+   "told": [
+    {
+     "by": "An old gatekeeper, The Halo",
+     "text": "He made all the rings himself, one rainy afternoon, because he was bored."
+    },
+    {
+     "by": "A smith, Cinderhorn",
+     "text": "He never made a ring in his life. Somebody asked him to be one."
+    },
+    {
+     "by": "A child, Goldgrass Plains",
+     "text": "When you look at his back, it gets dark. That is what evening is."
+    },
+    {
+     "by": "Eleven chronicles, the same page",
+     "text": "Here a night is missing."
+    }
+   ],
+   "blank": "Drawing of his back",
    "creator": true
   }
  ]

@@ -62,7 +62,7 @@ if AGE == 2:   # behind the ring that is not there yet: a young cloud, few heads
     LGC = catmull([R_[0] + V(.04, -.07, 0), R_[1], lerp(R_[1], R_[2], .55), R_[2], lerp(R_[2], R_[3], .6), R_[3]], 20); lr9 = np.interp(np.linspace(0, 1, 20), [0, .3, .55, .8, 1], [.122, .090, .064, .052, .055]); lb = lambda i: 'baR' if i < 5 else 'bbR' if i < 12 else 'bcR'
     for i in range(19): b.cap(lb(i), LGC[i], LGC[i + 1], lr9[i], lr9[i + 1], .024)
     _leg = lambda c: lb(int(np.argmin(np.linalg.norm(LGC - c, axis=1)))) if c[1] < .70 and np.linalg.norm(LGC - c, axis=1).min() < .17 else 'tail0' if c[2] < -.74 else 'hips' if c[2] < -.30 else 'spine'
-    print('heads of cloud', cumulus((0, .12, -.70), (.42, 1.35, -.190), (.110, .086, .064, .047), lambda P: np.interp(P[:, 1], [.12, .36, .56, .76, .90], [.047, .054, .080, .096, .112]) * np.interp(P[:, 2], [-.32, -.20], [1., .50]), _leg, lambda P: np.interp(P[:, 1], [.15, .45, .70, .88], [.74, .66, .42, .10])))
+    print('heads of cloud', cumulus((0, .12, -.70), (.42, 1.35, -.190), (.092, .078, .061, .047), lambda P: np.interp(P[:, 1], [.12, .36, .56, .76, .90], [.047, .054, .080, .096, .112]) * np.interp(P[:, 2], [-.32, -.20], [1., .50]), _leg, lambda P: np.interp(P[:, 1], [.15, .45, .70, .88], [.74, .66, .42, .10])))
     curl('hips', (0, 1.13, -.48), .60, 0.)
     x, y, z = R_[3]
     for dx, dz, q in ((0, .006, (.074, .058, .080)), (-.045, .062, .043), (.008, .076, .045), (.050, .050, .042), (.036, -.030, .044)): puff('bdR', (x + dx, .052 if np.ndim(q) else .042, z + dz), q, .018)

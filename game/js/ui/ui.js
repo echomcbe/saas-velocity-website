@@ -15,7 +15,7 @@ import { Keys } from './keys.js';
 import { Hud } from './hud.js';
 import { Battle } from './battle.js';
 
-const PARTS = [['talk', './talk.js', 'Talk'], ['stage', './stage.js', 'Stage'], ['wmap', './map.js', 'WorldMap'], ['teach', './teach.js', 'Teach'], ['touch', './touch.js', 'Touch'], ['field', './field.js', 'Field'], ['wild', './wild.js', 'Wild'], ['builder', './builder.js', 'Builder'], ['match', './match.js', 'Match'], ['grown', './grow.js', 'Grown'], ['yard', './yard.js', 'Yard'], ['pages', './pages.js', 'Pages'], ['front', './title.js', 'Title']];
+const PARTS = [['tag', './label.js', 'Label'], ['talk', './talk.js', 'Talk'], ['stage', './stage.js', 'Stage'], ['wmap', './map.js', 'WorldMap'], ['teach', './teach.js', 'Teach'], ['touch', './touch.js', 'Touch'], ['field', './field.js', 'Field'], ['wild', './wild.js', 'Wild'], ['builder', './builder.js', 'Builder'], ['match', './match.js', 'Match'], ['grown', './grow.js', 'Grown'], ['yard', './yard.js', 'Yard'], ['pages', './pages.js', 'Pages'], ['front', './title.js', 'Title']];
 
 export class UI {
   constructor(game) { this.g = game; this.S = new State(game); this.forms = {}; this.time = 0; this.rem = 16; this.current = null; this.timers = []; this.bigs = new Map(); this.seen = {}; this.known = {}; this.cine = 0; this.lowT = 0; this.caught = {}; this.teams = []; this.S.ui = this; }
@@ -79,24 +79,26 @@ export class UI {
 
   // ---------- opening and closing ----------
   /** The part of the page that has the keyboard right now. */
-  layer() { return this.talk?.box?.() || this.pages?.box?.() || this.front?.box?.() || null; }
+  layer() { return this.tag?.box?.() || this.talk?.box?.() || this.pages?.box?.() || this.front?.box?.() || null; }
   first() { const l = this.layer(); return l?.querySelector('[data-lead]') || l?.querySelector('[data-first]') || null; }
   setOpen(name) { if (name) this.where.classList.remove('on'); else if (this.later) { const L = this.later; this.later = null; this.after(0.6, () => this.discover(...L)); }
     const was = this.current; if (was === name) return; this.current = name; const g = this.g, I = g.input, menu = !!name; I.enabled = !menu; if (menu) { I.stick.x = I.stick.y = 0; if (document.pointerLockElement) { this.letGo = true; this.relock = true; I.unlock?.(); } }
-    g.paused = !!name && !['title', 'dialogue', 'down', 'build', 'orders'].includes(name); this.root.toggleAttribute('data-calm', menu); if (!menu && this.relock && this.keys.dev === 'keys') { this.relock = false; g.renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); }
+    g.paused = !!name && !['title', 'dialogue', 'label', 'down', 'build', 'orders'].includes(name); this.root.toggleAttribute('data-calm', menu); if (!menu && this.relock && this.keys.dev === 'keys') { this.relock = false; g.renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); }
     if (was) g.bus.emit('menu:close', { name: was }); if (name) g.bus.emit('menu:open', { name });
   }
-  open(name, arg) { if (!this.pages) return; if (this.current === 'dialogue' || this.current === 'down') return; this.battle?.n?.won?.classList.remove('on'); this.pages.show(name, arg); }
+  open(name, arg) { if (!this.pages) return; if (this.current === 'dialogue' || this.current === 'down' || this.tag?.on) return; this.battle?.n?.won?.classList.remove('on'); this.pages.show(name, arg); }
   close() { if (this.pages?.box?.()) this.pages.hide(); }
-  back() { if (this.talk?.box?.()) return this.talk.back(); if (this.pages?.box?.()) return this.pages.back(); if (this.front?.box?.()) this.front.back?.(); }
-  enter() { if (this.talk?.box?.()) return this.talk.enter(); if (this.pages?.box?.()) { const f = this.first(); if (f) this.keys.focus(f, true); } else this.front?.enter?.(); }
-  tab(d) { return this.talk?.box?.() ? false : this.pages?.box?.() ? this.pages.tab(d) : false; }
+  back() { if (this.tag?.box?.()) return this.tag.leave(); if (this.talk?.box?.()) return this.talk.back(); if (this.pages?.box?.()) return this.pages.back(); if (this.front?.box?.()) this.front.back?.(); }
+  enter() { if (this.tag?.box?.()) return this.keys.focus(this.tag.first(), true); if (this.talk?.box?.()) return this.talk.enter(); if (this.pages?.box?.()) { const f = this.first(); if (f) this.keys.focus(f, true); } else this.front?.enter?.(); }
+  tab(d) { return this.tag?.box?.() || this.talk?.box?.() ? false : this.pages?.box?.() ? this.pages.tab(d) : false; }
   alt() { this.pages?.alt?.(); }
   stick(x, y, dt, pad) { this.pages?.stick?.(x, y, dt, pad); }
   tap(a) { const I = this.g.input; I.setAction(a, true); (this.taps ||= []).push([a, this.g.frame + 2]); }
 
   toast(t, o) { this.hud?.toast(t, o); } prompt(t, k) { this.hud?.prompt(this.current ? '' : t, k); } lore(t, title) { if (t) this.hud?.loreCard(t, title); } victory(o) { this.battle?.victory(o); }
   dialogue(lines, o) { return this.talk ? this.talk.say(lines, o) : Promise.resolve(0); }
+  /** The paper label on the bag. Resolves with the name when the paper is gone. */
+  label(o) { return this.tag ? this.tag.ask(o) : Promise.resolve(o?.suggest || 'Wren'); }
   confirm(t, o) { return this.talk ? this.talk.ask(t, o) : Promise.resolve(true); }
   cinematic(on) { this.root.toggleAttribute('data-cine', !!on); }
   bossBar() {} lesson(id) { this.teach?.again?.(id); }

@@ -313,7 +313,7 @@ def baked(v, f, S, fn, name, bi, **k):
     pic = lambda a: Image.fromarray((srgb(im(a)).clip(0, 1) * 255 + .5).astype(np.uint8)); col = pic(r[0])
     if len(r) > 2: col = Image.fromarray(np.dstack([np.asarray(col), (im(r[2][:, None])[..., 0].clip(0, 1) * 255 + .5).astype(np.uint8)]), 'RGBA')
     print(name, len(f), 'tris'); return dict(name=name, v=v, n=n, uv=uv, f=f2, w=wt(v, bi), color=col, emit=pic(r[1]), rough=.95, **k)
-def gas(bn, bi, one, S): return baked(*mesh_of(gasf, PF, .013 if os.environ.get('LOOK') else .0095, 10500, .06), 1024 if os.environ.get('LOOK') else 1536, gaspaint, 'gas', bi)
+def gas(bn, bi, one, S): return baked(*mesh_of(gasf, PF, .013 if os.environ.get('LOOK') else .0095, 8000, .06), 1024 if os.environ.get('LOOK') else 1536, gaspaint, 'gas', bi)
 def grid_f(n, m): return np.array([k for i in range(n - 1) for j in range(m - 1) for k in ([i * m + j, (i + 1) * m + j, i * m + j + 1], [i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1])])
 def pipes(bn, bi, one, S):
     """Slim trumpet flowers: a thin throat, five soft lobes at the mouth, a thin rim that rolls back, and it is dark inside."""
@@ -422,4 +422,4 @@ plant('f', 'R', .12, .0, .19, .62); plant('f', 'L', -.03, .0); plant('b', 'R', -
 STAMP = world('fcL')[1] * V(1, 0, 1) + V(0, 0, .06)
 from wonder import wonder
 wonder(K, trace='mist', power=tuple(float(x) for x in RC_), reach=.34, colors=['#2b1f78', '#78d23a', '#eaffa4'])  # the locks of the plume burn out into smoke; green mist stays where it walked
-K.save(res=.0068, tris=22000, head_tex=2.3)
+K.save(res=.0068, tris=21000, head_tex=2.3)

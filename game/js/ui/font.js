@@ -1,5 +1,7 @@
 // The game's own display typeface, drawn by a virtual broad-nib pen and packed into a real font file in memory.
 // Capitals follow Roman carving proportions (round letters are perfect rings), small letters are small capitals.
+import { HAND, NEAR } from './hand.js';
+
 const UPM = 1000, CAP = 700, SMALL = 540;
 
 // Skeletons on a 0..1 height grid (y up); x is in heights too. Strokes: arrays of segments, each stroke is one pull of the pen.
@@ -53,8 +55,12 @@ const G = {
 G['\u2019'] = G["'"]; G['\u2018'] = G["'"];
 const KERN = { AV: -90, VA: -90, AW: -70, WA: -70, AT: -70, TA: -70, AY: -90, YA: -90, LT: -80, LY: -80, LV: -80, LO: -20, OA: -30, AO: -34, AC: -30, AG: -30, TO: -24, FA: -60, PA: -70, RT: -14, RV: -24, RY: -24, YO: -40, OY: -40, VO: -34, OV: -34, WO: -24, OW: -24, KO: -30, DA: -34, DY: -34, LL: 4, TT: 6 };
 
-const D2R = Math.PI / 180;
+const D2R = Math.PI / 180, num = (v) => v || 0;
 function segPoint(s, t, out) { // position and direction on a segment
+  if (s[0] === 'P') { // a curve through points: x1 y1 x2 y2 ...
+    const n = (s.length - 1) / 2, q = Math.min(n - 1.0001, Math.max(0, t * (n - 1))), i = q | 0, u = q - i, P = (k, d) => (k < 0 ? 2 * s[1 + d] - s[3 + d] : k >= n ? 2 * s[2 * n - 1 + d] - s[2 * n - 3 + d] : s[1 + 2 * k + d]), at = (d) => { const a = P(i - 1, d), b = P(i, d), c = P(i + 1, d), e = P(i + 2, d); return [b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - e + u * (3 * (b - c) + e - a))), 0.5 * (c - a) + u * (2 * a - 5 * b + 4 * c - e) + 1.5 * u * u * (3 * (b - c) + e - a)]; }, x = at(0), y = at(1);
+    out.x = x[0]; out.y = y[0]; out.a = Math.atan2(y[1], x[1]); return out;
+  }
   if (s[0] === 'L') { out.x = s[1] + (s[3] - s[1]) * t; out.y = s[2] + (s[4] - s[2]) * t; out.a = Math.atan2(s[4] - s[2], s[3] - s[1]); return out; }
   const a0 = s[0] === 'o' ? 0 : s[5], a1 = s[0] === 'o' ? 360 : s[6], a = (a0 + (a1 - a0) * t) * D2R, d = Math.sign(a1 - a0); out.x = s[1] + Math.cos(a) * s[3]; out.y = s[2] + Math.sin(a) * s[4]; out.a = Math.atan2(Math.cos(a) * s[4] * d, -Math.sin(a) * s[3] * d); return out;
 }
@@ -62,10 +68,10 @@ function outline(stroke, H, w) { // returns contours: arrays of [x, y, on]
   let f0 = 1, f1 = 1; if (stroke[0][0] === 'f') { f0 = stroke[0][1]; f1 = stroke[0][2]; stroke = stroke.slice(1); }
   const nib = 24 * D2R, thick = w.thick, thin = w.thin, flare = w.flare, pen = (a) => Math.hypot(thick * Math.sin(a - nib), thin * Math.cos(a - nib)) / 2, p = {};
   if (stroke[0][0] === 'd') { const r = thick * 0.66, c = []; for (let i = 0; i < 8; i++) { const a = -i / 8 * Math.PI * 2, b = a - Math.PI / 8; c.push([stroke[0][1] * H + r * Math.cos(a), stroke[0][2] * H + r * Math.sin(a), 1], [stroke[0][1] * H + r / Math.cos(Math.PI / 8) * Math.cos(b), stroke[0][2] * H + r / Math.cos(Math.PI / 8) * Math.sin(b), 0]); } return [c]; }
-  const closed = stroke[0][0] === 'o', len = stroke.map((s) => (s[0] === 'L' ? Math.hypot(s[3] - s[1], s[4] - s[2]) : (s[3] + s[4]) / 2 * Math.abs(closed ? 360 : s[6] - s[5]) * D2R) * H), total = len.reduce((a, b) => a + b, 0), fl = Math.min(0.42 * total, 0.30 * H);
+  const closed = stroke[0][0] === 'o', len = stroke.map((s) => (s[0] === 'P' ? s.slice(3).reduce((q, v, k) => (k % 2 ? q : q + Math.hypot(v - s[1 + k], s[4 + k] - s[2 + k])), 0) * 1.04 : s[0] === 'L' ? Math.hypot(s[3] - s[1], s[4] - s[2]) : (s[3] + s[4]) / 2 * Math.abs(closed ? 360 : s[6] - s[5]) * D2R) * H), total = len.reduce((a, b) => a + b, 0), fl = Math.min(0.42 * total, 0.30 * H);
   const at = (d, side) => { let i = 0; while (i < stroke.length - 1 && d > len[i]) d -= len[i++]; segPoint(stroke[i], Math.min(1, d / len[i]), p); return p; };
   const edge = (d, side) => { at(d); let h = pen(p.a); if (!closed) { const e = Math.min(d, total - d); if (e < fl) { const k = 1 - e / fl; h += flare * k * k * k * (d < total - d ? f0 : f1); } } return [p.x * H - Math.sin(p.a) * h * side, p.y * H + Math.cos(p.a) * h * side]; };
-  const cuts = [0]; { let acc = 0; stroke.forEach((s, i) => { const n = s[0] === 'L' ? 0 : Math.max(2, Math.ceil(Math.abs(closed ? 360 : s[6] - s[5]) / 22)); for (let k = 1; k <= n; k++) cuts.push(acc + len[i] * k / n); if (!n) { for (const q of [fl * 0.35, fl * 0.7, fl]) { if (i === 0 && q < len[i] * 0.48) cuts.push(acc + q); } for (const q of [fl, fl * 0.7, fl * 0.35]) { if (i === stroke.length - 1 && q < len[i] * 0.48) cuts.push(acc + len[i] - q); } cuts.push(acc + len[i]); } acc += len[i]; }); }
+  const cuts = [0]; { let acc = 0; stroke.forEach((s, i) => { const n = s[0] === 'L' ? 0 : s[0] === 'P' ? (s.length - 3) * 2 : Math.max(2, Math.ceil(Math.abs(closed ? 360 : s[6] - s[5]) / 22)); for (let k = 1; k <= n; k++) cuts.push(acc + len[i] * k / n); if (!n) { for (const q of [fl * 0.35, fl * 0.7, fl]) { if (i === 0 && q < len[i] * 0.48) cuts.push(acc + q); } for (const q of [fl, fl * 0.7, fl * 0.35]) { if (i === stroke.length - 1 && q < len[i] * 0.48) cuts.push(acc + len[i] - q); } cuts.push(acc + len[i]); } acc += len[i]; }); }
   const side = (sd, rev) => { const c = [], q = rev ? [...cuts].reverse() : cuts; for (let i = 0; i < q.length - 1; i++) { const A = edge(q[i], sd), B = edge(q[i + 1], sd), M = edge((q[i] + q[i + 1]) / 2, sd); c.push([A[0], A[1], 1]); const cx = 2 * M[0] - (A[0] + B[0]) / 2, cy = 2 * M[1] - (A[1] + B[1]) / 2; if (Math.hypot(cx - (A[0] + B[0]) / 2, cy - (A[1] + B[1]) / 2) > 0.6) c.push([cx, cy, 0]); if (i === q.length - 2 && !closed) c.push([B[0], B[1], 1]); } return c; };
   const area = (c) => { let s = 0; for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length]; s += a[0] * b[1] - b[0] * a[1]; } return s; }, cw = (c, want) => (Math.sign(area(c)) === want ? c : c.reverse());
   if (closed) { const a = side(1), b = side(-1), big = Math.abs(area(a)) > Math.abs(area(b)); return [cw(big ? a : b, -1), cw(big ? b : a, 1)]; }
@@ -78,11 +84,11 @@ class W { // little big-endian byte writer
   put(...v) { for (const x of v) this.u16(x); return this; } pad() { while (this.b.length % 4) this.b.push(0); return this; }
 }
 
-function build(name, weight, w) {
+function build(name, weight, w, set = null) { // set = another alphabet with small letters of its own
   const glyphs = [{ adv: 300, c: [] }, { adv: 270, c: [] }], map = new Map([[32, 1], [160, 1]]), names = {};
-  const add = (ch, def, H, ww) => { const pad = w.space, c = def.slice(1).flatMap((s) => outline(s, H, ww)).map((k) => k.map(([x, y, on]) => [Math.round(x + pad), Math.round(y), on])); glyphs.push({ adv: Math.round(def[0] * H + pad * 2), c }); map.set(ch.codePointAt(0), glyphs.length - 1); names[ch] = glyphs.length - 1; };
-  for (const [ch, def] of Object.entries(G)) add(ch, def, CAP, w);
-  const sw = { ...w, thick: w.thick * 0.9, thin: w.thin * 0.94, flare: w.flare * 0.85 }; for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') add(ch.toLowerCase(), G[ch], SMALL, sw);
+  const add = (ch, def, H, ww) => { const pad = w.space, c = def.slice(1).flatMap((s) => outline(s, H, ww)).map((k) => k.map(([x, y, on]) => [Math.round(x + pad + y * num(w.lean)), Math.round(y + num(w.jump) * Math.sin(ch.charCodeAt(0) * 2.7)), on])); glyphs.push({ adv: Math.round(def[0] * H + pad * 2), c }); map.set(ch.codePointAt(0), glyphs.length - 1); names[ch] = glyphs.length - 1; };
+  for (const [ch, def] of Object.entries(set || G)) add(ch, def, CAP, w);
+  const sw = { ...w, thick: w.thick * 0.9, thin: w.thin * 0.94, flare: w.flare * 0.85 }; if (!set) for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') add(ch.toLowerCase(), G[ch], SMALL, sw);
   const base = { '\u00e9': 'e', '\u00e8': 'e', '\u00fc': 'u', '\u00f6': 'o', '\u00e4': 'a' }; for (const [a, b] of Object.entries(base)) map.set(a.codePointAt(0), names[b]);
   // glyf + loca
   const glyf = new W(), loca = []; let xMin = 1e9, yMin = 1e9, xMax = -1e9, yMax = -1e9, maxP = 0, maxC = 0; const lsb = [];
@@ -100,13 +106,16 @@ function build(name, weight, w) {
   T['OS/2'] = new W().put(4, 600, weight, 5, 0, 650, 600, 0, 75, 650, 600, 0, 350, 50, 300, 0); for (let i = 0; i < 10; i++) T['OS/2'].u8(0); T['OS/2'].u32(1).u32(0).u32(0).u32(0).u32(0x52494e47).put(0x40, 32, 0x2019, asc, -desc, 0, asc, desc).u32(1).u32(0).put(SMALL, CAP, 0, 32, 1);
   const nm = [[1, name], [2, weight > 500 ? 'Bold' : 'Regular'], [3, name + weight], [4, name], [6, name + '-' + weight]], str = new W(), rec = []; for (const [id, s] of nm) { const o = str.b.length; for (const ch of s) str.u16(ch.charCodeAt(0)); rec.push([3, 1, 0x409, id, s.length * 2, o]); } T.name = new W().put(0, rec.length, 6 + rec.length * 12); rec.forEach((r) => T.name.put(...r)); T.name.b.push(...str.b);
   T.post = new W().u32(0x30000).u32(0).put(-100, 50).u32(0).u32(0).u32(0).u32(0).u32(0);
-  const pairs = []; for (const [k, v] of Object.entries(KERN)) for (const [a, b, s] of [[k[0], k[1], 1], [k[0], k[1].toLowerCase(), 0.7], [k[0].toLowerCase(), k[1].toLowerCase(), 0.77]]) pairs.push([names[a], names[b], Math.round(v * s * 0.8)]); pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const kp = 2 ** Math.floor(Math.log2(pairs.length)); T.kern = new W().put(0, 1, 0, 14 + pairs.length * 6, 1, pairs.length, kp * 6, Math.log2(kp), (pairs.length - kp) * 6); pairs.forEach((p) => T.kern.put(...p));
+  const pairs = set ? NEAR.map(([a, b, v]) => [names[a], names[b], v]) : []; if (!set) for (const [k, v] of Object.entries(KERN)) for (const [a, b, s] of [[k[0], k[1], 1], [k[0], k[1].toLowerCase(), 0.7], [k[0].toLowerCase(), k[1].toLowerCase(), 0.77]]) pairs.push([names[a], names[b], Math.round(v * s * 0.8)]); pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const kp = 2 ** Math.floor(Math.log2(pairs.length)); T.kern = new W().put(0, 1, 0, 14 + pairs.length * 6, 1, pairs.length, kp * 6, Math.log2(kp), (pairs.length - kp) * 6); pairs.forEach((p) => T.kern.put(...p));
   const tags = Object.keys(T).sort(), out = new W(), tp = 2 ** Math.floor(Math.log2(tags.length)); out.u32(0x10000).put(tags.length, tp * 16, Math.log2(tp), (tags.length - tp) * 16); let off = 12 + tags.length * 16;
   const sum = (b) => { let s = 0; for (let i = 0; i < b.length; i += 4) s = (s + (((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0)) >>> 0; return s; };
   const lens = {}; for (const t of tags) { lens[t] = T[t].b.length; T[t].pad(); } for (const t of tags) { for (const c of t) out.u8(c.charCodeAt(0)); out.u32(sum(T[t].b)).u32(off).u32(lens[t]); off += T[t].b.length; } const buf = new Uint8Array(off); buf.set(out.b, 0); let o = out.b.length; for (const t of tags) { buf.set(T[t].b, o); o += T[t].b.length; } return buf;
 }
 
+/** The font of the handwriting, as bytes. */
+export const handType = () => build('Ringhand', 400, { thick: 62, thin: 40, flare: -15, space: 8, lean: -0.11, jump: 9 }, HAND);
 export async function loadType() { // adds the family "Ringcut" in two weights; the page still works with the fallback if a browser refuses it
   const jobs = [['400', { thick: 74, thin: 38, flare: 17, space: 26 }], ['700', { thick: 104, thin: 58, flare: 17, space: 32 }]];
   await Promise.all(jobs.map(async ([wt, w]) => { try { const f = new FontFace('Ringcut', build('Ringcut', +wt, w).buffer, { weight: wt }); await f.load(); document.fonts.add(f); } catch (e) { console.warn('display type not available', e); } }));
+  try { const f = new FontFace('Ringhand', handType().buffer); await f.load(); document.fonts.add(f); } catch (e) { console.warn('handwriting not available', e); }
 }

@@ -116,10 +116,13 @@ def column(p, d, r, L_, bone, water=False, sink=.05, mirror=True):
     v = np.vstack([q for q, _ in rows] + [rows[-1][0].mean(0)[None]]); tt = np.r_[np.repeat([t for _, t in rows], 6), .999]; m = len(rows); f = [x for i in range(m - 1) for j in range(6) for k in [(j + 1) % 6] for x in ([i * 6 + j, i * 6 + k, (i + 1) * 6 + j], [i * 6 + k, (i + 1) * 6 + k, (i + 1) * 6 + j])] + [[(m - 1) * 6 + j, (m - 1) * 6 + (j + 1) % 6, len(v) - 1] for j in range(6)]; f = np.array(f); z = v[f]; g = np.cross(z[:, 1] - z[:, 0], z[:, 2] - z[:, 0]); f = f if (g * (z.mean(1) - (p + d * L_ * .4))).sum() > 0 else f[:, ::-1]; v2 = v[f].reshape(-1, 3); K.parts.append(((v2, np.arange(len(v2)).reshape(-1, 3), np.c_[tt[f].ravel() + 2 * K.T('column'), np.full(len(v2), 1. if water else 0.)]), 8, bone, mirror))
 DM = .120, .130      # how high the water stands when it boils
 POOLS = [(V(.345, 1.135, -.045), .140, .150, True, 11), (V(0, 1.035, -.330), .235, .175, False, 16), (V(0, .800, -.600), .165, .100, False, 13)]      # shoulders, back, and the lowest terrace
+def dig(top, d, far, A):
+    """How far it is from this point down to the body."""
+    t = np.linspace(0, far, 160); i = np.nonzero(field(A, top - d * t[:, None]) < 0)[0]; return float(t[i[0]]) if len(i) else None
 def grow(top, d, r, water=False, mirror=True, far=.50):
     """A column from the body up to this point."""
-    q, _ = hits(top, -d, far, HULL); L_ = np.linalg.norm(q[0] - top)
-    if L_ < far * .97: column(q[0] - d * .035, d, r, L_ + .035, 'chest' if top[2] > -.48 else 'spine', water, .04, mirror)
+    L_ = dig(top, d, far, HULL)
+    if L_ is not None: column(top - d * (L_ + .035), d, r, L_ + .035, 'chest' if top[2] > -.48 else 'spine', water, .04, mirror)
 for c_, rx, rz, mir, n_ in POOLS:
     for ring_, (k, dr, r_) in enumerate(((1., .030, .043), (1., .100, .046), (1., .168, .040))):
         m_ = n_ + ring_ * (3 if mir else 4)

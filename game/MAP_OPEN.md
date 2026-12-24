@@ -12,6 +12,7 @@ Underleaf (elderwood), Stiltham (mirefen), Saltwell (sunscar), Hangnest (stormbr
 - **Breaking Wave**: finished, pushed. Later perhaps: foam bubbles very close up, threads beside the boat less angular.
 
 ## Next
+- Left over from the test (small): Lanternport at low, two rooms slightly over the limit (widow 319 calls, The Late Supper 1.36 M); lock gate being walked again; the wide story camera at halo_gate, angle 2, stands against the horn.
 - **Wish of the person (24 Dec):** "Just the more variety in the map, the better, with the villages, the map, the trees, the terrain, the grass, the rocks, like spikes and snow and rain and all these different things". So every arena, landmark, cave and floating island gets a land form of its own: stone spikes, ice needles, columns, arches, sinkholes, terraces, petrified wood ...
 - Far forms: all pushed for Upper Tether, Lastlight, Cogspire (240 kB) and Warmwater (204 kB). Weak: a few pale bars on roofs in Cogspire, faint green triangles on the snow in Warmwater. Next, after the next push of main: Seven Masts, Barleymow, Kilnfoot again. Later: the wave, Lanternport. What moves in a far form goes into places/far/more.js.
 - Doors that lead nowhere: Saltwell 0 (15 became alcoves, sunscar_parts.js alcove()), Tumbledown 0, Lanternport 0.

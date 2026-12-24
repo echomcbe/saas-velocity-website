@@ -1,0 +1,76 @@
+# Trees: open points
+- No browser run: everything judged only in the software picture (work/trees/png). Glow (mire pods and buds, paper leaves, night thorn), sway and floating stones are unseen in the game.
+- Blue bare tree in work/flora/look_w4.png: most likely the old dusk_crescent (1 m from that camera); bark made warm bone in trees_wild.js. Needs one look in the game.
+- New ids stand only where woods / tables name them; map and land still have to take the last five lands.
+- js/world/flora/check_built.mjs has its own list of tree files (up to trees_forest2 at last look): trees_forest3 and trees_forest4 are missing there (not my file).
+- Over the 4500 budget (grown): sky_float 5867, emp_plane 5332, sun_baobab 4966, elder_beech 4886, bloom_weeper 4812, cinder_sprout 4768, lan_maple 4736, dusk_alder 4648, sun_acacia 4596. elder_fallen 8545.
+- Saplings over 900: sky_float_y 2022, mire_fern_y 1628, coral_mangrove_y 1596, coral_screw_y 1444, lan_pine_y 1264, frost_fir_y 1068, emp_pine_y 1002, cinder_sprout_y 981, coral_pine_y 960.
+- Weaker to look at: sky_float_y (leaf puffs read as white balls), dusk_thorn_y (dense bush).
+
+## For the planter (id | land | height m | where)
+(_y = sapling: in groups of 3-7 at wood edges and under gaps. _o = giant: single, 1 in 20-40 or as the heart of a wood.)
+- elder_beech | Elderwood | 21 | wood, groups 5-12
+- elder_beech_y | Elderwood | 6.5 | wood gaps and edge, groups 3-7
+- elder_beech_o | Elderwood | 32 | single, heart of a wood
+- elder_hazel | Elderwood | 7.2 | edge and under the beeches, groups 3-5
+- elder_hazel_y | Elderwood | 2.2 | edge, groups 3-7
+- elder_fallen | Elderwood | 15 | single landmark on a path, walk under it
+- gold_birch | Goldgrass | 13 | loose groves of 4-9, open land
+- gold_birch_y | Goldgrass | 3.9 | around the groves, 3-6
+- gold_birch_o | Goldgrass | 21 | single, grove heart or hilltop
+- gold_thorn | Goldgrass | 6.3 | single or pairs in open grass
+- gold_thorn_y | Goldgrass | 1.5 | near thorns, 2-4
+- bloom_weeper | Bloomvale | 9 | water banks and meadows, 1-3
+- bloom_weeper_y | Bloomvale | 2.9 | beside grown ones, 2-4
+- bloom_weeper_o | Bloomvale | 16 | single by water
+- bloom_lemon | Bloomvale | 7.9 | orchard-like groups 5-9, near villages
+- bloom_lemon_y | Bloomvale | 2.6 | orchard edge, 2-5
+- emp_pine | Old Empire | 16.6 | avenues, ruins, hill groups 3-7
+- emp_pine_y | Old Empire | 4 | groups 2-5
+- emp_pine_o | Old Empire | 29.5 | single on a height
+- emp_plane | Old Empire | 13.9 | squares, road sides, 1-3
+- emp_plane_y | Old Empire | 3.5 | road sides, 2-4
+- frost_birch | Frostmantle | 10.8 | wood edge and valleys, groups 3-8
+- frost_birch_y | Frostmantle | 3 | edge, 3-6
+- frost_fir | Frostmantle | 5.8 | dense groups 6-15
+- frost_fir_y | Frostmantle | 2 | around firs, 4-8
+- frost_fir_o | Frostmantle | 11 | single in a fir group
+- frost_snag | Frostmantle | 11.5 | single on ridges
+- cinder_burnt | Cinderhorn | 10 | burnt woods, groups 4-10
+- cinder_sprout | Cinderhorn | 10 | edge of burnt woods, 1-3
+- cinder_sprout_y | Cinderhorn | 3 | between burnt ones, 2-5
+- storm_rowan | Stormbreak | 7 | slopes, 1-4
+- storm_rowan_y | Stormbreak | 2.5 | near rowans, 2-4
+- storm_riven | Stormbreak | 10.7 | single on a ridge
+- dusk_alder | Duskmoor | 12 | wet ground, groups 4-9
+- dusk_alder_y | Duskmoor | 3.7 | wet edge, 3-6
+- dusk_thorn | Duskmoor | 5.4 | heath, 1-3
+- dusk_thorn_y | Duskmoor | 1.7 | heath, 2-5
+- dusk_thorn_o | Duskmoor | 10 | single, at a crossing or stone
+- cog_maple | Cogspire | 10 | groups 3-7
+- cog_maple_y | Cogspire | 3.4 | edge, 2-5
+- cog_maple_o | Cogspire | 18 | single near a works or square
+- cog_coin | Cogspire | 9.3 | road sides, 2-4
+- cog_coin_y | Cogspire | 3 | beside grown ones, 2-4
+- mire_drowned | Mirefen | 10 | shallow water, 1-5
+- mire_fern | Mirefen | 7.4 | water edge, groups 3-6
+- mire_fern_y | Mirefen | 3 | water edge, 3-7
+- sun_baobab | Sunscar | 12.8 | single or far-apart pairs, open sand
+- sun_baobab_y | Sunscar | 3.9 | near a baobab, 1-3
+- sun_baobab_o | Sunscar | 24 | single landmark
+- sun_acacia | Sunscar | 8.8 | open ground, 1-4, wide apart
+- sun_acacia_y | Sunscar | 2.6 | near acacias, 2-4
+- sun_shade | Sunscar | 5.8 | single at rest places and wells (about 9 m long)
+- lan_maple | Lanternport | 5.4 | streets, gardens, groups 3-6
+- lan_maple_y | Lanternport | 1.9 | gardens, 2-4
+- lan_pine | Lanternport | 16.8 | hill woods, groups 4-9
+- lan_pine_y | Lanternport | 4.5 | wood edge, 3-6
+- lan_pine_o | Lanternport | 29.5 | single by a shrine or summit
+- sky_float | Skyshards | 9.2 | island edges, single or 2-3
+- sky_float_y | Skyshards | 3.2 | near grown ones, 1-3
+- coral_pine | Coral coast | 7.9 | upper beach, 1-4 (leans one fixed way)
+- coral_pine_y | Coral coast | 2.5 | beside grown ones, 2-4
+- coral_mangrove | Coral coast | 9.3 | shallow water at the shore, groups 3-8
+- coral_mangrove_y | Coral coast | 2.4 | shallows, 3-7
+- coral_screw | Coral coast | 9.9 | sand behind the shore, 1-3
+- coral_screw_y | Coral coast | 2.5 | beside grown ones, 1-3

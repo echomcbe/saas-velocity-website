@@ -1,3 +1,6 @@
+# STATE (24 Dec, paused by the coordinator, preview, not approved): full build W/dark_06_new/dark_06.glb, pictures W/final/dark_06_hero.png + dark_06_face.png, side/back W/dark_06_new. Azimuth 32.
+# 100,022 triangles, packed 29,584, motion_check "all sound", whole=['storm'] (in the .json, written below). All six notes are built in.
+# OPEN: upper half of the storm still a little dense in front; crescent looks knitted close up; forehead hair short and scale-like; throat a red ball. See-through parts write no depth: check the storm in the running game.
 """DARK 6. GNARLSTROM, the Loudest Dinner Guest. 1.3 m.
 ONE IDEA: a small devil that is only solid down to the breast; below that it is the whirlwind of its own shadow, and the white crescent stays calm in the middle of it.
 Power: the crescent on the breast; round it the shadow turns faster and faster and flings him, jaws first, at whatever is in front.

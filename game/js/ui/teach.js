@@ -12,7 +12,7 @@ const L = [
   ['hit', 'attack', ['attack'], 'Strike. Three in a row is a combo', (t) => t.foe, (t) => Math.max(t.n('strike'), t.n('press')) / 3],
   ['dodge', 'dodge', ['dodge'], 'Dodge just before the blow lands', (t) => t.foe && t.done.hit, (t) => t.n('dodge')],
   ['guard', 'guard', ['guard'], 'Hold to guard. At the last moment it throws the blow back', (t) => t.foe && t.done.dodge, (t) => t.n('guard')],
-  ['lock', 'aim', ['lock'], 'Keep your eyes on one enemy', (t) => t.foe && t.done.guard, (t) => (t.g.player.lockTarget ? 1 : 0)],
+  ['lock', 'aim', ['lock'], 'Keep your eyes on one enemy', (t) => t.foe && t.done.guard && !t.g.player.lockTarget?.faced, (t) => (t.g.player.lockTarget && !t.g.player.lockTarget.faced ? 1 : 0)],
   ['call', 'throw', ['throw'], 'Throw the ring and the creature steps out', (t) => t.ring && !t.g.rings.out && !t.g.rings.companion, (t) => t.n('ring:throw')],
   ['wear', 'wear', ['wear'], 'Wear the ring and become the creature', (t) => t.ring && t.done.call, (t) => t.n('ring:wear')],
   ['power', 'spark', ['ability1', 'ability2', 'ability3', 'ability4'], 'Use an attack of your creature', (t) => t.foe && !!t.ui.S.partner, (t) => t.n('power')],

@@ -95,7 +95,7 @@ export class UI {
   stick(x, y, dt, pad) { this.pages?.stick?.(x, y, dt, pad); }
   tap(a) { const I = this.g.input; I.setAction(a, true); (this.taps ||= []).push([a, this.g.frame + 2]); }
 
-  toast(t, o) { this.hud?.toast(t, o); } prompt(t, k) { this.hud?.prompt(this.current ? '' : t, k); } lore(t, title) { if (t) this.hud?.loreCard(t, title); } victory(o) { this.battle?.victory(o); }
+  toast(t, o) { this.hud?.toast(t, o); } prompt(t, k) { this.hud?.prompt(this.current ? '' : t, k); } lore(t, title) { if (!t) return; if (this.g.combat?.inFight) { this.heldLore = [t, title]; return; } this.hud?.loreCard(t, title); } /* never across a fight: it waits until the fight is over */ victory(o) { this.battle?.victory(o); }
   dialogue(lines, o) { return this.talk ? this.talk.say(lines, o) : Promise.resolve(0); }
   /** The paper label on the bag. Resolves with the name when the paper is gone. */
   label(o) { return this.tag ? this.tag.ask(o) : Promise.resolve(o?.suggest || 'Wren'); }
@@ -121,7 +121,7 @@ export class UI {
     this.time += dt; const g = this.g, I = g.input; const Q = this.taps; if (Q?.length) for (let i = Q.length - 1; i >= 0; i--) if (g.frame >= Q[i][1]) { I.setAction(Q[i][0], false); Q.splice(i, 1); }
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.time >= this.timers[i].end) { const t = this.timers.splice(i, 1)[0]; t.f(); }
     this.keys.pad(dt); this.hotkeys(I);
-    if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); this.wild?.update(dt); this.grown?.update(dt); this.yard?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);
+    if (!g.paused && this.current !== 'title') { this.hud.update(dt); this.battle.update(dt); this.teach?.update(dt); this.touch?.update?.(dt); this.field?.update(dt); this.wild?.update(dt); this.grown?.update(dt); this.yard?.update(dt); if (!this.g.building?.hud) this.builder?.update(dt); this.match?.update(dt); if (!this.current) this.played = (this.played || 0) + dt; } const hot = !!this.g.combat?.inFight || !!this.g.combat?.boss; if (hot !== this.hot) { this.hot = hot; this.root.toggleAttribute('data-fight', hot); } if (this.heldLore && !hot && !this.talk?.on && !this.current) { const q = this.heldLore; this.heldLore = null; this.lore(...q); } this.hud.age(); this.talk?.update?.(dt); this.pages?.update?.(dt); this.front?.update?.(dt); this.stage?.update?.(dt); this.wmap?.update?.(dt);
     this.painT = Math.max(0, (this.painT || 0) - dt * 1.7); css(this.pain, 'opacity', (Math.max(this.painT, (this.lowK || 0) * (0.5 + 0.18 * Math.sin(this.time * 4))) || 0).toFixed(2));
   }
   hotkeys(I) {

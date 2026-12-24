@@ -8,7 +8,7 @@ import { clamp, lerp, smooth, damp } from '../util.js';
 import { U, plantMaterial, plantDepth } from './flora/material.js';
 import { KINDS } from './flora/kinds.js';
 import { buildKind, Smith, paintAll } from './flora/geo.js';
-import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js'; import './flora/trees_old.js'; import './flora/trees_forest.js'; import './flora/trees_forest2.js';
+import './flora/trees_wood.js'; import './flora/trees_wild.js'; import './flora/trees_strange.js'; import './flora/plants.js'; import './flora/plants_food.js'; import './flora/rocks.js'; import './flora/wonders.js'; import './flora/giants.js'; import './flora/trees_old.js'; import './flora/trees_forest.js'; import './flora/trees_forest2.js'; import './flora/trees_forest3.js'; import './flora/trees_forest4.js';
 import { Site, LOOK, Y, newSpot } from './flora/site.js';
 import { Placer, Cell, tint, BIG, SMALL } from './flora/place.js';
 import { Grass } from './flora/grass.js';
@@ -126,8 +126,8 @@ async loadAround(pos, max = 5000) { if (!this.ok) return; const t = performance.
     if (radius > 0.75) { const s = U.uShake.value, v = Math.min(1, (radius - 0.5) * 0.7) * k * (this.g.settings?.v?.reducedMotion ? 0.3 : 1); if (v >= U.uShakeK.value * 0.7) { s.set(pos.x, pos.y, pos.z, 6 + radius * 9); U.uShakeK.value = Math.max(v, U.uShakeK.value); } }
   }
   /** A fight: inside this circle grass and low plants sink to the ankle, softly; trees and things to gather stay. Call it every frame with the place of the fight, and with null at the end. */
-  clearing(pos, radius = 6) { const m = this.mow || (this.mow = { x: 0, y: -999, z: 0, r: 6, k: 0, t: 9 }); if (!pos) { m.t = 9; return; } if (m.k < 0.02) m.r = radius; m.x = pos.x; m.y = pos.y; m.z = pos.z; m.want = clamp(radius, 1, 24); m.t = 0; }
-  mowing(dt) { const m = this.mow; if (!m) return; m.t += dt; const on = m.t < 0.6; m.k = clamp(m.k + (on ? dt / 0.4 : -dt / 2)); if (on) m.r = damp(m.r, m.want, 3, dt); U.uMowK.value = m.k * m.k * (3 - 2 * m.k); U.uMow.value.set(m.x, m.y, m.z, m.r); }
+  clearing(pos, radius = 6) { const m = this.mow || (this.mow = { x: 0, y: -999, z: 0, r: 6, k: 0, t: 9 }); if (!pos) { m.t = 9; return; } if (m.k < 0.02) { m.r = radius; m.x = pos.x; m.z = pos.z; } m.tx = pos.x; m.y = pos.y; m.tz = pos.z; m.want = clamp(radius, 1, 24); m.t = 0; }
+  mowing(dt) { const m = this.mow; if (!m) return; m.t += dt; const on = m.t < 0.6; m.k = clamp(m.k + (on ? dt / 0.4 : -dt / 2)); if (on) { m.r = damp(m.r, m.want, 3, dt); const far = Math.hypot(m.tx - m.x, m.tz - m.z) > 30; m.x = far ? m.tx : damp(m.x, m.tx, 7, dt); m.z = far ? m.tz : damp(m.z, m.tz, 7, dt); } U.uMowK.value = m.k * m.k * (3 - 2 * m.k); U.uMow.value.set(m.x, m.y, m.z, m.r); }
   prints(dt) { this.mowing(dt); const F = this.feet; U.uShakeK.value *= Math.exp(-2.6 * dt); if (!F) return; const A = U.uFeet.value, K = U.uFeetK.value; let n = 0; for (let i = 0; i < 8; i++) { const f = F[i]; f.t += dt; const hold = 1.2 + 2 * f.k, k = f.t < hold + 5 ? f.k * smooth(0, 0.12, f.t) * (1 - smooth(hold, hold + 5, f.t)) : 0; if (k <= 0.01 && f.t > 0.2) continue; A[n].set(f.x, f.y, f.z, f.r); K[n++] = k; } U.uFeetN.value = n; }
 
   /** The middle of the meadow: the eye, but the player when the camera stands far away from them (riding a giant, group pictures). */

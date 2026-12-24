@@ -1,17 +1,24 @@
 """ICE L2. YETHARON, the King Who Walks Alone.
-ONE IDEA: a snow king who walks on two glaciers. One great shaggy ape, low and heavy in front; both forearms are clear blue glacier ice, a wild crown of icicles grows from his frozen hair.
+ONE IDEA: a snow king who carries a mountain. His back and shoulders are its ridge; it starts at his brow as one frozen waterfall flung upward, the snow of his fur falls from it like slopes,
+spindrift blows off the summit, and asleep he is a mountain. His forearms are old clear glacier with one thing frozen in each since the beginning: a feather of light, a star flower.
 Power: the glacier fists, Glacier Knuckles and Half a Mountain.
-ANIMAL: snow ape. Short broad muzzle, flat wide nostrils, a brow of bone, knuckle walker, long silky strands, deep slate blue skin.
-COLOUR: snow white, slate blue, glacier blue. DIFFERS: the only giant ape; the ice is its own arms."""
+ANIMAL: snow ape, knuckle walker, calm slate face in a ruff. COLOUR: snow white, slate, glacier blue. DIFFERS: the only giant ape; a mountain with a face."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from ice_a_kit import *
 from forge import field, grads
 K = Frost('ice_L2'); S = K.film; b = K.b; B = b.bone; tn = K.tint; rg = np.random.default_rng(22); K.shade = (.60, .66, .92)
-tn('ice', ['#0b3488', '#1668c4', '#2fa8e6', '#7cdcf6', '#e4fcff'], glow=(.20, .34), rough=.08); tn('frost', ['#8fc0ee', '#d8f4ff', '#ffffff'], glow=(.08, .25), rough=.25); tn('lid', ['#141c33', '#2c3b5e', '#4a5f88'])
+tn('ice', ['#0b3488', '#1668c4', '#2fa8e6', '#7cdcf6', '#e4fcff'], glow=(.20, .34), rough=.08); tn('frost', ['#8fc0ee', '#d8f4ff', '#ffffff'], glow=(.08, .25), rough=.25); tn('lid', ['#3d4d74', '#506596', '#6880ac'])
 H = 1.66; hc = V(0, 2.34, .80); K.H, K.hc, K.S, K.L = H, hc, 2.1, .5; h = K.h; K.nb = V(0, 2.10, .34); K.nk = [K.nb, hc]; K.tail = [V(0, .95, -.95), V(0, .85, -1.05)]
 B('root', None, [0, 0, 0]); B('hips', 'root', V(0, .98, -.58)); B('spine', 'hips', V(0, 1.36, -.32)); B('chest', 'spine', V(0, 1.76, .02)); B('neck', 'chest', K.nb); B('head', 'neck', h(0, -.06, -.14)); B('jaw', 'head', h(0, -.11, .02))
 b.ell('hips', V(0, .98, -.58), [.42, .36, .40], .12); b.ell('spine', V(0, 1.36, -.30), [.52, .44, .48], .16); b.ell('chest', V(0, 1.80, .04), [.74, .52, .52], .16); b.ell('chest', V(0, 2.14, -.08), [.54, .34, .42], .2); b.cap('neck', V(0, 2.02, .24), h(0, -.02, -.10), .36, .27, .16)
 b.ell('chest', V(.62, 1.98, .08), [.40, .37, .38], .14); b.ell('chest', V(-.62, 1.98, .08), [.40, .37, .38], .14)
+# the mountain: (bone, foot, top, radius) of its peaks, from the brow over the head to the hips; x > 0 is mirrored
+PEAKS = [('head', (0, 2.53, 1.02), (0, 2.93, .90), .075), ('head', (.085, 2.55, .99), (.15, 2.84, .84), .055), ('head', (0, 2.66, .84), (0, 3.20, .56), .110), ('head', (.13, 2.64, .80), (.25, 2.99, .56), .075),
+         ('head', (0, 2.62, .62), (0, 3.14, .24), .115), ('neck', (0, 2.36, .24), (0, 3.04, -.12), .150), ('chest', (0, 2.24, -.14), (0, 3.56, -.60), .270), ('chest', (.13, 2.30, .06), (.24, 2.98, -.26), .120),
+         ('chest', (.40, 2.18, -.12), (.66, 3.16, -.52), .220), ('chest', (.66, 2.12, -.02), (1.04, 2.66, -.34), .140), ('chest', (.20, 2.10, -.40), (.36, 2.90, -.92), .170),
+         ('spine', (0, 1.90, -.46), (0, 2.66, -1.06), .210), ('spine', (.30, 1.72, -.46), (.52, 2.20, -.94), .125), ('hips', (0, 1.50, -.68), (0, 2.02, -1.18), .150), ('hips', (0, 1.22, -.84), (0, 1.55, -1.26), .100)]
+for bn_, a_, c_, r_ in PEAKS:
+    if bn_ != 'head': b.cap(bn_, V(*a_), lerp(V(*a_), V(*c_), .34), r_ * 1.15, r_ * .62, .14)
 SH, EL, WR = V(.82, 1.92, .10), V(1.14, 1.22, .14), V(1.02, .48, .66)
 K.limb('f', 'chest', [SH, EL, WR], [.31, .21, .18], None, bulge=(1.25, 1.15), k=.10); K.pair('fc', 'fb', WR)
 # the glacier arm: one smooth muscle that swells under the elbow, draws in at the wrist and ends in a broad ape fist; three soft twisting swells, like water that froze while it ran
@@ -53,9 +60,9 @@ def bone_(P):
     return np.select([ishead(P), (df < .40) & (A[:, 1] < .50), (df < .40) & (A[:, 0] > .70), (du < .40) & (A[:, 0] > .74), (A[:, 1] < .50) & (A[:, 2] < .1), (A[:, 1] < .90) & (A[:, 0] > .2) & (A[:, 2] < .1), A[:, 2] < -.48, A[:, 2] < -.24], ['head', 'fcR', 'fbR', 'faR', 'bbR', 'baR', 'hips', 'spine'], 'chest')
 # ================================================================ fur: narrow soft strands, blue at the root and white at the tip, one flow, large slow waves
 def grad(cs, glow): return lambda t, x: (R3(cs, t), np.ones(t.shape), R3(cs, t) * (glow * smooth(.1, .9, t))[..., None])
-S.tex('fur', 256, 8, grad(['#4d66b8', '#7792da', '#b4c6f4', '#e8f0ff', '#ffffff'], .08), blend=False, rough=.8)
-S.tex('fur2', 256, 8, grad(['#465cae', '#6a83d0', '#9fb4ec', '#d4e0fc', '#f4f8ff'], .06), blend=False, rough=.8)
-S.tex('furice', 256, 8, grad(['#7d97dc', '#86b8ee', '#63cbf2', '#a9ecfc', '#f2feff'], .30), blend=False, rough=.18)
+S.tex('fur', 256, 8, grad(['#5f78c4', '#9db2ea', '#e4ecff', '#fbfdff', '#ffffff'], .13), blend=False, rough=.8)
+S.tex('fur2', 256, 8, grad(['#5870bc', '#8aa0e2', '#cbd8fc', '#eef3ff', '#ffffff'], .11), blend=False, rough=.8)
+S.tex('furice', 256, 8, grad(['#7f95da', '#4fa8ea', '#2fbdee', '#8fe4fa', '#f2feff'], .28), blend=False, rough=.18)
 S.tex('beard2', 512, 8, grad(['#93a6e0', '#c2d0f6', '#e2eaff', '#d8e4ff', '#9fd8f6', '#4fb4e8', '#bfeefc'], .10), blend=False, rough=.55)
 S.tex('beard', 512, 8, grad(['#b9c8f2', '#e4ecff', '#ffffff', '#f1f6ff', '#c2eafc', '#6fcdf2', '#d2f6ff'], .14), blend=False, rough=.55)
 WID = [.62, 1.0, .80, .45, .03]
@@ -81,62 +88,54 @@ def roots(lo, hi, keep, gap, n0, seed):
     for k in range(len(P)):
         if not dead[k]: kp.append(k); dead[T_.query_ball_point(P[k], r[k])] = True
     return P[kp]
-def body_keep(P): return ~ishead(P) & (P[:, 1] > .24) & (icemask(P) < .35)
+def body_keep(P): return (~ishead(P) | (hq(P)[:, 1] < -.190)) & (P[:, 1] > .24) & (icemask(P) < .35)
 def length(P):      # a long mantle over shoulders and back, short on belly and legs
     y = P[:, 1]; A = ab(P); m = smooth(1.35, 2.05, y); belly = smooth(.2, .5, A[:, 2]) * smooth(1.9, 1.5, y) * smooth(.75, .5, A[:, 0]); L = .26 + .34 * m; L = L * (1 - .45 * belly); du = segd(A, SH, EL)[0]; L = np.where((du < .42) & (A[:, 0] > .75) & (y < 1.8), .46, L); return np.minimum(L * (1 + .25 * (noise3(A, 3., 2) - .5)), np.maximum(y - .06, .08))
 P = roots((0, .2, -1.2), (1.6, 2.8, 1.0), body_keep, lambda P: .050 + .056 * np.clip(length(P), 0, .55), 260000, 5); N = grads(K.base, P); A = ab(P)
 du = segd(A, SH, EL)[0]; warm = (smooth(.56, .34, du) * smooth(.55, .80, A[:, 0]))[:, None]; up_ = smooth(.15, .85, N[:, 1])[:, None]
-d = unit3_(lerp(np.tile(V(.05, -1, -.42), (len(P), 1)), unit(EL - SH) + V(.05, -.1, -.25), warm) + up_ * V(.30, .10, -1.25))
-L = length(P) * rg.uniform(.88, 1.14, len(P)); frozen = smooth(1.72, 1.40, P[:, 1]) * ((segd(A, EL, WR)[0] < .55) & (A[:, 0] > .72)); ice_ = rg.random(len(P)) < frozen * 1.15
-d = np.where(ice_[:, None], ax_[None], d); L = np.where(ice_, rg.uniform(.30, .48, len(P)), L)
+d = unit3_(lerp(np.tile(V(.05, -1, -.42), (len(P), 1)), unit(EL - SH) + V(.05, -.1, -.25), warm) + up_ * V(.62, -.20, -.80))
+L = length(P) * rg.uniform(.88, 1.14, len(P)); frozen = smooth(1.86, 1.52, P[:, 1]) * ((segd(A, EL, WR)[0] < .66) & (A[:, 0] > .70)); ice_ = rg.random(len(P)) < frozen * 1.15
+d = np.where(ice_[:, None], ax_[None], d); L = np.where(ice_, rg.uniform(.34, .60, len(P)), L)
 tex = np.where(ice_, 'furice', np.where(noise3(A, 2.4, 2) > .53, 'fur2', 'fur')); print('body strands', len(P) * 2, 'icy', int(ice_.sum()) * 2)
-strands(P, N, d, L, np.clip(L * .090, .022, .042), tex, bone_(P), lift=.11, sag=np.where(ice_, 0., .07), wave=np.where(ice_, 0., .052))
+strands(P, N, d, L, np.clip(L * .090, .022, .042), tex, bone_(P), lift=.11, sag=np.where(ice_, 0., .07), wave=np.where(ice_, 0., .085))
 def head_keep(P): q = hq(P); return ishead(P) & ~isface(P) & (q[:, 1] > -.16) & (q[:, 2] < .17)
 P = roots((0, 1.8, .1), (.7, 3.0, 1.3), head_keep, lambda P: np.full(len(P), .060), 200000, 9); N = grads(K.base, P); q = hq(P); o = unit3_(q * V(1, 1, 0)); L = lerp(.16, .34, smooth(.12, -.14, q[:, 2])) * rg.uniform(.88, 1.14, len(P)); print('head strands', len(P) * 2)
 strands(P, N, o * V(.75, .45, 1) + V(0, -.40, -1.1), L, np.clip(L * .10, .018, .030), np.where(rg.random(len(P)) < .3, 'fur2', 'fur'), np.full(len(P), 'head'), lift=.09, sag=.06, wave=.014)
-hy = np.linspace(-2.0, 2.0, 66)
-for row, (rx, ry, z_, l_) in enumerate(((.172, .182, .085, .15), (.190, .200, .030, .23), (.212, .222, -.040, .30))):
-    a_ = hy + row * .03; a_ = a_[a_ > 0]; P = np.array([h(rx * np.sin(q), -.035 + ry * np.cos(q), z_) for q in a_]); P, N = K.snug(P, 4); P = P + N * (.030 - .006 * row); o = unit3_(np.c_[np.sin(a_) * .55, np.cos(a_) * .55 - .25, -np.full(len(P), .75)])
-    strands(P, N, o, l_ * H * .64 * rg.uniform(.92, 1.10, len(P)), np.full(len(P), .026), np.full(len(P), 'fur' if row < 2 else 'fur2'), np.full(len(P), 'head'), lift=.14 - .030 * row, sag=.05, wave=.012, lean=.6)
-# ================================================================ the beard: one soft waterfall; its last third runs into clear ice and drips into icicles
-def bez3(p0, p1, p2, p3, t): u = 1 - t; return (u ** 3)[:, None] * p0 + (3 * u * u * t)[:, None] * p1 + (3 * u * t * t)[:, None] * p2 + (t ** 3)[:, None] * p3
-def guide(u, layer, t):
-    au = abs(u); p0 = h(.160 * u, -.168 + .105 * u * u, .232 - .150 * u * u - .022 * layer)
-    end = V(.20 * u + .07 * u ** 3, 1.10 + .66 * au ** 1.7 + .05 * layer, 1.20 - .42 * u * u - .07 * layer)
-    p1 = p0 + V(.10 * u, -.16, .14 - .02 * layer); p2 = V(.36 * u, lerp(p0[1], end[1], .62), end[2] + .12)
-    return bez3(p0, p1, p2, end, t)
-def blade(C, out, w, tex, bone):
-    T_ = unit3_(np.gradient(C, axis=0)); Q = unit3_(np.cross(T_, out)); X = np.array([-1., 1.]); m = len(C); W = np.interp(np.linspace(0, 1, m), [0, .2, .55, .8, 1], [.6, 1, .95, .6, .03]) * w
-    G = C[:, None] + Q[:, None] * (W[:, None] * X[None])[..., None]; Nn = unit3_(out + .30 * X[:, None] * Q[:, None] + V(0, .2, 0)); S.grid(tex, G, Nn, np.tile(np.linspace(0, 1, m)[:, None], (1, 2)), np.tile(X[None] * .5 + .5, (m, 1)), bone)
-tt = np.linspace(0, 1, 7); nb_ = 0
-for layer, n_ in ((2, 48), (1, 60), (0, 62)):
-    for i in range(n_):
-        u = lerp(-1, 1, (i + rg.uniform(.15, .85)) / n_); l = rg.uniform(.66, 1.02) if i % 3 else rg.uniform(.92, 1.06); C = guide(u, layer, tt * l)
-        C = C + np.c_[.020 * np.sin(8.5 * C[:, 1] + 2.0 * u) * smooth(0, .5, tt), 0 * tt, .016 * np.sin(7 * C[:, 1] + 1.) * smooth(0, .5, tt)]
-        for _ in range(2): f_ = field(K.base, C); C[1:] = C[1:] - (grads(K.base, C) * np.minimum(f_ - .035 - .02 * (2 - layer), 0)[:, None])[1:]
-        blade(C, unit(V(u * .65, .12, 1)), rg.uniform(.022, .032) * (1 - .25 * abs(u)), 'beard2' if (i + layer) % 3 == 0 else 'beard', 'jaw'); nb_ += 1
-print('beard strands', nb_)
-def icy(t, x): c = R3(['#e8f8ff', '#62c4ee', '#8fe0fa', '#f4feff'], t + .18 * np.abs(x)); return c, lerp(.95, .74, t), c * (.10 + .25 * smooth(.6, 1, t))[..., None]
-S.tex('icicle', 128, 16, icy, blend=True, rough=.06)
-def icicle(p, d, L_, r, bone):
-    d = unit(d); R = align(d); a = np.linspace(0, TAU, 7); tq = np.array([0, .18, .55, .82, 1.]); rr = np.array([.55, 1., .62, .30, .0]) * r; dirs = R[:, 0] * np.cos(a)[:, None] + R[:, 2] * np.sin(a)[:, None]
-    G = p + d * (tq * L_)[:, None, None] + dirs[None] * rr[:, None, None]; S.grid('icicle', G, np.tile(dirs[None], (5, 1, 1)), np.tile(tq[:, None], (1, 7)), np.tile(np.linspace(0, 1, 7)[None], (5, 1)), bone)
-for i in range(25):
-    u = lerp(-.96, .96, i / 24.) + rg.uniform(-.025, .025); layer = i % 2; C = guide(u, layer, np.array([rg.uniform(.80, 1.0)])); f_ = field(K.base, C); C = C - grads(K.base, C) * np.minimum(f_ - .05, 0)[:, None]
-    icicle(C[0] + V(0, 0, .012), V(u * .05, -1, .04), rg.uniform(.18, .36) * (1 - .30 * abs(u)) * (1.45 if i % 4 == 1 else 1.), rg.uniform(.024, .034), 'jaw')
+hy = np.linspace(-2.45, 2.45, 74)
+for row, (rx, ry, z_, l_) in enumerate(((.172, .182, .085, .15), (.190, .198, .035, .24), (.212, .218, -.035, .31))):
+    a_ = hy + row * .03; a_ = a_[a_ > 0]; P = np.array([h(rx * np.sin(q), -.035 + ry * np.cos(q), z_) for q in a_]); P, N = K.snug(P, 4); P = P + N * (.030 - .006 * row); ck = np.exp(-((a_ - 1.85) / .50) ** 2)      # longest at the cheeks
+    o = unit3_(np.c_[np.sin(a_) * (.75 + .5 * ck), np.cos(a_) * .55 - .10 * ck, -.55 - .2 * row + .25 * ck * np.ones(len(a_))])
+    strands(P, N, o, l_ * H * .64 * (1 + .55 * ck) * smooth(2.55, 1.9, a_) ** .5 * rg.uniform(.90, 1.12, len(P)), np.full(len(P), .028), np.full(len(P), 'fur' if row < 2 else 'fur2'), np.full(len(P), 'head'), lift=.15 - .030 * row, sag=.05, wave=.012, lean=.75)
 # ================================================================ ice: the wild crown, one root of long crystals on each arm
 def cry(p, d, L_, r, bone, mirror=False, tw=0., sides=6, pal='ice'): K.crystal(np.asarray(p, float), unit(V(*d)), L_, r, pal, bone, mirror=mirror, sides=sides, twist=tw)
-for i, (x, y, z, l, r, dx, dz) in enumerate(((.005, .235, .055, .56, .066, .05, -.10), (-.075, .225, .075, .30, .046, -.35, .10), (.082, .222, .050, .42, .056, .30, -.15), (-.125, .200, .000, .46, .052, -.75, -.30), (.140, .190, .040, .24, .040, .80, .05), (.165, .150, -.040, .36, .044, 1.25, -.35), (-.170, .140, -.030, .22, .036, -1.4, -.20), (.035, .230, -.060, .34, .050, .15, -.65), (-.055, .225, -.070, .22, .040, -.30, -.85), (.040, .215, .115, .17, .030, .15, .30), (-.030, .220, .110, .12, .026, -.10, .35), (.115, .195, .095, .14, .028, .6, .35), (-.110, .192, .085, .19, .030, -.55, .20))):
-    cry(h(x, y - .025, z), (dx, 1, dz), l * H * .80, r, 'head', tw=i * 1.3, pal='ice' if i % 3 else 'frost')
+def spire(t, x):      # deep glacier at the foot, clear in the middle, snow at the point; three flutes run up it like water
+    a = x * PI; fl = np.cos(3 * a + 5.0 * t); c = R3(['#1c5fc0', '#2f95dc', '#73cdf2', '#c4eefc', '#ffffff', '#ffffff'], t * 1.02 + .10 * fl * (1 - t) + .06 * (nz(t, x, 4, 3, 5) - .5)); return c, np.ones(t.shape), c * (.10 + .22 * np.clip(fl, 0, 1) * (1 - t) + .10 * smooth(.6, 1, t))[..., None]
+S.tex('spire', 256, 128, spire, blend=False, rough=.12)
+def peak(bone, a, c, r, ph, mirror, n=9, m=8):
+    a, c = V(*a), V(*c); d = c - a; mid = a + d * .5 + V(0, d[1] * .22, -d[2] * .18); tq = np.linspace(0, 1, m); C = (1 - tq)[:, None] ** 2 * a + (2 * tq * (1 - tq))[:, None] * mid + (tq ** 2)[:, None] * c
+    T_ = unit3_(np.gradient(C, axis=0)); U = unit3_(np.cross(T_, V(1., 0, .001))); W_ = np.cross(T_, U); q = np.linspace(-PI, PI, n + 1); R_ = r * np.interp(tq, [0, .2, .45, .72, .90, 1], [1.05, .80, .55, .31, .13, .0])
+    rad_ = 1 + .24 * np.cos(3 * q[None] + 5.0 * tq[:, None] + ph); dirs = U[:, None] * np.cos(q)[None, :, None] + W_[:, None] * np.sin(q)[None, :, None]; G = C[:, None] + dirs * (R_[:, None] * rad_)[..., None]
+    tt, xx = np.meshgrid(tq, np.linspace(0, 1, n + 1), indexing='ij'); S.grid('spire', G, dirs, tt, xx, bone, mirror)
+for i, (bn_, a_, c_, r_) in enumerate(PEAKS):
+    a_, c_ = V(*a_), V(*c_); side = a_[0] > 0; peak(bn_, a_, c_, r_, i * 1.7, side)
+    for k, (f_, dx, dz, ln, rr) in enumerate(((.10, .9, .2, .58, .60), (.02, -.8, -.5, .46, .52))):      # smaller sisters at its foot: one ridge, not single thorns
+        if not side and k: dx = -dx
+        o = a_ + (c_ - a_) * f_ + V(dx * r_ * .85, 0, dz * r_); peak(bn_, o, o + (c_ - a_) * ln * rg.uniform(.85, 1.15) + V(dx * r_ * .7, 0, 0), r_ * rr, i + k * 2.1, side or k == 0, 7, 6)
+# spindrift off the summit: soft at both ends, never a band
+B('veil0', 'chest', V(0, 3.5, -.58))
+S.tex('drift', 512, 128, snowstream(['#ffffff', '#e8f6ff', '#bfe4fb'], seed=4.2, glow=.35, dens=.80), blend=True)
+for i, (st, dx, dy, ln, w) in enumerate((((0, 3.52, -.58), .10, .08, 1.65, .20), ((0, 3.42, -.56), -.32, -.10, 1.25, .16), ((.66, 3.13, -.52), .34, .04, 1.05, .12), ((-.66, 3.13, -.52), -.26, .10, .85, .10))):
+    st = V(*st); C = line([st, st + V(dx * .25, dy + .10, -ln * .30), st + V(dx * .7, dy * .4 + .03, -ln * .65), st + V(dx, dy + .08, -ln)], 12); S.ribbon('drift', C, unit(V(.45, 1, 0)), [.02, w * .7, w, w * .65, .02], 'veil0', n=5, cup=.25, wave=.18, ph=i * 1.9)
+# ================================================================ the arms: one root of crystals on each, sweeping up towards the ridge
 ax = unit(EL - WR); s1 = unit(np.cross(ax, V(0, 0, 1))); s1 = s1 * np.sign(s1[0]); s2 = np.cross(ax, s1); s2 = s2 * np.sign(s2[2])
 root_ = lerp(WR, EL, .16) + s1 * .205 - s2 * .02      # one root on the outer side above the wrist: the crystals grow out along the arm towards the elbow
-for i, (o1, o2, l, r) in enumerate(((.34, -.02, 1.38, .116), (.70, .22, 1.04, .096), (.42, -.45, .90, .088), (1.08, -.10, .72, .080), (.62, .62, .56, .070), (.86, -.60, .42, .058))):
+for i, (o1, o2, l, r) in enumerate(((.24, -.06, 1.14, .104), (.50, .16, .86, .086), (.30, -.42, .72, .078), (.76, -.10, .56, .066), (.46, .46, .40, .054))):
     cry(root_ + s1 * .012 * i + s2 * (.035 if i % 2 else -.035), ax + s1 * o1 + s2 * o2, l, r, 'fbR', mirror=True, tw=i * .9, sides=6)
 # ---- the white veins: three, each one line down the arm with a small branch
 def vein_line(ph, turn_, t0, t1, n=40):
     tq = np.linspace(t0, t1, n); ang = ph + turn_ * (tq - t0) + .11 * np.sin(8 * tq + ph * 3); O = EL + (WR - EL) * tq[:, None]; U = e1_ * np.cos(ang)[:, None] + e2_ * np.sin(ang)[:, None]; return K.rays(O, U, .6)[0], np.linspace(0, 1, n)
 front = np.arctan2(V(.35, .25, .9) @ e2_, V(.35, .25, .9) @ e1_); VEINS = []
-for ph, turn_, t0, t1, w in ((front - .35, 1.1, .03, 1.0, .0105), (front + .75, -.5, .10, .80, .0085), (front - 1.35, .7, .15, .70, .007)):
+for ph, turn_, t0, t1, w in ((front - .35, 1.1, .03, 1.0, .0135), (front + .75, -.5, .10, .80, .011), (front - 1.35, .7, .15, .70, .009)):
     C, q = vein_line(ph, turn_, t0, t1); VEINS.append((C, w * np.sin(PI * (q * .86 + .07)) ** .6))
     C2, q2 = vein_line(ph + turn_ * .35, turn_ + 1.9, t0 + (t1 - t0) * .35, t0 + (t1 - t0) * .72, 24); VEINS.append((C2, w * .65 * (1 - q2 * .85)))
 # ================================================================ paint
@@ -146,14 +145,14 @@ def folds(P):
     return smooth(.018, .002, np.abs(y - .140 + 1.1 * x * x - .012 * wob)) * smooth(.14, .07, x) * smooth(.12, .2, z) * .6
 def skinm(P): return smooth(1.16, .98, facer(hq(P)) + .10 * (noise3(P, 14., 2) - .5)) * (hq(P)[:, 2] > 0) * ishead(P)
 def skin(A, N, q, P):
-    qq = hq(P); c = mix(mix3(len(P), '#48628c'), hexc('#6680a8'), smooth(.35, .75, noise3(P, 5., 3)))
-    c = mix(c, hexc('#89a3c4'), smooth(1.25, .55, np.linalg.norm((qq - V(0, -.085, .28)) / V(.13, .085, .13), axis=1))); c = mix(c, hexc('#9bb6d6'), .7 * smooth(.35, .9, N[:, 1])); c = mix(c, hexc('#141d36'), .75 * folds(P))
+    qq = hq(P); c = mix(mix3(len(P), '#526c96'), hexc('#6d87ae'), smooth(.35, .75, noise3(P, 5., 3)))
+    c = mix(c, hexc('#89a3c4'), smooth(1.25, .55, np.linalg.norm((qq - V(0, -.085, .28)) / V(.13, .085, .13), axis=1))); c = mix(c, hexc('#9bb6d6'), .7 * smooth(.35, .9, N[:, 1])); c = mix(c, hexc('#33456c'), .6 * folds(P))
     c = c * (1 - .16 * smooth(.60, .80, noise3(P, 38., 2)))[:, None]
     fr = .5 * smooth(.66, .78, noise3(P, 70., 2)) * smooth(.11, .15, qq[:, 1]); c = mix(c, hexc('#e4f4ff'), np.clip(fr, 0, 1))
     return skinm(P), c, .05
-def socket(A, N, q, P): d = np.linalg.norm((hq(P) - V(.082, .020, .160)) * V(.95, 1.15, .8), axis=1); return .80 * smooth(.128, .048, d), '#2b3c66', .0
+def socket(A, N, q, P): d = np.linalg.norm((hq(P) - V(.082, .020, .160)) * V(.95, 1.15, .8), axis=1); return .75 * smooth(.135, .050, d), '#56709e', .0
 def nosepad(A, N, q, P): q_ = hq(P); return .75 * smooth(1.65, .55, np.linalg.norm((q_ - V(0, -.050, .325)) / V(.095, .052, .060), axis=1)), mix(mix3(len(P), '#31436c'), hexc('#56749e'), smooth(.2, .8, N[:, 1])), .0
-def lips(A, N, q, P): q_ = hq(P); y0 = -.130 - .9 * np.maximum(np.abs(q_[:, 0]) - .05, 0) ** 2; return smooth(.0085, .0025, np.abs(q_[:, 1] - y0)) * smooth(.118, .085, np.abs(q_[:, 0])) * smooth(.13, .19, q_[:, 2]), '#18203c', .0
+def lips(A, N, q, P): q_ = hq(P); y0 = -.130 - 2.6 * np.maximum(np.abs(q_[:, 0]) - .055, 0) ** 2; return smooth(.0085, .0025, np.abs(q_[:, 1] - y0)) * smooth(.118, .085, np.abs(q_[:, 0])) * smooth(.13, .19, q_[:, 2]), '#18203c', .0
 def hands(A, N, q, P): b_ = (P[:, 1] < .20) & (P[:, 2] > -.40); return b_.astype(float), mix(mix3(len(P), '#2c3c62'), hexc('#5a749e'), smooth(.45, .75, noise3(P, 8., 3))), .0
 def armq(P):
     A = ab(P); d, t = segd(A, EL, WR); rel = A - (EL + (WR - EL) * t[:, None]); return t, np.arctan2(rel @ e2_, rel @ e1_)
@@ -163,20 +162,32 @@ def veinm(P):
         fine = catmull(C, 500); wf = np.interp(np.linspace(0, 1, 500), np.linspace(0, 1, len(w)), w); d, j = cKDTree(fine).query(A, workers=2); out = np.maximum(out, smooth(1.15, .45, d / np.maximum(wf[j], 1e-4)))
     return out
 FRONT = unit(V(.42, .22, .88))
+FR2 = unit(V(.20, .20, .96)); TQ_ = .47; O_ = EL + (WR - EL) * TQ_; AIM = unit(FR2 - ax_ * (FR2 @ ax_)); CEN = K.rays(O_, AIM, .6)[0][0]; ACR = unit(np.cross(ax_, AIM))
+def inside(P):
+    """(shape, halo) of the thing frozen in the arm: left (x > 0) a feather of light, right a small star flower."""
+    A = ab(P); d = A - CEN; u = d @ ax_; v = d @ ACR; near = smooth(.30, .16, np.abs(d @ AIM)); left = P[:, 0] > 0
+    q = np.clip(u / .31, -1, 1); sv = v - .065 * q * q + .025 * q      # feather: a curved quill, a pointed vane of slanted barbs, a bare stem at the elbow end
+    hw = .115 * np.clip(1 - ((q - .12) / .88) ** 2, 0, 1) ** .7 * (q > -.62); barb = .5 + .5 * np.cos((u - np.abs(sv) * 1.15) * 120); vane = smooth(1.05, .75, np.abs(sv) / np.maximum(hw, 1e-3)) * (.62 + .38 * smooth(.2, .7, barb)) * (hw > .004)
+    quill = smooth(.016, .006, np.abs(sv)) * (np.abs(u) < .33); feather = np.maximum(vane * .88, quill)
+    r = np.hypot(u, v); th = np.arctan2(v, u) + .35; k = np.abs(np.cos(2.5 * th)); edge = .060 + .135 * k ** 3.5; petal = smooth(1.08, .86, r / edge) * (.60 + .40 * smooth(.035, .13, r)); heart = smooth(.050, .030, r); flower = np.maximum(petal * (1 - .5 * smooth(.012, .004, np.abs(r - .058))), heart)
+    shp = np.where(left, feather, flower) * near; halo = np.exp(-((u / np.where(left, .34, .23)) ** 2 + (v / np.where(left, .17, .23)) ** 2) ** 1.5) * near
+    return shp, halo, left, np.where(left, np.abs(sv) < .016, heart > .5)
 def flow(P): t, a = armq(P); return np.sin(3 * a - 9.0 * t + 2.2 * noise3(P, 3., 2))
 def glacier(A, N, q, P):
     Nm = np.c_[N[:, 0] * np.sign(P[:, 0]), N[:, 1:]]; face_ = Nm @ FRONT + .28 * (noise3(P, 2.6, 2) - .5) + .10 * flow(P)
-    c = ramp(['#f0fcff', '#b9ecfc', '#63c6f2', '#2286da', '#0f55b8', '#0a3a94'], smooth(-.15, 1.02, face_))      # deep blue where one looks into it, pale at every edge
+    c = ramp(['#f0fcff', '#b9ecfc', '#63c6f2', '#2286da', '#0f55b8', '#0a3a94'], smooth(-.34, .98, face_))      # deep blue where one looks into it, pale at every edge
     c = mix(c, hexc('#d8f6ff'), .55 * smooth(.45, .95, Nm[:, 1]))
     c = mix(c, hexc('#9fe6fb'), .28 * smooth(.55, .95, flow(P)))
     core = smooth(.46, .74, noise3(P, 2.6, 3)) * smooth(.3, .8, face_); c = mix(c, hexc('#2fc4f0'), .65 * core)
     kn = np.zeros(len(P)); A = ab(P)
     for i in range(3): kn = np.maximum(kn, smooth(.030, .006, np.abs(A[:, 0] - (.894 + .138 * i))) * smooth(.40, .30, A[:, 1]) * smooth(.84, .93, A[:, 2]))
-    c = mix(c, hexc('#0a3584'), .75 * kn); tip = np.zeros(len(P))
-    for i in range(4): tip = np.maximum(tip, smooth(.085, .030, np.linalg.norm(A - V(.825 + .138 * i, .37, 1.02 - .034 * abs(i - 1.4)), axis=1)))
-    c = mix(c, hexc('#cdf2ff'), .65 * tip)
-    v = veinm(P); c = mix(c, hexc('#f4feff'), .92 * v)
-    return icemask(P), c, .12 + .38 * core + .45 * v + .14 * smooth(.6, .1, face_)
+    c = mix(c, hexc('#0a3584'), .75 * kn)
+    v = veinm(P) * (1 - inside(P)[1]); c = mix(c, hexc('#f4feff'), .92 * v)
+    shp, halo, left, mid = inside(P); c = mix(c, hexc('#0b3c92'), .80 * halo)      # the old ice is darkest round the thing, so that it shines from inside
+    c = mix(c, hexc('#7fd8ff'), .45 * halo ** 4 * (1 - shp))
+    lit = np.where(left[:, None], mix(mix3(len(P), '#fff2bc'), hexc('#ffffff'), mid.astype(float)), mix(mix3(len(P), '#f6dcff'), hexc('#ffe9a0'), mid.astype(float)))
+    c = mix(c, lit, shp)
+    return icemask(P), c, (.12 + .38 * core + .45 * v + .14 * smooth(.6, .1, face_)) * (1 - .8 * halo) + .62 * shp + .10 * halo ** 4
 K.coat('#aebfee', '#97abe4', '#7f94d4', 'fur', .05, .35, tone=.08, gap=.18, mouthc='#18203c', marks=[skin, socket, nosepad, lips, hands, glacier])
 sk0 = K._skin
 def sk(P, N):

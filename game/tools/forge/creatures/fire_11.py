@@ -53,7 +53,7 @@ for j in range(9):
     for sg in (1, -1): d = unit(sd * sg + T_ * .85); K.hard2([q, q + d * L_ * .5, q + d * L_ * .8 + T_ * L_ * .35], np.array([.0042, .0030, .0003]), 'horn', 'feR', True, n=4, seg=3)
 K.hard2([h(.085, -.115, .19), h(.150, -.150, .29), h(.120, -.165, .385), h(.030, -.160, .415)], np.array([.042, .038, .024, .003]) * H, 'horn', 'jaw', True, n=16, seg=9)
 K.hard2([h(.070, -.150, .17), h(.090, -.215, .23), h(.075, -.240, .30), h(.085, -.265, .33)], np.array([.016, .012, .012, .007]) * H, 'horn', 'jaw', True, n=12, seg=7)
-F.fn('hair', strand(['#7a2a1e', '#d86a1c', '#ffc458'], hot='#ffe090', lines=1))
+F.fn('hair', strand(['#4a1026', '#a8401c', '#f09a38'], hot='#ffc870', lines=1))
 def lean(n0):      # the blades of pelt() with 5 triangles instead of 8
     for i in range(n0, len(K.parts)):
         (v, f, sl), mat, bone, mir = K.parts[i]; k = len(v) // 9; use = [0, 2, 3, 4, 5, 7]; nv = v.reshape(k, 9, 3)[:, use].reshape(-1, 3); ns = sl.reshape(k, 9, 2)[:, use].reshape(-1, 2)
@@ -61,7 +61,7 @@ def lean(n0):      # the blades of pelt() with 5 triangles instead of 8
         old = FK._soft.pop(id(v), None); old and FK._soft.__setitem__(id(nv), (K, nv, np.arange(len(nv)) // 6 * 6, bone))
 CE = h(.198, .040, .085); n9 = len(K.parts)
 def fuzz(P, N): return (np.linalg.norm((P - CE) / (V(.180, .185, .180) * H), axis=1) > 1) & ~((K.hp(P)[:, 0] < .12) & (K.hp(P)[:, 2] > .08) & (K.hp(P)[:, 1] > -.17)) & (((N[:, 1] < -.12) & (P[:, 2] > .04)) | ((np.abs(P[:, 2] - .175 - .2 * (P[:, 1] - .3)) < .042) & (N[:, 1] < .40)))
-pelt(K, (0, .12, -.02), (.24, .46, .52), fuzz, lambda P, N: N * .12 + V(0, -.62, -.72), lambda P, N: .056 + .022 * smooth(.30, .20, P[:, 1]), .0122, lambda P, N: np.where(P[:, 2] > .20, 'head', 'chest'), lambda P, N: np.full(len(P), 'hair'), lift=.12, width=.085, sag=.16, m=3, sway=.16, n0=160000, name='hair')
+pelt(K, (0, .12, -.02), (.24, .46, .52), fuzz, lambda P, N: N * .12 + V(0, -.62, -.72), lambda P, N: .062 + .024 * smooth(.30, .20, P[:, 1]), .0112, lambda P, N: np.where(P[:, 2] > .20, 'head', 'chest'), lambda P, N: np.full(len(P), 'hair'), lift=.12, width=.085, sag=.16, m=3, sway=.16, n0=160000, name='hair')
 for i in range(n9, len(K.parts)):      # a hair needs 3 triangles
     (v, f, sl), mat, bone, mir = K.parts[i]; k = len(v) // 9; use = [0, 2, 4, 7]; nv = v.reshape(k, 9, 3)[:, use].reshape(-1, 3); ns = sl.reshape(k, 9, 2)[:, use].reshape(-1, 2)
     F_ = np.array([[0, 1, 2], [0, 2, 3], [1, 3, 2]]); F_ = F_ if list(f[0]) == [0, 1, 3] else F_[:, ::-1]; K.parts[i] = ((nv, (F_[None] + np.arange(k)[:, None, None] * 4).reshape(-1, 3), ns), mat, bone, mir)
@@ -143,8 +143,8 @@ def skin(P, N):
         lip, core = path(pts, w); front = q[:, 2] > 0; lip, core = lip * front, core * front; c = mix(c, X_('#160824'), lip * .75); c = mix(c, ramp(['#c8300c', '#ff7a14', '#ffc850'], core), core * k); e_ = mix(e_, X_('#ff8a1a') * np.ones((n, 3)), core * k * .8); hm = hm - .005 * lip
     fm = (1 - body) * smooth(.04, .12, q[:, 2]) * smooth(-.035, .015, q[:, 1]) * smooth(.19, .12, np.abs(q[:, 0]) - .15 * np.clip(q[:, 1], 0, .2))
     c = mix(c, mix(np.broadcast_to(X_('#2c0618'), P.shape), X_('#54102c'), smooth(-.3, .4, w1)), fm * .92); e_ = e_ * (1 - fm)[:, None]
-    wid = .036 + .17 * np.clip(q[:, 1] - .01, 0, .2); ph = (q[:, 0] + .006 * np.sin(q[:, 1] * 55.) + .006 * w2) / wid; dl = np.abs(ph - np.round(ph)) * wid; reach = smooth(1.6, 1.3, np.abs(ph)) * smooth(-.02, .03, q[:, 1])
-    groove = smooth(.017, .006, dl) * reach * fm; deep = smooth(.0085, .0025, dl) * reach * fm * np.where(np.abs(ph) < .5, 1., smooth(.20, .12, q[:, 1])) * (.55 + .45 * smooth(-.2, .2, noise3(P, 40., 2) - .5))
+    wid = .025 + .13 * np.clip(q[:, 1] - .01, 0, .2); ph = (q[:, 0] + .006 * np.sin(q[:, 1] * 55.) + .006 * w2) / wid; dl = np.abs(ph - np.round(ph)) * wid; reach = smooth(2.5, 2.1, np.abs(ph)) * smooth(-.02, .03, q[:, 1])
+    groove = smooth(.011, .004, dl) * reach * fm; deep = smooth(.0058, .0012, dl) * reach * fm * np.where(np.abs(ph) < .5, 1., smooth(.20, .12, q[:, 1])) * (.55 + .45 * smooth(-.2, .2, noise3(P, 40., 2) - .5))
     c = mix(c, X_('#10020a'), groove * .8); c = mix(c, ramp(['#8a1808', '#f0560c', '#ffb030'], deep), deep); e_ = mix(e_, ramp(['#8a1808', '#f0560c', '#ffa828'], deep) * .85, deep); hm = hm - .006 * groove
     # the belly glows through, in soft bands
     band_ = .55 + .45 * np.cos((P[:, 2] + .5 * A[:, 0] ** 2) * 95.); bl = belly * smooth(.33, .24, P[:, 1]) * body; bc_ = ramp(['#7a1c24', '#d8501c', '#ffa030', '#ffd870'], np.clip(.2 + .75 * band_ * smooth(.16, .0, A[:, 0]) + .4 * w1, 0, 1)); c = mix(c, bc_, bl * .95); e_ = mix(e_, bc_ * (.25 + .40 * band_)[:, None], bl)

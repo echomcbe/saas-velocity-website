@@ -14,3 +14,4 @@ body:has(#landfall) #tell, body:has(#landfall) #act, body:has(#landfall) #got { 
 #teeth i.now { background: rgba(236, 240, 244, .85); transform: scale(1.18); }
 #teeth i.on { background: #ffcf7a; }
 .riding #mark, .riding #where, .riding #bars, .riding .ammo, .riding #bagb, .riding #mapb, .riding #dodge, .riding #hold, .riding #acts, .riding #act, .riding #act2, .riding .tools2, .riding #wildt, .riding #walk .foot, .beaming #bars, .beaming #mark, .beaming #bagb, .beaming #mapb, .beaming #walk .foot, .beaming #wildt, .beaming #cross, .beaming #dodge, .beaming #hold { visibility: hidden !important; }
+body.cave.swimming #swimup, body.cave.swimming #swimdn { display: none; }

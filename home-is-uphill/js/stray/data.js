@@ -9,9 +9,9 @@ const fires = [
   { id: 'headfire', name: 'The lee of the Head', line: 'The last dry place before the tower.', x: 372, z: -92, k: 4, i: 30, flag: [.40, .052, .036] }];
 // The three people. They trade like everybody else in the game; what they say is in words.js and how they say it in talk.js.
 const folk = {
-  hesper: { camp: 'hesper', tall: 1.46, voice: 2, wares: [], buys: [[{ feather: 2 }, 3], [{ fish: 1 }, 3]], sells: [[{ berry: 4 }, 3]], ammo: [[{ arrow: 3 }, 3, { feather: 2 }]], swaps: [[{ glass: 2 }, { berry: 4 }], [{ wood: 2 }, { feather: 3 }]] },
-  corwin: { camp: 'corwin', tall: 1.97, voice: 0, wares: [], buys: [[{ meat: 1 }, 7], [{ mush: 3 }, 4]], sells: [[{ peg: 1 }, 4], [{ wood: 3 }, 2]], ammo: [[{ arrow: 4 }, 4, { wood: 2 }]], swaps: [[{ wood: 2 }, { peg: 1 }], [{ feather: 2 }, { wood: 3 }]] },
-  pell: { camp: 'pell', tall: 1.74, voice: 1, wares: [], buys: [[{ glass: 1 }, 2], [{ feather: 1 }, 2]], sells: [[{ glass: 2 }, 3], [{ peg: 1 }, 4]], ammo: [[{ arrow: 3 }, 3, { glass: 2 }]], swaps: [[{ glass: 1 }, { feather: 2 }], [{ coin: 0 }, { glass: 0 }]].slice(0, 1) } };
+  hesper: { camp: 'hesper', tall: 1.49, voice: 2, wares: [], buys: [[{ feather: 2 }, 3], [{ fish: 1 }, 3]], sells: [[{ berry: 4 }, 3]], ammo: [[{ arrow: 3 }, 3, { feather: 2 }]], swaps: [[{ glass: 2 }, { berry: 4 }], [{ wood: 2 }, { feather: 3 }]] },
+  corwin: { camp: 'corwin', tall: 1.93, voice: 0, wares: [], buys: [[{ meat: 1 }, 7], [{ mush: 3 }, 4]], sells: [[{ peg: 1 }, 4], [{ wood: 3 }, 2]], ammo: [[{ arrow: 4 }, 4, { wood: 2 }]], swaps: [[{ wood: 2 }, { peg: 1 }], [{ feather: 2 }, { wood: 3 }]] },
+  pell: { camp: 'pell', tall: 1.71, voice: 1, wares: [], buys: [[{ glass: 1 }, 2], [{ feather: 1 }, 2]], sells: [[{ glass: 2 }, 3], [{ peg: 1 }, 4]], ammo: [[{ arrow: 3 }, 3, { glass: 2 }]], swaps: [[{ glass: 1 }, { feather: 2 }], [{ coin: 0 }, { glass: 0 }]].slice(0, 1) } };
 for (const k in folk) Object.assign(folk[k], W.people[k], { id: k });
 export const STRAY = {
   id: 'stray', main: false, dir: 'isles/stray/', fires, bare: true, size: 2048, lee: [-352, 292, 60, 26], sand: [[-352, 276, 26, -440, -262]], flowers: ['pink', 'pink', 'star', 'cotton'],

@@ -638,7 +638,7 @@ export default {
     storm: [
       { think: [
         "Thunder, through the rock.",
-        "Up the stairs to a slit of window. It’s black out there and it’s only afternoon.",
+        "Out into the wind. It’s black, and it’s only afternoon.",
         "I’ve seen this sky. From underneath.",
         "Clean the pipe. All of it. Every last bit of bird."
       ] }

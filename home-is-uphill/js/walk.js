@@ -16,7 +16,7 @@ export class Walker {
   onPier(x, z) { const p = this.pier; return !!p && x > p.x0 && x < p.x1 + 2.5 && Math.abs(z - p.z) < p.w; }
   // Porches: a floor you can stand on, with steps up to it.
   deck(x, z, h) { for (const k of this.decks) { const X = x - k.x, Z = z - k.z; if (X * X + Z * Z > 160) continue; const c = Math.cos(k.yaw), n = Math.sin(k.yaw), a = X * c - Z * n, b = X * n + Z * c; if (Math.abs(a) > k.w || b < k.b0) continue; if (b < k.b1) return Math.max(h, k.y); if (k.n && Math.abs(a - k.u) < .85 && b < k.b1 + k.n) return Math.max(h, k.y - (b - k.b1) / k.n * k.drop); } return h; }
-  ground(x, z) { return this.flat(x, z, this.land.rock(x, z)); }   // with the rock that stands out of it
+  ground(x, z) { return this.flat(x, z, this.land.rock ? this.land.rock(x, z) : 0); }   // with the rock that stands out of it
   flat(x, z, up = 0) { let h = this.land.at(x, z) + up; const p = this.pier; if (this.decks.length) h = this.deck(x, z, h); if (p && this.onPier(x, z)) return Math.max(h, x > p.x1 - .4 ? lerp(p.y, h, clamp((x - p.x1 + .4) / 2.9, 0, 1)) : p.y); return h; }
   place(x, z, yaw = this.yaw) { this.x = x; this.z = z; this.yaw = yaw; this.v = 0; this.y = this.ground(x, z); this.auto = null; this.hop = this.vy = this.low = this.slid = this.trip = this.down = this.bank = this.surge = this.again = this.slip = this.hang = this.hold = 0; this.trace.jump(x, z); }
   // Where he has been, so that he can always go back.

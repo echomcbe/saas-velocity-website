@@ -166,7 +166,7 @@ def fall(z, sg, w, a0, run, name, off=.030, out=.16, ph=0.):
     ex.sheet(name, G, bone_(z), n=V(sg * .5, .8, .2), soft=.75)
 for i, (z, w, a0, rn_) in enumerate(((.17, .085, .92, .45), (-.08, .10, .75, .70), (-.33, .12, .80, .85), (-.74, .13, .55, .95), (-1.02, .13, .50, 1.0), (-1.30, .12, .55, 1.0))):
     for sg in (1, -1):
-        fall(z + .03 * sg, sg, w, a0, rn_, f'tide{(i + (sg > 0)) % 3}', ph=i)
+        fall(z + .03 * sg, sg, w, a0, rn_ * (.4 if i < 2 else 1), f'tide{(i + (sg > 0)) % 3}', out=.02 if i < 2 else .16, ph=i)
         if i % 2 and i > 1: fall(z - .05 + .02 * sg, sg, w * 1.15, a0 + .1, rn_ * 1.25, f'tide{(i + 1 + (sg > 0)) % 3}', .055, .28, ph=i + 2)
 # ------------------------------------------------------------------ skin
 def _skin(P, N):
@@ -180,7 +180,7 @@ def _skin(P, N):
     row = np.abs(((P[:, 2] * 5.0 + .35 * big) % 1) - .5) * 2; bd = smooth(.55, .85, row + .5 * (po - .5)) * smooth(-.35, .1, N[:, 1] + .3) * (1 - hd); c = mix(c, X('#54385e'), .45 * bd)      # violet dusk in bands across it
     ph_ = (P[:, 2] * 15.0 + .5) % 1 - .5; an_ = np.arctan2(A[:, 0], P[:, 1] - .45); qh = ((an_ * 3.4 + .5 * (np.floor(P[:, 2] * 15. + .5) % 2)) % 1) - .5; oc = smooth(.34, .22, np.hypot(ph_, qh * 1.1) + .22 * (po - .5)) * (1 - bd) * (1 - hd) * smooth(-.5, 0., N[:, 1] + .25); c = mix(c, X('#e0bc58'), .55 * oc * (1 - .8 * smooth(.28, .36, A[:, 0]) * (P[:, 1] < .55)))      # rows of sulphur beads, as real monitors wear them
     c = c * (.60 + .42 * pt + .15 * (po - .5))[:, None]; c = mix(c, X('#2e2036'), .42 * (1 - pt) * smooth(.2, .8, up)); hm = .0060 * smooth(0, 1, pt) * np.array([.34, .7, .62, 1.25])[siz] + .0008 * fine; wet = smooth(.30, .12, P[:, 1] + .10 * mid) + smooth(-.2, -.7, N[:, 1]); ro = np.clip(.82 - .24 * np.clip(wet, 0, 1), .30, 1); em = np.zeros((n, 3))
-    vf = np.abs(noise3(P * V(1, .55, .8), 5.5, 3) - .5) * 2 + .10 * (noise3(P, 30., 2) - .5); vn = smooth(.20, .02, vf); vw = smooth(.50, .05, vf); seam = 1 - pt; tv = np.clip(.5 + 1.6 * big + .9 * (.30 - P[:, 1]), 0, 1); vc = ramp(['#8a4ae0', '#a86ae8', '#c8b04a', '#f0e24a'], tv)      # the marsh light: it runs from the water of the back through the seams between the beads, down flanks and legs, up into the brow
+    vf = np.abs(noise3(P * V(1, .55, .8), 5.5, 3) - .5) * 2 + .10 * (noise3(P, 30., 2) - .5); vn = smooth(.095, .01, vf) * smooth(.38, .58, noise3(P + 7., 3., 2)); vw = smooth(.17, .0, vf) * smooth(.38, .58, noise3(P + 7., 3., 2)); seam = 1 - pt; tv = np.clip(.5 + 1.6 * big + .9 * (.30 - P[:, 1]), 0, 1); vc = ramp(['#7446b0', '#8c5cc0', '#b89a52', '#e4d048'], tv)      # the marsh light: it runs from the water of the back through the seams between the beads, down flanks and legs, up into the brow
     zone = smooth(1.14, 1.04, P[:, 2]) * smooth(-2.02, -1.90, P[:, 2]); D = np.min([np.linalg.norm(P - I['p'], axis=1) / I['s'] for I in PL], axis=0); lt = lamp_(P)
     pl = smooth(.008, .020, hg) * zone * (~leg) * smooth(1.6, 1.25, D); edge = smooth(.003, .012, hg) * smooth(.034, .020, hg) * zone * (~leg) * smooth(1.6, 1.25, D); ck = np.abs(noise3(P * V(1, .5, 1), 26., 3) - .5) * 2; ck = smooth(.09, .0, ck)      # plates: old horn with broken, wet dark edges
     pc = ramp(['#4a3438', '#7a5440', '#96704a', '#b89460'], np.clip(.25 + 9 * (hg - .01) + .5 * mid + .3 * (po - .5), 0, 1)) * (.62 + .42 * pt)[:, None]; pc = mix(pc, X('#24162e'), .8 * ck); c = mix(c, pc, .85 * pl); hm = hm - .006 * ck * pl; ms = smooth(.48, .60, noise3(P, 9., 2) + .35 * (N[:, 1] - .5) + .12 * fine + 1.2 * np.clip(hg - .02, 0, .1)) * pl * smooth(.0, .4, N[:, 1]); mc = ramp(['#2c3a1a', '#4a5c26', '#728238', '#b4ac4c'], np.clip(.35 + 1.1 * mid + .5 * fine + .9 * lt, 0, 1)); c = mix(c, mc, .92 * ms); hm = hm * (1 - .6 * ms) + .003 * fine * ms; ro = lerp(ro, .95, ms)
@@ -193,7 +193,7 @@ def _skin(P, N):
     nd = np.linalg.norm((q - V(.046, .034, .310)) / V(.016, .013, .019), axis=1); c = c * (1 - .80 * smooth(1.15, .75, nd))[:, None]
     ey = K.ball_; r2 = np.linalg.norm(A - ey['c'], axis=1) / ey['z']; c = mix(c, c * V(.62, .56, .60), smooth(2.2, 1.2, r2) * .55); fo_ = np.exp(-(((r2 - 1.95 + .1 * np.sin(np.arctan2(y - .02, z - .06) * 5)) / .09) ** 2)) + np.exp(-(((r2 - 2.35) / .08) ** 2)); hm = hm - .0014 * fo_ * hd; c = c * (1 - .28 * np.clip(fo_, 0, 1) * hd)[:, None]
     wk = np.abs(noise3(P * V(1, 1, 3.2), 7., 3) - .5) * 2; wk = smooth(.07, 0, wk) * (1 - hd) * (1 - bk) * (1 - pl) * smooth(.35, -.2, N[:, 1]); c = c * (1 - .26 * wk)[:, None]; hm = hm - .003 * wk
-    mg = (1 - bk) * (1 - pl) * (1 - .7 * cr); c = mix(c, vc * .8, (.62 * vn * seam + .20 * vw) * mg); em = em + vc * ((.75 * vn * seam + .10 * vw * (.4 + .6 * seam)) * mg)[:, None]
+    mg = (1 - bk) * (1 - pl) * (1 - .7 * cr); c = mix(c, vc * .8, (.75 * vn * smooth(.15, .75, seam) + .14 * vw) * mg); em = em + vc * ((.50 * vn * smooth(.15, .75, seam) + .035 * vw) * mg)[:, None]
     for a_, e_ in TOES: tt, dd = kit.seg_d(A, a_, e_); s_ = np.abs((tt * np.linalg.norm(e_ - a_) / .024) % 1 - .5) * 2; t_ = smooth(.80, .98, s_) * smooth(.034, .028, dd) * (N[:, 1] > .1); c = c * (1 - .30 * t_)[:, None]; hm = hm - .0016 * t_
     return c, hm, ro, em
 K._skin = _skin

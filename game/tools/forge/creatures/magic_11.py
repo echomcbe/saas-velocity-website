@@ -135,5 +135,5 @@ def lift_(u, v, g): return mix(g, X_('#8455d6'), .35 * smooth(.1, .9, v))
 iris_paint(['#ffe9b0', '#f6c65a', '#d98a2c', '#7a3a6a', '#2a1a4a'], pupil=.40, edge=.035, light=(-.30, .20), glint=.45, flecks=0, glow=.40, extra=lift_)
 from wonder import wonder
 wonder(K, power=tuple(TIP), reach=.5, colors=['#1c1746', '#e9b949', '#fff3cf'])
-K.save(res=.0056, tris=34000, head_tex=1.8)
+K.save(res=.0050, tris=30000, head_tex=1.8)
 import json; j_ = json.load(open(sys.argv[1] + '.json')); j_.update(whole=['pages'], lid='#120e2a'); json.dump(j_, open(sys.argv[1] + '.json', 'w'))

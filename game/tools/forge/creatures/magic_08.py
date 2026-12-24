@@ -50,13 +50,14 @@ C = Cloth(K); AMB, MAG = X_('#ffb52e'), X_('#d84a9c'); FL = K.r
 # ============================================================ fur: a dense soft coat of see-through brushes
 BR_ = dict(coat=('#4a2c20', '#6e4934', '#9c6e4c'), flank=('#4a2a2e', '#6c4440', '#99655c'), crown=('#5a3a2b', '#6e4936', '#875d43'), face=('#644230', '#7a5239', '#916848'), cream=('#c8a27c', '#d4b088', '#e6cba4'), tail=('#3a1c34', '#6d2f6b', '#d88aa0'))
 cells = {}; tone_ = lambda h_, k: '#%02x%02x%02x' % tuple(int(np.clip(int(h_[i:i + 2], 16) * k_, 0, 255)) for i, k_ in zip((1, 3, 5), k))
+BR_ = {k_: q_ if k_ == 'cream' else tuple(tone_(h_, (1.17, 1.15, 1.12)) for h_ in q_) for k_, q_ in BR_.items()}   # a little lighter than it looks right in the studio: in the shade of the game it would turn black
 for i, (k_, q_) in enumerate(BR_.items()):
     for j in range(2): cells[f'{k_}{j}'] = (i / 7, j / 2, (i + 1) / 7, (j + 1) / 2, p_locks(*[tone_(h_, ((1., 1., 1.), (.93, .91, .92))[j]) for h_ in q_], seed=3 + i * 5 + j, n=15 if k_ != 'face' else 19, var=.12 if k_ in ('face', 'crown') else .20, broad=1.15, cut=.62 if k_ == 'tail' else .28))
 def p_tips(cols, seed):   # the same hair, but the spell has reached its tips
     base = p_locks(*cols, seed=seed, n=15, var=.20, broad=1.15, cut=.45)
     def fn(t, x): c, a, e_, h_ = base(t, x); k = smooth(.40, 1., t); hot = mix(X_('#7a3a9c'), X_('#e07ad0'), smooth(.6, 1., t)); return mix(c, hot, .80 * k), a, hot * (.42 * k)[..., None], h_
     return fn
-cells['spark0'] = (6 / 7, 0, 1, .5, p_tips(('#4a2c20', '#6e4934', '#9c6e4c'), 41)); cells['spark1'] = (6 / 7, .5, 1, 1, p_tips(('#3a1c34', '#6d2f6b', '#a04898'), 42))
+cells['spark0'] = (6 / 7, 0, 1, .5, p_tips(BR_['coat'], 41)); cells['spark1'] = (6 / 7, .5, 1, 1, p_tips(('#3a1c34', '#6d2f6b', '#a04898'), 42))
 C.atlas('fur', 1792, 768, cells, rough=.9, bump=.5)
 RE = lambda q: np.linalg.norm(np.c_[np.abs(q[:, 0]), q[:, 1:]] - EC, axis=1) / ER
 def ishead(P): return smooth(O + .575, O + .605, P[:, 1] - .10 * np.clip(P[:, 2] - .08, 0, .2) * 3) > .5
@@ -137,7 +138,7 @@ def p_hand(t, x):  # seen flat, as the hand is looked at; how deep inside the ha
     # light streams out of the bough through the wrist up to the tips: amber, rose, violet; dense at the edges, clear in the palm
     wu, wv = (WR - HB) @ XH, (WR - HB) @ UP; rr0 = np.hypot(u - wu, v - wv); an0 = np.arctan2(u - wu, v - wv); go_ = np.clip(rr0 / .66, 0, 1); st1, st2 = nz(rr0 * 1.6 + .1, an0 * .45 + .5, 3, 22, 9), nz(rr0 * 1.6 + .1, an0 * .45 + .5, 5, 60, 10); stm = lerp(.5, smooth(.42, .72, .6 * st1 + .4 * st2), smooth(.05, .20, rr0))
     clear = np.exp(-((pu / .085) ** 2 + (pv / .080) ** 2) ** 1.5); ed = smooth(.020, .001, d); ol = smooth(.0100, .0050, d); cc = R3(['#ffc878', '#ff9a7a', '#f4509c', '#c23cc6', '#8644dc', '#a860f0'], go_ + .16 * (stm - .5)); cc = mix(cc, X_('#ff86ca'), np.clip(.85 * ol + .7 * th + .35 * stm * (1 - clear), 0, 1)); cc = mix(cc, X_('#ffd27c'), np.clip(.95 * tip + .85 * pl + .6 * np.exp(-(rr0 / .12) ** 2), 0, 1)); cc = cc * .66
-    al = (.09 + .26 * stm) * (1 - .75 * clear) + .30 * ed + .55 * ol + .62 * tip + .50 * th + .75 * pl + .35 * np.exp(-(rr0 / .16) ** 2); al = np.clip(al, 0, .97) * smooth(-HZ + .02, -HZ + .14, v); return cc, al, cc * (.22 + .16 * stm + .52 * ol + .62 * tip + .45 * th + .60 * pl)[..., None]
+    al = (.46 + .26 * stm) * (1 - .40 * clear) + .30 * ed + .55 * ol + .62 * tip + .50 * th + .75 * pl + .35 * np.exp(-(rr0 / .16) ** 2); al = np.clip(al, 0, .97) * smooth(-HZ + .02, -HZ + .14, v); return cc, al, cc * (.22 + .16 * stm + .52 * ol + .62 * tip + .45 * th + .60 * pl)[..., None]
 C.pic('hand', 768, 768, p_hand, double=False, rough=.6)
 rel = gv - HB; C.mesh('hand', gv, gf, .5 - rel @ UP / HZ / 2, .5 + rel @ XH / HZ / 2, 'orbhandR', mirror=True)
 # the light climbs from the bough into him: threads over feet, shins and thighs up to the flanks, thinner and thinner

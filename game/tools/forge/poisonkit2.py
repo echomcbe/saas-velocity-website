@@ -153,8 +153,8 @@ def downpic(K, name, tones, hairs=26, Z=1024, glow=0.):
     for j in range(4):
         sl = slice(j * cw, (j + 1) * cw)
         for i in range(hairs):
-            r0 = (i + .5) / hairs * 2 - 1; e = h.uniform(.62, 1.) * (1 - .34 * abs(r0) ** 2); wv = h.uniform(-.10, .10); cx = (r0 * .72 * (1 - .25 * ty) + wv * np.sin(ty * h.uniform(2, 4) + h.uniform(0, 6)) * ty) * .5 + .5; hw = h.uniform(4.2, 6.6) * np.sqrt(np.clip(1 - ty / e, 0, 1)) * (.55 + .45 * np.minimum(1, ty * 5 + .3)); br = h.uniform(-.5, .5)
-            a = np.clip((hw[:, None] + .8 - np.abs(xx[None] - cx[:, None] * cw)) / 1.6, 0, 1) * smooth(0, .16, ty)[:, None] * (ty < e)[:, None] * (1 - .35 * ty)[:, None]; on = a >= A[:, sl] * .9; H_[:, sl] = np.where(on & (a > .02), br, H_[:, sl]); A[:, sl] = np.maximum(A[:, sl], a)
+            r0 = (i + .5) / hairs * 2 - 1; e = h.uniform(.62, 1.) * (1 - .34 * abs(r0) ** 2); wv = h.uniform(-.10, .10); cx = (r0 * .72 * (1 - .25 * ty) + wv * np.sin(ty * h.uniform(2, 4) + h.uniform(0, 6)) * ty) * .5 + .5; hw = h.uniform(4.2, 6.6) * np.sqrt(np.clip(1 - ty / e, 0, 1)) * (.55 + .45 * np.minimum(1, ty * 5 + .3)); br = h.uniform(-.5, .5); st_ = .16 * ((i * .618) % 1)      # every hair begins at its own height, softly: no straight upper edges in rows
+            a = np.clip((hw[:, None] + .8 - np.abs(xx[None] - cx[:, None] * cw)) / 1.6, 0, 1) * smooth(st_, st_ + .30, ty)[:, None] * (ty < e)[:, None] * (1 - .35 * ty)[:, None]; on = a >= A[:, sl] * .9; H_[:, sl] = np.where(on & (a > .02), br, H_[:, sl]); A[:, sl] = np.maximum(A[:, sl], a)
     C = np.zeros((Z, Z, 3))
     for j in range(4): k_ = smooth(.05, .85, ty)[:, None, None]; C[:, j * cw:(j + 1) * cw] = X(tones[j][0]) * (1 - k_) + X(tones[j][1]) * k_
     C = np.clip(C * (1 + .34 * H_)[..., None], 0, 1); K.ex.picture(name, C, C * glow, A, rough=.95)

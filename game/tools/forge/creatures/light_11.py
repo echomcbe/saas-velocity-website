@@ -20,6 +20,17 @@ def soft_throat():      # throat and jaw angle turn with the head: the change fr
         a = smooth(.36, .24, np.linalg.norm(q - c, axis=1))[:, None] * smooth(.10, -.02, q[:, 1:2] - 1.90 + .25 * (q[:, 2:3] - .9)); W[m] = lerp(w0, w, a); return W
     for m_ in list(sys.modules.values()):
         if getattr(m_, 'skin', None) is old: m_.skin = new
+def soft_scale():      # the face gets finer paint than the body; the change is spread down the throat instead of jumping there, which left white specks in the game
+    import kit as k_
+    n0, u0, got = k_.normals, k_.unwrap, {}
+    def normals(v, f): got[len(v)] = v.copy(); return n0(v, f)
+    def unwrap(vs, f, n, size):
+        v = got.get(len(vs))
+        if v is not None:
+            r = np.linalg.norm(vs - HC, axis=1) / (np.linalg.norm(v - HC, axis=1) + 1e-9); k = float(np.percentile(r, 99.5))
+            if k > 1.05: g = 1 + (k - 1) * smooth(-.30, .10, v[:, 2] - .66) * smooth(1.52, 1.86, v[:, 1] + .35 * (v[:, 2] - .9)); vs = HC + (v - HC) * g[:, None]; print('face paint', round(k, 2), 'spread over the throat')
+        return u0(vs, f, n, size)
+    k_.normals, k_.unwrap = normals, unwrap
 field = whole_field(); soft_throat(); K = Lit('light_11'); G = Glow(K); G.rough = .42; b = K.b; B = b.bone; h = K.h; rg = np.random.default_rng(11)
 # ================================================================ the solid half: head, crest, shoulders
 H = K.H = 1.0; K.S, K.L = 1.2, .8; K.alive = .05; K.shade = (.90, .78, .74); HC = K.hc = V(0, 1.99, .98); K.lift = .16
@@ -128,7 +139,7 @@ def corona(t, x):
     r = np.hypot(x, 2 * t - 1); an = np.arctan2(2 * t - 1, x); ry = .5 + .3 * np.sin(an * 9 + .6) + .2 * np.sin(an * 16 + 2.1); a = .42 * np.exp(-(r / .24) ** 2) + .26 * np.exp(-r / .22) + .34 * ry * np.exp(-np.clip(r - .20, 0, 9) / .26); cc_ = ramp2(['#ffdc80', '#ffcb62', '#ffa83c', '#ff7c30', '#ff6a48'], r * 1.5); return cc_ * .15, np.clip(a, 0, 1) * smooth(1., .75, r), cc_
 G.tex('corona', 384, 384, corona); SR, SA = [.045, .066, .086, .104, .120, .136, .156, .182], [.45, .42, .38, .32, .24, .15, .09, .05]      # no solid ball: eight thin shells of light, soft from every side
 def core(t, x): c = ramp2(['#fffbe6', '#fff3c0', '#ffe28a', '#ffc64e', '#ffa232'], t); return c * lerp(.85, .15, t)[..., None], np.interp(t, np.linspace(0, 1, 8), SA), c
-G.tex('core', 16, 256, core); G.tex('ember', 16, 16, lambda t, x: (np.ones((*t.shape, 3)) * hexc('#ffc858'), 0 * t + .30, np.ones((*t.shape, 3)) * hexc('#ffc858')), group='air')
+G.tex('core', 16, 256, core); G.tex('ember', 16, 16, lambda t, x: (np.ones((*t.shape, 3)) * hexc('#ffb23c'), 0 * t + .30, np.ones((*t.shape, 3)) * hexc('#ffb23c')), group='air')
 def shell(tx, r, t0): q, a = np.meshgrid(np.linspace(0, np.pi, 11), np.linspace(0, TAU, 19), indexing='ij'); N_ = np.stack([np.sin(q) * np.cos(a), np.cos(q), np.sin(q) * np.sin(a)], -1); G.sheet(tx, V(*SUN) + N_ * r, 'orb0', N_, 0 * q + t0, 0 * q)
 for i, r in enumerate(SR): shell('core', r, i / 7)
 shell('ember', .076, .5)      # the one the far model keeps
@@ -169,7 +180,7 @@ def wts(Z_, k):
 def veil(t, x):
     """One thin level breath of warm air: coat in front, sky behind, nothing at both ends."""
     n1 = nz(t, x, 5., 2.5, 21, 3); c = ramp2(['#f4dfb8', '#efd2a2', '#dfdccb', '#9ccff5', '#5fb0ee'], t * 1.05 + .35 * (n1 - .5)); a = np.exp(-(x / .48) ** 2) * smooth(1., .7, np.abs(x)) * smooth(0., .38, t) * smooth(1., .50, t) * (.55 + .7 * n1); return c, np.clip(a, 0, .70), c * .12
-G.tex('veil', 96, 1024, veil, group='air')
+G.tex('veil', 96, 1024, veil)      # not in the far model: there they would be boards
 def side_x(y, z): X = np.linspace(.0, .34, 120); f_ = field(GA, np.c_[X, np.full(120, y), np.full(120, z)]); i = np.nonzero(f_ < 0)[0]; return X[i[-1]] if len(i) else .0
 for k, (y_, z0, ln_, w_) in enumerate(((1.420, -.62, .75, .022), (1.340, -.68, .95, .032), (1.250, -.52, .85, .024), (1.160, -.50, 1.00, .036), (1.070, -.38, .85, .024), (.980, -.34, .90, .030))):      # level veils over the change from coat to air
     zz = np.linspace(z0, z0 - ln_, 9); xx = np.array([side_x(y_, z) for z in zz]); xx = np.maximum(xx, .05 + .0 * zz); C = np.c_[xx + .012 + .035 * np.linspace(0, 1, 9) ** 2, y_ + .012 * np.sin(np.linspace(0, 5, 9) + k), zz]; C = catmull(list(C), 18); G.band('veil', C, w_, Y_, wts(C[:, 2], [('chest', .10), ('spine', -.28), ('hips', -.62)]), n=5, m=18, mirror=True)
@@ -227,4 +238,4 @@ _done = K.done
 def done_(out, *a, **k):      # the far model keeps the see-through half, or only half an animal would be left
     r = _done(out, *a, **k); f = out + '.json'; j = json.load(open(f)) if os.path.exists(f) else {}; j['whole'] = ['air']; json.dump(j, open(f, 'w')); return r
 K.done = done_
-G.install(); K.save(res=.0080, tris=34000)
+soft_scale(); G.install(); K.save(res=.0080, tris=34000)

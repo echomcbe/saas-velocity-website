@@ -35,7 +35,7 @@ for n, p, a in (('wa', 'chest', SHL), ('wb', 'wa', WE), ('wc', 'wb', WW)): K.pai
 b.cap('waR', SHL, WE, .046, .030, .03); b.cap('wbR', WE, WW, .029, .021, .010); D0 = unit(V(.42, .90, .10)); D1 = unit(V(.40, .30, -.86)); D2 = unit(V(.10, -.22, -.97)); b.cap('wcR', WW, WW + D0 * .10, .021, .010, .008)
 K.freeze(); ARR = b.arrays(); C = Cloth(K); GOLD = X_('#d99a28'); NRM = unit(np.cross(D1, D0)); NRM = NRM if NRM[0] > 0 else -NRM   # NRM: the side that looks out and forward, the inside of the wing
 # ============================================================ paint: vellum, ink and the line
-def lines(t, x, rows, seed, w=.10):   # rows of flowing strokes, no letters: a hand that swings, rests, swings again
+def lines(t, x, rows, seed, w=.062):   # rows of flowing strokes, no letters: a hand that swings, rests, swings again
     a = np.zeros(t.shape); u = 2 * x - 1
     for k in range(rows):
         c0 = (k + .5) / rows; g = np.random.default_rng(seed * 31 + k); y = c0 + (.16 * np.sin(u * g.uniform(7, 10) + g.uniform(0, 6)) + .13 * np.sin(u * g.uniform(15, 21) + g.uniform(0, 6))) / rows - .20 * u * u / rows; run = smooth(.30, .42, .5 + .5 * np.sin(u * g.uniform(3, 6) + g.uniform(0, 6))); a = np.maximum(a, np.exp(-((t - y) * rows / (w * (.6 + .8 * run))) ** 2) * run)
@@ -52,7 +52,7 @@ def p_page(cols, ink, glow, rows=11, seed=1, open_=None, rim='#e9b949', gl_line=
     return fn
 IV, IVD = ['#d8c6a6', '#f1e6d0', '#fbf6ea', '#fdf9f0'], ['#cbb692', '#e8d9bd', '#f6eddb']; MN = ['#141030', '#1c1746', '#2a2468', '#40359a']
 C.atlas('pages', 1536, 1024, dict(up=(0, 0, .2, .62, p_page(IV, '#c8922e', .12, 13, 1)), upo=(.2, 0, .4, .62, p_page(IV, '#c8922e', .14, 13, 2, open_=.60)), inn=(.4, 0, .6, .62, p_page(MN, '#f2bd4c', .55, 13, 3)), ino=(.6, 0, .8, .62, p_page(MN, '#f2bd4c', .60, 13, 4, open_=.56, gl_line=.75)), draw=(.8, 0, 1, .62, p_page(['#40359a', '#6a50c8'], '#f2bd4c', .5, 9, 5, open_=.16, gl_line=.75)),
-    cov=(0, .62, .2, 1, p_page(IVD + ['#fbf6ea'], '#cf9a38', .10, 6, 6)), incov=(.2, .62, .4, 1, p_page(['#1c1746', '#2e2774', '#5a48b0'], '#f2bd4c', .40, 6, 7)), bodya=(.4, .62, .55, 1, p_page(IVD + ['#fdf9f0'], '#dcb468', .03, 1, 8)), bodyb=(.55, .62, .70, 1, p_page(['#c4b08e', '#e4d5ba', '#f4ebda'], '#dcb468', .03, 1, 9)), dusk=(.70, .62, .85, 1, p_page(['#3a3178', '#8478b4', '#d8cadc'], '#f2bd4c', .16, 3, 10)), ink=(.85, .62, 1, 1, p_page(['#120e2a', '#1c1746', '#352c78'], '#c8922e', .10, 1, 11))), rough=.8, bump=.5)
+    cov=(0, .62, .2, 1, p_page(IVD + ['#fbf6ea'], '#cf9a38', .10, 6, 6)), incov=(.2, .62, .4, 1, p_page(['#1c1746', '#2e2774', '#5a48b0'], '#f2bd4c', .40, 6, 7)), bodya=(.4, .62, .55, 1, p_page(IVD + ['#fdf9f0'], '#dcb468', .03, 1, 8)), bodyb=(.55, .62, .70, 1, p_page(['#c4b08e', '#e4d5ba', '#f4ebda'], '#dcb468', .03, 1, 9)), dusk=(.70, .62, .85, 1, p_page(['#3a3178', '#8478b4', '#d8cadc'], '#d9b06a', .06, 1, 10)), ink=(.85, .62, 1, 1, p_page(['#120e2a', '#1c1746', '#352c78'], '#8a6a3c', .05, 1, 11))), rough=.8, bump=.5)
 def page(p, d, n, L, w, keys, wt, bend=.10, side=0., cup=.22, m=8, gap=.0022):
     """keys: picture on the side n looks to, picture on the other side."""
     d = unit(V(*d)); n = unit(V(*n) - d * (V(*n) @ d)); q = np.cross(d, n); t = np.linspace(0, 1, m); x = np.linspace(-1, 1, 3); c_ = V(*p) + d * (t * L)[:, None] + n * (bend * L * t ** 2)[:, None] + q * (side * L * t ** 2)[:, None]; P = c_[:, None] + q * (w * x)[None, :, None] - n * (cup * w * x ** 2)[None, :, None]
@@ -79,7 +79,7 @@ def nkpos(P): dd, i = cKDTree(NV).query(P); return np.where((P[:, 1] > 1.13) & (
 def fsize(P): s_, _ = nkpos(P); lg = P[:, 1] < .86; return np.where(s_ > .1, np.interp(s_, [.1, .5, .75], [.034, .024, .022]), np.where(lg, .030, .040))
 def rule(P, n):
     N_ = len(P); vs = FL.random(N_); s_, _ = nkpos(P); arm = (np.min([seg_d(P, x_, y_)[1] for x_, y_ in ((SHL, WE), (WE, WW), (WW, WW + D0 * .1))], 0) < .052) & (P[:, 0] > .13); lg = (P[:, 1] < .90) & (P[:, 0] > .035) & ~arm
-    d = np.tile(V(0, -.45, -1.), (N_, 1)); d = np.where((s_ > 0)[:, None], -unit3(np.gradient(NV, axis=0))[np.clip((s_ * 20).astype(int), 0, 20)] + V(0, 0, -.25), d); L = np.where(s_ > 0, np.interp(s_, [0, .3, .75], [.095, .065, .050]), .115); w = L * .36; z = zone(P)
+    fr = smooth(.10, .75, n[:, 2])[:, None]; d = V(0, -.45, -1.) * (1 - fr) + V(0, -1., -.10) * fr; d = np.where((s_ > 0)[:, None], -unit3(np.gradient(NV, axis=0))[np.clip((s_ * 20).astype(int), 0, 20)] + V(0, 0, -.25), d); L = np.where(s_ > 0, np.interp(s_, [0, .3, .75], [.095, .065, .050]), .115); w = L * .36; z = zone(P)
     key = np.where(z + .30 * (vs - .5) > .74, 'dusk', np.where(FL.random(N_) > .5, 'bodya', 'bodyb')); key = np.where(s_ > .52 + .22 * (vs - .5), 'ink', np.where(s_ > .40 + .18 * (vs - .5), 'dusk', key)); L = np.where(s_ > .86, 0, L)
     d = np.where(lg[:, None], V(0, -1, -.15), d); L = np.where(lg, .075, L); w = np.where(lg, .024, w); key = np.where(lg & (P[:, 1] < .79), 'dusk', key); L = np.where(lg & (P[:, 1] < .715), 0, L)
     da = np.where((P[:, 1] > WE[1])[:, None], unit(WW - WE), unit(WE - SHL)); d = np.where(arm[:, None], D1 * .8 + da * .4, d); L = np.where(arm, .060, L); w = np.where(arm, .022, w); key = np.where(arm, np.where((n @ NRM) > .1, 'ink', 'bodya'), key)
@@ -98,7 +98,7 @@ def thread(pts, w, off, m=40, mirror=True, taper=(1, .35)):
     n = unit3(forge_.grads(ARR, Q)); W = forge_.skin(ARR, Q, len(bn_), np.array([[pr_(q, 'L'), pr_(q, 'R')] for q in bn_])); T = unit3(np.gradient(Q, axis=0)); S = np.cross(T, n); r = w * np.linspace(*taper, m)[:, None] * (1 + .35 * np.sin(np.linspace(0, 9, m)))[:, None]; P = np.stack([Q - S * r, Q + n * r * .3, Q + S * r], 1); C.sheet('line', P, np.tile(np.linspace(0, 1, m)[:, None], (1, 3)), np.tile(np.linspace(0, 1, 3), (m, 1)), [(bn_[k], np.repeat(W[:, k:k + 1], 3, 1)) for k in range(len(bn_)) if W[:, k].max() > .01], mirror=mirror)
 nk = lambda s_, a: (lambda i: NV[i] + (V(np.sin(a), 0, 0) + unit(np.cross(V(1, 0, 0), unit3(np.gradient(NV, axis=0))[i])) * -np.cos(a)) * NR[i] * 1.1)(int(s_ * 20))   # a: 0 front of the neck, 90 degrees its side, 180 the nape
 A_ = D2R
-thread([h(.045, .085, .30), h(.080, .155, .12), h(.105, .150, -.08), h(.120, .03, -.22), nk(.95, A_(120)), nk(.78, A_(95)), nk(.58, A_(75)), nk(.38, A_(95)), nk(.18, A_(100)), V(.125, 1.08, .16), V(.130, 1.00, .10), V(.105, .92, .10), V(.09, .93, .18)], .0078, .010, m=80)
+thread([h(.020, .050, .34), h(.030, .160, .16), h(.045, .185, -.02), h(.075, .110, -.20), nk(.95, A_(120)), nk(.78, A_(95)), nk(.58, A_(75)), nk(.38, A_(95)), nk(.18, A_(100)), V(.125, 1.08, .16), V(.130, 1.00, .10), V(.105, .92, .10), V(.09, .93, .18)], .0046, .008, m=80)
 thread([nk(.50, A_(70)), nk(.36, A_(40)), nk(.20, A_(25)), V(.05, 1.06, .26), V(.09, .99, .22), V(.075, .93, .16), V(.04, .96, .22)], .0060, .011)
 thread([V(.13, 1.05, .10), V(.135, 1.05, -.04), V(.12, 1.02, -.16), V(.08, .99, -.24), V(.045, 1.03, -.20), V(.06, 1.07, -.13)], .0060, .012)
 thread([V(.12, .97, .04), V(.115, .90, -.02), LJ[1] + V(.04, .10, .0), LJ[1] + V(.03, .0, .02), lerp(LJ[1], LJ[2], .5) + V(.02, 0, .01), LJ[2] + V(.02, .0, .01), lerp(LJ[2], LJ[3], .5) + V(.02, 0, .01), LJ[3] + V(.015, .01, .02)], .0050, .007, m=60, taper=(1, .6))
@@ -108,7 +108,7 @@ for p, d in TOE: K.hard2([p - d * .006, p + d * .014 + UP * .003, p + d * .030 -
 BL = [(0, .005, .26), (0, -.005, .52), (0, -.085, .84), (0, -.255, 1.12), (0, -.500, 1.32)]; K.hard2([h(*q) for q in BL], [.0235, .0185, .0135, .0090, .0016], 'bill', 'head', mirror=False, n=40, seg=14, up=(1, 0, 0)); K.hard2([h(0, y - .058 + .020 * i / 3., z - .02) for i, (_, y, z) in enumerate(BL[:4])] + [h(0, -.445, 1.285)], [.0170, .0125, .0090, .0060, .0012], 'billlow', 'jaw', mirror=False, n=36, seg=12, up=(1, 0, 0)); TIP = h(0, -.505, 1.325)
 # ============================================================ pose: a deep bow, one step forward
 K.pose = dict(chest=[.10, 0, 0]); NT = [NK[0], V(.01, 1.235, .345), V(.03, 1.265, .500), V(.055, 1.165, .625), V(.075, 1.045, .665)]
-NT[0] = (posed(K)['neck'] @ np.r_[NK[0], 1])[:3]; NT = [NT[0]] + [q + (NT[0] - NK[0]) for q in NT[1:]]; follow(K, ['neck', 'neck1', 'neck2', 'neck3'], NK, NT); face(K, 'head', (.10, -.62, .78))
+NT[0] = (posed(K)['neck'] @ np.r_[NK[0], 1])[:3]; NT = [NT[0]] + [q + (NT[0] - NK[0]) for q in NT[1:]]; follow(K, ['neck', 'neck1', 'neck2', 'neck3'], NK, NT); face(K, 'head', (-.30, -.52, .80))
 K.pose.update(baL=[-.30, 0, 0], bbL=[.06, 0, 0], bdL=[.24, 0, 0], baR=[.22, 0, 0], bbR=[-.04, 0, 0], bdR=[-.18, 0, 0], waL=[0, .06, .05]); K.lift = -.030
 TP = onto(K, 'head', TIP); print('tip in the picture', TP.round(3))
 # ============================================================ the line in the air: one swing of the hand that never lifts
@@ -130,7 +130,7 @@ def m_under(A, N, q, P):
 def m_head(A, N, q, P): return smooth(.66, .78, np.where(P[:, 2] > .16, nkpos(A)[0], 0) + (P[:, 1] > 1.60) * 1.), ramp(['#0f0b26', '#1c1746', '#2c2462'], np.clip(.35 + .4 * N[:, 1] + .7 * (noise3(P, 26., 3) - .5), 0, 1)), 0.
 def m_leg(A, N, q, P): return smooth(.75, .70, A[:, 1]), ramp(['#16113a', '#221b56', '#342b7a'], np.clip(.4 + .8 * (noise3(P, 40., 2) - .5) + .2 * np.sin(A[:, 1] * 420), 0, 1)), 0.
 def m_lore(A, N, q, P): return smooth(.045, .015, np.abs(q[:, 1] - .03 + .05 * (np.abs(q[:, 0]) - .1))) * smooth(.12, .20, q[:, 2]) * smooth(.40, .30, q[:, 2]) * .7, '#8455d6', .10   # violet light where the bill grows out of the ink
-K.coat('#d8c8ac', '#cdbb9c', '#e6d8be', 'hide', .020, .45, marks=[m_under, m_leg, m_head, m_lore], tone=.10, gap=.25, rough=.62)
+K.coat('#d8c8ac', '#cdbb9c', '#e6d8be', 'hide', .020, .12, marks=[m_under, m_leg, m_head, m_lore], tone=.10, gap=.25, rough=.62)
 def lift_(u, v, g): return mix(g, X_('#8455d6'), .35 * smooth(.1, .9, v))
 iris_paint(['#ffe9b0', '#f6c65a', '#d98a2c', '#7a3a6a', '#2a1a4a'], pupil=.40, edge=.035, light=(-.30, .20), glint=.45, flecks=0, glow=.40, extra=lift_)
 from wonder import wonder

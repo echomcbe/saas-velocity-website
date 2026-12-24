@@ -6,19 +6,25 @@ from myth_skull import *
 WHITE = X('#ffffff')
 K = begin('myth_space', 12.5, (0, 15.2, 17.0)); W, b, B, h = K.W, K.b, K.b.bone, K.h; H = K.H; K.shade = (.50, .46, .68); K.nap_ = 5.; K.body_ = True; K.nb = V(0, 16., 1.); K.nk = [V(0, 17., 1.2)]
 B('hips', 'root', (0, 6.0, -8.6)); B('spine', 'hips', (0, 9.6, -5.4)); B('chest', 'spine', (0, 13.0, -1.6))
-# trunk: a bow in front, a waist like a hound's, then one line down into the tail
-tube(K, [(0, 2.2, -13.0), (0, 4.2, -10.6), (0, 7.4, -7.4), (0, 10.6, -4.4), (0, 13.6, -1.6), (0, 15.6, .0)], [.95, 1.15, .92, 1.15, 1.75, 1.60], ['hips', 'spine', 'chest'], .9)
-b.ell('chest', (0, 14.4, .0), (1.65, 2.7, 2.2), 1.6, rot(-24)); b.cap('chest', V(0, 16.4, 2.0), V(0, 13.2, 1.9), .62, .45, .9); b.cap('chest', V(0, 13.2, 1.9), V(0, 9.8, -3.6), .45, .30, 1.2)      # the keel of the breast
-b.ell('chest', (1.15, 14.8, .6), (1.0, 1.9, 1.2), 1.1, rot(-20)); b.ell('chest', (2.0, 15.2, -.9), (1.5, 1.25, 1.7), .8)      # breast muscle beside the keel, shoulder
-b.cap('chest', V(1.5, 15.6, -1.6), V(3.4, 17.6, -2.4), 1.15, .72, .8); K.pair('blade', 'chest', (3.0, 17.2, -2.2))      # the long shoulder blade: the scythes come out of it
+# trunk: a deep ribcage that breathes, a drawn-up belly, a strong croup, then one line down into the tail
+tube(K, [(0, 2.4, -12.8), (0, 4.4, -10.4), (0, 7.2, -7.6), (0, 10.2, -4.8), (0, 13.2, -2.2), (0, 15.6, -.4)], [1.0, 1.35, 1.25, 1.35, 1.75, 1.60], ['hips', 'spine', 'chest'], .9)
+b.ell('chest', (0, 13.0, -1.2), (1.95, 2.9, 2.35), 1.0, rot(-32)); b.ell('spine', (0, 9.0, -4.7), (1.35, 2.0, 1.75), 1.2, rot(-40)); b.ell('hips', (.75, 5.4, -9.4), (1.15, 1.35, 2.0), 1.0, rot(-38))
+b.cap('chest', V(0, 16.2, 1.7), V(0, 13.0, 2.0), .60, .50, .8); b.cap('chest', V(0, 13.0, 2.0), V(0, 9.9, -.9), .50, .30, 1.1)      # breastbone
+b.ell('chest', (1.05, 14.4, 1.05), (1.05, 1.75, .95), .45, rot(-14, 18, 14)); b.ell('chest', (2.35, 15.0, -.7), (1.15, 1.75, 1.45), .55, rot(-14, 0, 12))      # breast muscle, round shoulder
+for q_ in range(4): y_ = 13.2 - 1.15 * q_; b.cap('chest' if q_ < 2 else 'spine', V(1.50 - .12 * q_, y_ + .5, -2.6 - .75 * q_), V(1.18 - .14 * q_, y_ - .8, .10 - .95 * q_), .30, .22, .55)      # ribs, only felt
+b.cap('chest', V(1.3, 16.0, -1.5), V(3.4, 17.5, -2.3), .95, .72, 1.0); K.pair('blade', 'chest', (3.0, 17.2, -2.2))      # the long shoulder blade: the scythes come out of it
 TL = [(0, 3.0, -12.0), (0, 1.15, -15.0), (0, .75, -18.6), (0, .70, -22.4), (0, 1.3, -26.0)]; p_ = 'hips'
 for i in range(4): p_ = B(f'tail{i}', p_, TL[i])
 tube(K, TL, [1.05, .92, .74, .56, .42], [f'tail{i}' for i in range(4)], .4)
 # two limbs: back to the elbow, forward to a high wrist, then blades. All the weight rests there
 SH, EL, WR = V(2.7, 14.6, -.6), V(5.0, 9.6, -3.6), V(4.7, 4.7, 1.0); K.pair('fa', 'chest', SH); K.pair('fb', 'fa', EL); K.pair('fc', 'fb', WR)
-tube(K, [SH, V(3.9, 12.6, -1.7), EL], [1.55, 1.35, .84], ['faR'], .7); b.ell('faR', V(3.5, 12.8, -1.9), (.85, 2.0, 1.05), .6, rot(28)); tube(K, [EL, V(5.0, 7.6, -1.6), WR], [.84, .90, .60], ['fbR'], .35); b.cap('fbR', EL, EL + V(.3, .9, -1.9), .50, .08, .35)
+tube(K, [SH, V(3.9, 12.6, -1.8), EL], [1.45, 1.10, .72], ['faR'], .7); b.ell('faR', V(3.55, 12.9, -2.6), (.80, 1.75, .85), .45, rot(30)); b.ell('faR', V(3.9, 12.3, -.95), (.72, 1.45, .62), .40, rot(30))      # upper arm: the long muscle behind, the short one in front
+b.ell('fbR', EL + V(.10, .15, -.75), (.50, .72, .70), .30, rot(-30)); tube(K, [EL, V(5.05, 7.7, -1.9), WR + V(0, .5, -.25)], [.72, .62, .46], ['fbR'], .35); b.ell('fbR', V(5.25, 8.5, -2.1), (.72, 1.55, .80), .35, rot(-38)); b.ell('fbR', V(4.65, 8.2, -2.7), (.48, 1.35, .50), .35, rot(-38))      # the hard point of the elbow, the two bellies of the forearm
+b.ell('fcR', WR + V(0, .1, -.1), (.66, .62, .62), .30); b.cap('fcR', WR, WR + V(.1, -1.9, .85), .56, .60, .4); b.cap('fcR', WR + V(.1, -1.9, .75), WR + V(.08, -3.75, 1.0), .56, .62, .5)      # wrist, back of the hand, heel pad
 K.pal('claw', ['#40346c', '#8f82bc', '#ece6fa'], rough=.5)
-for d, r_ in ((V(-.9, 0, 3.7), .62), (V(.8, 0, 3.4), .68), (V(2.1, 0, 1.7), .56)): b.cap('fcR', WR, WR + d * .16 + V(0, -.75, 0), .60, .46, .4); K.hard2([WR + V(0, .1, 0), WR + d * .30 + V(0, -.9, 0), WR + d * .74 + V(0, -2.7, 0), WR * V(1, 0, 1) + d + V(0, .03, 0)], [r_ * .7, r_, r_ * .62, .02], 'claw', 'fcR', flat=.45, n=26, seg=12, up=(1, 0, 0))
+for d, r_ in ((V(-1.35, 0, 3.0), .44), (V(.15, 0, 3.7), .50), (V(1.75, 0, 2.8), .44)):
+    k0 = WR + V(.1, -2.0, .8) + d * .06; k1 = WR * V(1, 0, 1) + d * .52 + V(0, 1.55, 0); k2 = WR * V(1, 0, 1) + d * .86 + V(0, .62, 0); b.cap('fcR', k0, k1, r_ * 1.05, r_, .30); b.ell('fcR', k1, V(1, 1, 1) * r_ * 1.12, .15); b.cap('fcR', k1, k2, r_ * .95, r_ * .85, .16); b.ell('fcR', k2 + V(0, -.22, -.05), V(1.05, .72, 1.2) * r_, .12)      # toe: knuckle up, pad down, the weight on it
+    K.hard2([k2 - unit(d) * .25 + V(0, .12, 0), k2 + unit(d) * .45 + V(0, .16, 0), k2 + unit(d) * 1.05 + V(0, -.18, 0), k2 + unit(d) * 1.45 + V(0, -.58, 0)], [r_ * .60, r_ * .66, r_ * .38, .02], 'claw', 'fcR', flat=.55, n=22, seg=12, up=(1, 0, 0))
 # ------------------------------------------------ the tears. s runs from the lower point to the upper one
 def tear(root, tip, bow, half, nrm, n=61):
     r, t = V(*root), V(*tip); s = np.linspace(0, 1, n)[:, None]; ax = unit(t - r); nr = unit(V(*nrm) - ax * (V(*nrm) @ ax)); sd = np.cross(ax, nr); mid = r + (t - r) * s + sd * bow * np.sin(np.pi * s); w = half * np.sin(np.pi * s ** .82) ** .85; return mid, w[:, 0], sd, nr, ax
@@ -66,15 +72,15 @@ NT = tear((4.4, 16.6, -.6), (18.2, 33.0, 9.0), 2.4, 4.6, NEARN); NE = NT[0][23] 
 NM = opening(1, (4.4, 16.6, -.6), (18.2, 33.0, 9.0), 2.4, 4.6, NEARN, .92, ripples(vale(), NE, 1.05), [(.9, hillC), (.15, hillD)], ['nearA', 'nearB'], 2.2, (2.6, 16.2, -1.4))
 # ------------------------------------------------ the neck that leaves: up like a swan, a turn, and into the far tear
 fc = FM[0][25] + V(0, 0, 0); pv = V(0, 23.2, 2.6); dx, dz = fc[0] - pv[0], fc[2] - pv[2]; dd = float(np.hypot(dx, dz)); ya = float(np.arctan2(-dx, -dz)); hgt = fc[1] - pv[1]      # built in the middle, straight back; one bone turns it over to the far tear
-fr = pv + V(0, hgt, -dd); nN = [(0, 14.6, .4), (0, 18.8, 2.0), (0, 23.2, 2.6), (0, 27.6, 1.9), (0, 30.6, -.6), (0, 31.4, -3.8), (0, 30.4, -dd * .72 + 2.6), fr, fr + V(0, -1.0, -3.6)]; B('neck0', 'chest', nN[1]); B('neck1', 'neck0', pv); B('neck2', 'neck1', nN[4])
+fr = pv + V(0, hgt, -dd); nN = [(0, 14.6, .4), (0, 18.8, 2.0), (0, 23.2, 2.6), (0, 27.6, 1.9), (0, 30.6, -.6), (0, 31.4, -3.8), (0, 30.4, -dd * .72 + 2.6), fr, fr + V(0, -.4, -1.9)]; B('neck0', 'chest', nN[1]); B('neck1', 'neck0', pv); B('neck2', 'neck1', nN[4])
 def neckp(lit_, a0, a1):
     lc = X(lit_)
     def fn(t, q, P): a = q * np.pi; s1 = noise3(np.c_[P[:, 0] * 22, P[:, 1] * 5, P[:, 2] * 22], 1., 3) - .5; c = mix(np.tile(mf.VELV, (len(t), 1)), mf.SOFT, smooth(.3, 1., np.cos(a)) * .5); c = c * (1 + .5 * s1)[:, None]; c = mix(c, EDGE, smooth(.3, 1., np.abs(np.sin(a))) * .22); k_ = smooth(a0, a1, t); c = mix(c, lc * .8, k_ * .45); return c, 1., lc * (k_ * .12)[:, None]
     return fn
-tube(K, nN, [2.0, 1.55, 1.20, 1.02, .92, .86, .80, .76, .74], ['chest', 'neck0', 'neck1', 'neck1', 'neck2'], .5)
+tube(K, nN, [2.0, 1.55, 1.20, 1.02, .92, .86, .80, .76, .25], ['chest', 'neck0', 'neck1', 'neck1', 'neck2'], .5)
 # ------------------------------------------------ the head that arrives: built in the middle, two bones carry it over to the near tear; only turns, no jumps
 nc = NM[0][23]; piv = V(0, nc[1], .0); L_ = float(np.hypot(nc[0], nc[2] - piv[2])); th = float(np.arctan2(nc[0], nc[2] - piv[2])); S0 = V(0, nc[1], piv[2] + L_); K.hc = h0 = S0 + V(0, 3.4, 10.6); B('far0', 'chest', piv); B('far1', 'far0', S0); B('far2', 'far1', S0 + V(0, 1.4, 3.8)); B('head', 'far2', h(0, .02, -.16)); B('jaw', 'head', h(0, -.10, .02))
-tube(K, [S0 + V(0, -1.0, -4.0), S0, S0 + V(0, 1.2, 3.2), S0 + V(0, 3.6, 5.6), S0 + V(0, 5.0, 7.8), h(0, .05, -.14)], [1.00, 1.02, 1.04, 1.08, 1.20, 1.7], ['far1', 'far1', 'far2', 'head'], .8)
+tube(K, [S0 + V(0, -.4, -2.1), S0, S0 + V(0, 1.2, 3.2), S0 + V(0, 3.6, 5.6), S0 + V(0, 5.0, 7.8), h(0, .05, -.14)], [.35, 1.02, 1.04, 1.08, 1.20, 1.7], ['far1', 'far1', 'far2', 'head'], .8)
 K.grow_ = .66; bones(K); skull(K); gaze(K); nap0 = velvet_nap(K); K.relief_ = relief(K)
 def nap(A, N, q, P, c, g):
     c, g = nap0(A, N, q, P, c, g); k_ = smooth(7.5, 1.0, np.linalg.norm(P - fr, axis=1)); return mix(c, X('#ffc8b0') * .8, k_ * .45), g + X('#ffc8b0') * (k_ * .12)[:, None]

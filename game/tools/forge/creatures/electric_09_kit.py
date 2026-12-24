@@ -82,8 +82,10 @@ def tip(K, F, name, p, d, n, L, w, bone, a=.62, b=1.25, bend=.03, side=0., mirro
 
 # ------------------------------------------------------------ a living coat: small lying feathers with a soft point, 8 or 12 triangles each, sorted by bone. x carries a shade of its own for every feather (whole part) and the way across (rest)
 n_ = len
-def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False):
+def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False, eye=None):
     if not n_(P): return 0
+    if eye is not None:      # no feather may lie over the eye
+        D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None]); L = np.array([size(p) for p in P]); ok = np.min([np.linalg.norm(P + D * (L * q)[:, None] - eye[0], axis=1) for q in (0, .35, .7, 1.05)], 0) > eye[1] * 1.10; P, N = P[ok], N[ok]
     g = np.random.default_rng(seed); n = len(P); D = np.array([flow(p) for p in P]); D = unit3(D - N * (D * N).sum(1)[:, None] + g.normal(0, .10, (n, 3))); D = unit3(D - N * (D * N).sum(1)[:, None]); Q = np.cross(D, N); L = np.array([size(p) for p in P]) * g.uniform(.85, 1.15, n); t, W = (np.array([0, .60, 1.]), np.array([.85, 1., .22])) if lean else (np.array([0, .42, .80, 1.]), np.array([.74, 1., .84, .16])); m_ = len(t); E_ = 1 + g.uniform(-.07, .07, (n, m_, 3)); S_ = g.uniform(-.10, .10, n); x = np.array([-1., 0, 1]); sh = g.integers(0, 8, n)
     v = P[:, None, None] + D[:, None, None] * (t[None, :, None] * L[:, None, None])[..., None] + Q[:, None, None] * (W[None, :, None] * x[None, None] * E_ * (L * wide)[:, None, None] + (S_ * L)[:, None, None] * t[None, :, None] ** 2)[..., None] + N[:, None, None] * ((lift * t[None, :, None] + .035 - .10 * np.abs(x)[None, None] * W[None, :, None]) * L[:, None, None])[..., None]
     f = gridf(m_, 3); e = v[0].reshape(-1, 3)[f[1]]; f = f if np.cross(e[1] - e[0], e[2] - e[0]) @ N[0] > 0 else f[:, ::-1]; bn = np.array([bone(p) for p in P])

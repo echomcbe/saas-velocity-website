@@ -8,12 +8,12 @@ SHAPE      A cage of six long arched legs, one glowing globe in the middle, a sm
 FACE       A small round head in fine silver scales, two large dark honeycomb eyes at its sides, no mouth at all, only the needle.
 MOTIF      The round clear vessel (belly, drops, eyes). COLOUR 55 blue-grey violet, 20 dark violet storm, 15 magenta light, 10 the seven fevers (drops, threads, wing veins).
 
-STATE (paused by the lead; the five points below are WRITTEN here but no picture of them has been looked at yet. The last version seen in studio and game is poison_08_v3.py in the artist's scratch folder)
-1. done in code, open: look   Front legs further out and forward in the resting pose, the face free from the hero angle and from the front. OPEN: check in the game's idle and walk.
-2. done in code, open: look   Belly: no candy ball. Swirling fever weather in several layers (heart, fever, storm, fever2), dark violet at the edge, glowing veins, a small hot heart, no white patches; more dangerous, less sweet. OPEN: far model, probably "whole": ["fever2"].
-3. done in code, open: look   Body and down clearly deeper blue-grey violet, so that game and studio agree. OPEN: compare in daylight.
-4. done in code, open: look   Rule 27: glowing threads from the belly through the chest to proboscis and leg joints; the seven colours of the drops (TH) return faintly in the wing veins.
-5. done in code, open: look   Leg roots grow out of the body, down closes round them; bands on the legs with clean edges.
+STATE (paused by the lead; the five points below are WRITTEN here. The last version seen in studio and game is poison_08_v3.py in the artist's scratch folder)
+1. done, seen in the studio, open: game Front legs further out and forward in the resting pose, the face free from the hero angle and from the front. OPEN: check in the game's idle and walk.
+2. done, seen in the studio, open: game Belly: no candy ball. Swirling fever weather in several layers (heart, fever, storm, fever2), dark violet at the edge, glowing veins, a small hot heart, no white patches; more dangerous, less sweet. OPEN: far model, probably "whole": ["fever2"].
+3. done, seen in the studio, open: game Body and down clearly deeper blue-grey violet, so that game and studio agree. OPEN: compare in daylight.
+4. done, seen in the studio, open: game Rule 27: glowing threads from the belly through the chest to proboscis and leg joints; the seven colours of the drops (TH) return faintly in the wing veins.
+5. done, seen in the studio, open: game Leg roots grow out of the body, down closes round them; bands on the legs with clean edges.
 THEN       final with comparison into another folder (DIR=poison_08_b, rule 29), motion check, solidlook."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from poisonkit2 import *
@@ -45,7 +45,7 @@ def eyepaint(x, y):
     for px, py, s_, k in ((-.30, .40, .150, 1.), (-.02, .56, .060, .8), (.36, -.34, .075, .45)): w = k * smooth(1.15, .75, np.hypot(x - px, y - py) / s_); C = mix(C, V(1, 1, 1), w); E = E + .55 * w[..., None]
     return C, np.clip(E, 0, 1)
 K.eyeball((.050, .012, .014), (.93, .10, .36), 0, .046, 1.06, [(np.cos(q) * .93, np.sin(q) * .90) for q in np.linspace(0, TAU, 14)[:-1]], sink=-.020, hollow=(.98, .96, .30), lift=.05, rim=(.0012, .0016), paint=lambda x, y: eyepaint(x, y))
-LEG = {'fa': [V(.055, .775, .120), V(.355, 1.085, .285), V(.545, .520, .375), V(.700, .012, .470)], 'l2a': [V(.066, .765, .050), V(.360, 1.090, -.190), V(.520, .500, -.300), V(.630, .012, -.330)], 'ba': [V(.050, .755, -.010), V(.215, 1.130, -.430), V(.320, .550, -.690), V(.420, .012, -.900)]}      # the front pair stands wide: nothing may stand before the face
+LEG = {'fa': [V(.055, .775, .120), V(.350, 1.085, .285), V(.500, .520, .470), V(.620, .012, .600)], 'l2a': [V(.066, .765, .050), V(.360, 1.090, -.190), V(.520, .500, -.300), V(.630, .012, -.330)], 'ba': [V(.050, .755, -.010), V(.215, 1.130, -.430), V(.320, .550, -.690), V(.420, .012, -.900)]}      # the front pair stands wide: nothing may stand before the face
 for n_, P in LEG.items(): o_ = unit(V(P[1][0], 0, P[1][2] - .05)); q_ = catmull([P[0], lerp(P[0], P[1], .5) + V(0, .055, 0) - o_ * .030, P[1]], 40); b.cap('chest' if n_ != 'ba' else 'hips', q_[0], q_[7], .026, .0150, .022)      # the hips of the legs grow out of the body
 K.freeze(); FULL = K.base
 # ------------------------------------------------------------------ six long legs, arched like the ribs of a vault
@@ -76,15 +76,17 @@ Y_, Z_ = V(0, 1, 0), V(0, 0, 1); fr_ = lambda P: smooth(.03, .14, P[:, 2]) * smo
 down(K, 'down', (0, .66, -.12), (.14, .95, .225), lambda P, N: (P[:, 2] > -.105) & (P[:, 2] < .215), lambda P, N: -Z_ * (1 - 1.1 * fr_(P))[:, None] - Y_ * (.35 + .75 * fr_(P))[:, None], lambda P, N: .046 + .046 * fr_(P) + .022 * smooth(.12, .20, P[:, 2]), .0118, lambda P, N: np.where(P[:, 2] > .150, 'neck', np.where(P[:, 2] > -.02, 'chest', 'hips')), lambda P, N: np.clip(1.2 + 1.6 * N[:, 1] + 1.4 * smooth(.10, .20, P[:, 2]), 0, 3), lift=.24, width=.30, m=4, sway=.22)
 P = np.array([V(np.sin(a), np.cos(a), 0) for a in np.linspace(.06, PI - .06, 13)]); T = unit(V(0, .28, 1)); Q = unit3(P - np.outer(P @ T, T))      # a white scarf of longer down round the neck
 for r_, (z_, L_) in enumerate(((.0, .100), (.012, .085), (.024, .066))): locks(K, 'down', V(0, .846, .160) + T * z_ + Q * .036, unit3(Q * .80 - T * .62 - Y_ * .30), unit3(Q + T * .5), L_ * rn.uniform(.85, 1.15, 13), .026, 'neck', 3, lift=.10, m=4, seed=r_)
-downpic(K, 'down', (('#45456f', '#7472a6'), ('#4f4f7c', '#827fb4'), ('#5a5988', '#908cc0'), ('#6a689a', '#a6a1d2')), hairs=22); downpic(K, 'cuff', (('#6a5c9a', '#b84ca4'), ('#7a6caa', '#c862b2'), ('#8c7eba', '#d680c4'), ('#a294ca', '#e6a6d8')), hairs=16)
+downpic(K, 'down', (('#605f8c', '#918ec0'), ('#69688f', '#9c99c8'), ('#74729c', '#a8a4d0'), ('#8280ac', '#bab4de')), hairs=22); downpic(K, 'cuff', (('#6a5c9a', '#b84ca4'), ('#7a6caa', '#c862b2'), ('#8c7eba', '#d680c4'), ('#a294ca', '#e6a6d8')), hairs=16)
 ey = K.ball_
 # ------------------------------------------------------------------ the fever runs through all of it: threads of light from the cup of the belly over the chest to the legs and to the needle
-def on_body(p, up_): q, n = K.hit(V(*p), V(*up_), .3); return q + n * .019
+def on_body(p, up_): q, n = K.hit(V(*p), V(*up_), .3); return q + n * .024
 for i, (n_, P) in enumerate(LEG.items()):
     for q, s_ in ((1, 1), (-1, 2)):
-        e_ = P[0] + V(.030, .030, 0) * .9; pts = [on_body((lerp(.012 + .016 * i, e_[0], t), lerp(.770, e_[1], t), lerp(-.100, e_[2], t)), (.45 + .55 * t, .9 - .25 * i * (1 - t), .0)) for t in np.linspace(0, 1, 6)]
-        K.hard2([p * V(q, 1, 1) for p in pts], [.0022, .0030, .0022], f'th{2 * i + s_}', 'chest' if n_ != 'ba' else 'hips', mirror=False, n=18, seg=5)
-for q in (1, -1): K.hard2([h(q * .040, .010, .050), h(q * .030, -.012, .068), h(q * .014, -.032, .080), h(0, -.044, .084)], [.0012, .0022, .0026, .0024], 'th0', 'head', mirror=False, n=12, seg=5)
+        e_ = P[0] + V(.030, .030, 0) * .9; pts = [on_body((lerp(.012 + .016 * i, e_[0], t), lerp(.770, e_[1], t), lerp(-.100, e_[2], t)), (.45 + .55 * t, .9 - .25 * i * (1 - t), .0)) for t in np.linspace(0, 1, 12)]; sm_ = np.array(pts)
+        for _ in range(14): sm_[1:-1] = .25 * sm_[:-2] + .5 * sm_[1:-1] + .25 * sm_[2:]
+        pts = list(sm_[::3]) + [sm_[-1]]
+        K.hard2([p * V(q, 1, 1) for p in pts], [.0014, .0022, .0018], f'th{2 * i + s_}', 'chest' if n_ != 'ba' else 'hips', mirror=False, n=18, seg=5)
+for q in (1, -1): K.hard2([h(q * .034, -.034, .036), h(q * .026, -.034, .058), h(q * .014, -.032, .080), h(0, -.044, .084)], [.0012, .0022, .0026, .0024], 'th0', 'head', mirror=False, n=12, seg=5)
 K.hard2([on_body((.0, .80, z_), (.10, 1, 0)) for z_ in (-.09, -.03, .04, .10)], [.0020, .0032, .0030, .0026], 'th0', 'chest', mirror=False, n=16, seg=5)
 # ------------------------------------------------------------------ the two plumes
 AN = catmull([h(.020, .052, .022), h(.052, .130, .070), h(.104, .215, .070), h(.170, .262, .000), h(.232, .262, -.095)], 60); AT = unit3(np.gradient(AN, axis=0)); B('ant0R', 'head', AN[0]); B('ant0L', 'head', AN[0] * V(-1, 1, 1))
@@ -112,12 +114,12 @@ def weather(seed, k=7, turn_=3.4, wide=.62):
     g = np.random.default_rng(seed); Q = D3.copy(); i_ = np.arange(k) + .5; y_ = 1 - 2 * i_ / k; ph = i_ * PI * (3 - 5 ** .5) + seed; ce = np.stack([np.sqrt(1 - y_ ** 2) * np.sin(ph), y_, np.sqrt(1 - y_ ** 2) * np.cos(ph)], 1); near = np.zeros((S, S))
     for c_ in ce:
         d2 = ((D3 - c_) ** 2).sum(-1); w = np.exp(-d2 / (wide * g.uniform(.6, 1.1)) ** 2); an_ = turn_ * g.choice([-1, 1]) * w; co, si = np.cos(an_)[..., None], np.sin(an_)[..., None]; Q = Q * co + np.cross(np.broadcast_to(c_, Q.shape), Q) * si + c_ * (Q @ c_)[..., None] * (1 - co); near = np.maximum(near, np.exp(-d2 / .020))
-    st = nz(Q * V(1, 2.6, 1), 3.0, 4, seed + 3.); fi = nz(Q * V(1, 3.2, 1), 8., 3, seed + 11.); return np.clip(.5 + 1.7 * (.68 * st + .32 * fi - .5), 0, 1), nz(Q, 1.6, 2, seed + 21.), near
+    st = nz(Q * V(1, 2.0, 1), 1.9, 3, seed + 3.); fi = nz(Q * V(1, 2.6, 1), 5., 3, seed + 11.); return np.clip(.5 + 1.75 * (.80 * st + .20 * fi - .5), 0, 1), nz(Q, 1.6, 2, seed + 21.), near
 def layer(name, k, bone, c, e, a=None): v, f, uv, d = ball(1., BR=V(k, k * 1.01, k * 1.02)); ex.mesh(name, v, f, uv, bone, d, look=d); ex.picture(name, c.clip(0, 1), e.clip(0, 1), None if a is None else np.clip(a, 0, 1), rough=.8, double=False)
-w1, n1, e1 = weather(3, 6); c = ramp2(['#b0124e', '#f0402e', '#ff8a2a', '#ffc83e', '#ffe98a'], .08 + .95 * w1); layer('heart', .088, 'tail0', c, c * (.55 + .45 * w1)[..., None])      # a small hot heart
-w2, n2_, e2 = weather(8, 7); c = ramp2(['#5a0c5c', '#a81680', '#e8349a', '#ff7a6a'], .05 + 1.0 * w2 + .3 * (n2_ - .5)); layer('fever', .128, 'ring1', c, c * (.18 + .55 * w2)[..., None], .30 + .55 * smooth(.30, .62, w2))
-w3, n3, e3 = weather(5, 9); hue = np.stack([ramp2(['#2a0f56', FEV[j][0], FEV[j][1]], .02 + 1.0 * w3) for j in range(5)]); sel = np.clip((nz(D3, 1.5, 2, 40.) - .5) * 9 + 2, 0, 3.999); j0 = sel.astype(int); fr = smooth(.2, .8, sel - j0)[..., None]; I_, J_ = np.mgrid[0:S, 0:S]; c = hue[j0, I_, J_] * (1 - fr) + hue[j0 + 1, I_, J_] * fr; layer('storm', .168, 'tail0', c, c * (.06 + .42 * smooth(.45, .9, w3))[..., None], .26 + .62 * smooth(.36, .66, w3) - .20 * e3)
-w4, n4, e4 = weather(12, 8, 2.6); vn = smooth(.075, .012, np.abs(nz(D3 + .16 * (np.stack([w4, n4, w3], -1) - .5), 2.3, 3, 60.) - .5)) * smooth(.36, .54, nz(D3, 2.0, 2, 70.)); c = ramp2(['#12061f', '#22103f', '#3a1a64', '#5c2c90'], .05 + .85 * w4); vc = mix(np.tile(X('#ff4ab4'), (S, S, 1)), X('#58f0c8'), smooth(.46, .58, nz(D3, 1.7, 2, 80.))); layer('fever2', .204, 'ring1', mix(c, vc, vn), c * .06 + vc * (.85 * vn)[..., None], np.maximum(.20 + .62 * smooth(.40, .66, w4), .92 * vn))      # the outermost sky: dark violet, torn open in swirls, with glowing veins
+w1, n1, e1 = weather(3, 4, 2.8, .8); c = ramp2(['#b0124e', '#f0402e', '#ff8a2a', '#ffc83e', '#ffe98a'], .08 + .95 * w1); layer('heart', .088, 'tail0', c, c * (.55 + .45 * w1)[..., None])      # a small hot heart
+w2, n2_, e2 = weather(8, 5, 2.8, .8); c = ramp2(['#5a0c5c', '#a81680', '#e8349a', '#ff7a6a'], .05 + 1.0 * w2 + .3 * (n2_ - .5)); layer('fever', .128, 'ring1', c, c * (.18 + .55 * w2)[..., None], .12 + .62 * smooth(.35, .85, w2))
+w3, n3, e3 = weather(5, 5, 3.0, .8); hue = np.stack([ramp2(['#2a0f56', FEV[j][0], FEV[j][1]], .02 + 1.0 * w3) for j in range(5)]); sel = np.clip((nz(D3, 1.5, 2, 40.) - .5) * 9 + 2, 0, 3.999); j0 = sel.astype(int); fr = smooth(.2, .8, sel - j0)[..., None]; I_, J_ = np.mgrid[0:S, 0:S]; c = hue[j0, I_, J_] * (1 - fr) + hue[j0 + 1, I_, J_] * fr; layer('storm', .168, 'tail0', c, c * (.06 + .42 * smooth(.45, .9, w3))[..., None], .12 + .62 * smooth(.38, .85, w3) - .10 * e3)
+w4, n4, e4 = weather(12, 5, 2.6, .8); vn = smooth(.022, .005, np.abs(nz(D3 + .10 * (np.stack([w4, n4, w3], -1) - .5), 2.3, 3, 60.) - .5)) * smooth(.36, .54, nz(D3, 2.0, 2, 70.)); c = ramp2(['#12061f', '#22103f', '#3a1a64', '#5c2c90'], .05 + .85 * w4); vc = mix(np.tile(X('#ff4ab4'), (S, S, 1)), X('#58f0c8'), smooth(.46, .58, nz(D3, 1.7, 2, 80.))); layer('fever2', .204, 'ring1', mix(c, vc, vn), c * .06 + vc * (.85 * vn)[..., None], np.maximum(.24 + .52 * smooth(.35, .85, w4), .85 * vn))      # the outermost sky: dark violet, torn open in swirls, with glowing veins
 v, f, uv, d = ball(1.); ex.mesh('glass', v, f, uv, 'tail0', d, look=d); S = 512
 yy, xx = np.mgrid[0:S, 0:S] / (S - 1.); la, lo = (.5 - yy) * PI, xx * TAU; hi = np.zeros((S, S))
 for a0, l0, sa, sl, k in ((.72, .95, .035, .34, .55), (.72, -.95, .035, .34, .55), (.60, PI, .03, .30, .45), (-.86, 2.2, .028, .42, .35), (-.86, -2.2, .028, .42, .35), (-.88, .1, .026, .40, .35)): dl = (lo - l0 + PI) % TAU - PI; hi = np.maximum(hi, k * np.exp(-(((la - a0 + .20 * dl * dl) / sa) ** 2 + (np.abs(dl) / sl) ** 4)))      # only thin bows of light: glass, not candy
@@ -158,7 +160,7 @@ ex.picture('wing', c, c * (.22 + .30 * ve)[..., None], np.clip(.42 + .16 * w_ + 
 # ------------------------------------------------------------------ skin
 def _skin(P, N):
     n = len(P); A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; x, y, z = K.hp(A).T; fine = noise3(P * V(1, 1, .4), 240., 3) - .5; big = noise3(P, 14., 3) - .5; hd = smooth(-.055, -.035, z) * (P[:, 1] > .78)
-    c = ramp(['#3c3c62', '#50507c', '#68669a', '#8480b2'], np.clip(.46 + .34 * N[:, 1] + .5 * big, 0, 1)); fc = ramp(['#a3a4b2', '#c8cbd6', '#e4e6ee', '#f6f4fa'], np.clip(.52 + .30 * N[:, 1] + .12 * big, 0, 1)); pt, po = pebbles(P * V(1, 1, .72), .0062, 5, hd > .01); fc = ramp(['#50507a', '#7472a0', '#9c9ac4', '#c6c2e0'], np.clip(.40 + .30 * N[:, 1] + .55 * (po - .5) + .25 * smooth(-.03, .05, y), 0, 1)); fc = mix(fc, X('#c79ae0'), .45 * smooth(.62, .95, po)); fc = mix(fc, X('#f08cc8'), .55 * smooth(.050, .085, z)); fc = fc * (.62 + .42 * pt)[:, None]; c = mix(c, fc, hd)
+    c = ramp(['#50507a', '#64638f', '#7b79a8', '#9590c0'], np.clip(.46 + .34 * N[:, 1] + .5 * big, 0, 1)); fc = ramp(['#a3a4b2', '#c8cbd6', '#e4e6ee', '#f6f4fa'], np.clip(.52 + .30 * N[:, 1] + .12 * big, 0, 1)); pt, po = pebbles(P * V(1, 1, .72), .0062, 5, hd > .01); fc = ramp(['#50507a', '#7472a0', '#9c9ac4', '#c6c2e0'], np.clip(.40 + .30 * N[:, 1] + .55 * (po - .5) + .25 * smooth(-.03, .05, y), 0, 1)); fc = mix(fc, X('#c79ae0'), .45 * smooth(.62, .95, po)); fc = mix(fc, X('#f08cc8'), .55 * smooth(.050, .085, z)); fc = fc * (.62 + .42 * pt)[:, None]; c = mix(c, fc, hd)
     ey = K.ball_; r2 = np.linalg.norm(A - ey['c'], axis=1) / ey['z']; c = mix(c, X('#6a4a90'), .45 * np.exp(-((r2 - 1.05) / .12) ** 2) * hd); c = c * (.92 + .3 * fine)[:, None]; return c, .0008 * fine + .0016 * smooth(0, 1, pt) * hd, lerp(np.full(n, .9), .5, hd * .8), np.zeros((n, 3))
 K._skin = _skin
 # ------------------------------------------------------------------ the visit: head bowed to the patient

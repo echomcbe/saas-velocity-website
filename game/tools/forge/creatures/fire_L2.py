@@ -141,6 +141,6 @@ K.coat('#c8772e', '#b8622a', '#e8b070', tex='fur', size=.030, flow=fflow, sizef=
     under, hair, ember, cheekfire, browsh, rim9, eardeep, earfire, K.m_line('#4a2210', [(.066, -.022, .300), (.068, -.046, .345), (.076, -.070, .385)], .010, head=True), nosep, K.m_line('#2e1410', [(0, -.095, NZ + .01), (0, -.120, NZ + .006), (0, -.146, NZ - .01)], .0065, head=True, taper=False)])
 K.pose = dict(root=[-.075, -.05, 0], hips=[-.04, -.14, 0], spine=[.02, .12, 0], chest=[.08, .10, 0], neck=[.02, .14, 0], head=[.21, -.14, .0], jaw=[0, 0, 0], faR=[-.58, 0, .03], fbR=[.70, 0, 0], fcR=[.40, 0, 0], faL=[.10, 0, -.03], fbL=[-.10, 0, 0], baR=[.26, 0, 0], bbR=[-.12, 0, 0], baL=[-.30, 0, 0], bbL=[.20, 0, 0], serp1=[0, -.34, 0], serp2=[0, -.26, 0], serp4=[0, .28, 0], serp5=[0, .20, 0], serp7=[0, .24, 0], serphead=[.10, .20, 0])
 from wonder import wonder
-wonder(K, flow=[('mane', .4), ('fire', .3)], shed=[('mane', .85)], into='embers', trace='embers', power=(0, .84, 1.02), reach=.40)
+wonder(K, flow=[('mane', .4), ('fire', .3)], shed=[('mane', .85)], into='embers', trace='embers', power='chest', reach=.40)
 from solid import solid; solid(K)
 F.save(tris=56000)

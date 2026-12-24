@@ -6750,11 +6750,11 @@
  "fire_L2": {
   "file": "assets/creatures/fire_L2.glb",
   "far": "assets/creatures/fire_L2_far.glb",
-  "tris": 33995,
+  "tris": 33858,
   "head": [
    0,
-   1.04,
-   1.22
+   1.48,
+   1.09
   ],
   "H": 0.94,
   "lift": 0,
@@ -6785,12 +6785,12 @@
     0
    ],
    "head": [
-    -0.02,
-    0.18,
-    0.06
+    0.21,
+    -0.14,
+    0
    ],
    "jaw": [
-    0.04,
+    0,
     0,
     0
    ],

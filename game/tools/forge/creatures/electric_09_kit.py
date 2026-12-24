@@ -88,7 +88,7 @@ def soften():
     import electric_a_kit as E
     wg = E.kit_.write_glb
     def write(path, bones, parts, *a, **k):
-        q = parts[0]; v, w = np.asarray(q['v']), np.array(q['w'], np.float32); C = np.vstack(COAT); mine = cKDTree(C).query(v, workers=2)[0] < 2e-5; sv, sf = SKIN_K[0].mesh[:2]; ix = np.unique(np.asarray(sf)); ix = ix[~mine[ix]]; d, j = cKDTree(np.asarray(sv)[ix]).query(v[mine], k=4, workers=2); u = 1 / (d + .004); u /= u.sum(1, keepdims=True); W = (w[ix[j]] * u[..., None]).sum(1); nm = [b_[0] for b_ in bones]; W[:, nm.index('head')] += W[:, nm.index('jaw')]; W[:, nm.index('jaw')] = 0; top = np.sort(W, 1)[:, -4][:, None]; W = np.where(W >= top, W, 0); W /= W.sum(1, keepdims=True); k_ = (smooth(-.06, .03, SKIN_K[0].hp(v[mine])[:, 2]) * w[mine][:, nm.index('head')])[:, None]; w[mine] = W * (1 - k_) + w[mine] * k_; q['w'] = w; print('soft feathers', int(mine.sum())); return wg(path, bones, parts, *a, **k)
+        q = parts[0]; v, w = np.asarray(q['v']), np.array(q['w'], np.float32); C = np.vstack(COAT); mine = cKDTree(C).query(v, workers=2)[0] < 2e-5; sv, sf = SKIN_K[0].mesh[:2]; ix = np.unique(np.asarray(sf)); ix = ix[~mine[ix]]; d, j = cKDTree(np.asarray(sv)[ix]).query(v[mine], k=4, workers=2); u = 1 / (d + .004); u /= u.sum(1, keepdims=True); W = (w[ix[j]] * u[..., None]).sum(1); top = np.sort(W, 1)[:, -4][:, None]; W = np.where(W >= top, W, 0); w[mine] = W / W.sum(1, keepdims=True); q['w'] = w; print('soft feathers', int(mine.sum())); return wg(path, bones, parts, *a, **k)
     E.kit_.write_glb = write
 SKIN_K = []
 def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=True, lean=False, eye=None, sit=.035, camber=.10):

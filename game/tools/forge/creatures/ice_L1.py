@@ -33,15 +33,15 @@ for i in range(nB):
 GH = aimed(V(.16, -.50, .86), V(.10, 1, 0)); put('head', NB[-1], GH); PS['head'] = PS[NB[-1]] + G[NB[-1]] @ (h(0, 0, -.14) - L[J_[-1]]); toW = lambda q: PS['head'] + GH @ (np.asarray(q, float) - h(0, 0, -.14)); toR = lambda q: h(0, 0, -.14) + GH.T @ (np.asarray(q, float) - PS['head'])
 print('coil', round(LEN, 2), 'head at', toW(hc).round(2), 'nose', toW(h(0, -.05, .5)).round(2), 'tail', PS[NB[0]].round(2))
 for j in range(0, N_L - 2, 3): b.cap(nb(j + 1), L[j], L[min(N_L - 1, j + 3)], NR[j], NR[min(N_L - 1, j + 3)], .05)
-e, cc = K._e, K._c; e('head', (0, .02, -.02), (.170, .150, .22), .06); cc('head', (0, .0, .10), (0, -.070, .43), .125, .056, .07); e('head', (0, -.058, .455), (.058, .040, .078), .05); e('jaw', (0, -.130, .22), (.075, .042, .22), .05); cc('head', (.045, .115, .15), (.165, .105, -.02), .036, .040, .05); e('head', (.105, -.045, .02), (.080, .080, .12), .05); b.cut('jaw', h(0, -.100, .34), np.array([.10, .0045, .24]) * H, .008, rot(4))
-cc('head', (.052, .112, .245), (.190, .122, .050), .032, .046, .025); cc('head', (.110, -.020, .225), (.180, .000, .080), .026, .032, .035)
-orb(K, (.128, .043, .137), (.78, .07, .62), .0750, ['#fff4c4', '#ffc070', '#ff7a58', '#a83050'], pupil=.30, top=.14, opn=1.22, lit=1.8)
-tn('noz', ['#0a1238', '#101c52'], rough=.8); tn('bell', ['#6fb6f0', '#bfe6ff', '#ecfaff', '#ffffff'], rough=.35, glow=(.05, .12)); EY_ = V(.128, .042, .15); NO = V(.036, -.030, .492)
+e, cc = K._e, K._c; e('head', (0, .02, -.02), (.170, .150, .22), .06); cc('head', (0, .0, .10), (0, -.070, .43), .125, .056, .07); e('head', (0, -.058, .455), (.058, .040, .078), .05); e('jaw', (0, -.130, .22), (.075, .042, .22), .05); cc('head', (.045, .122, .14), (.160, .118, -.02), .036, .040, .05); e('head', (.105, -.045, .02), (.080, .080, .12), .05); b.cut('jaw', h(0, -.100, .34), np.array([.10, .0045, .24]) * H, .008, rot(4))
+cc('head', (.050, .120, .235), (.182, .134, .050), .026, .038, .035); cc('head', (.110, -.020, .225), (.180, .000, .080), .026, .032, .035)
+orb(K, (.124, .046, .148), (.70, .09, .71), .0740, ['#fff4c4', '#ffc070', '#ff7a58', '#a83050'], pupil=.30, top=.10, opn=1.35, lit=1.9, sink=-.006, deep=1.)
+tn('noz', ['#0a1238', '#101c52'], rough=.8); tn('bell', ['#6fb6f0', '#bfe6ff', '#ecfaff', '#ffffff'], rough=.35, glow=(.05, .12)); EY_ = V(.128, .044, .155); NO = V(.036, -.030, .492)
 for k in range(33):      # scales of clear ice over the whole head, as fine as sand at the nose, long at the nape
     q = k / 32.; z = lerp(.522, -.20, q); c_ = h(0, lerp(-.058, .02, q), z); n_ = int(lerp(8, 20, min(1, q * 1.25)))
     for i in range(n_):
         a = lerp(.05, 2.5, (i + .5 * (k % 2)) / n_); p, n = K.rays(c_, V(np.sin(a), np.cos(a), 0), .6); p, n = p[0], n[0]; u_ = (p - hc) / H
-        if np.linalg.norm((u_ - EY_) * V(1, 1.10, .85)) < .077 or np.linalg.norm(u_ - NO) < .026: continue
+        if np.linalg.norm((u_ - EY_) * V(1, 1.20, .90)) < .070 or np.linalg.norm(u_ - NO) < .026: continue
         K.hug(p, V(.10, .02, -1), n, lerp(.034, .100, q) * rg.uniform(.9, 1.15), lerp(.0085, .0240, min(1, q * 1.15)), 'scal' if (i + k) % 4 else 'ice', 'head', 'cov', .004, .008, .22, m=6 if q > .3 else 5, nx=5 if q > .3 else 3)
 p, n = K.snug(h(*NO), 6); p, n = p[0], n[0]; d = unit(V(.35, .30, -1) - n * (V(.35, .30, -1) @ n)); w_ = np.cross(n, d); K.hug(p - d * .019, d, n, .044, .0125, 'noz', 'head', 'cov', .003, .0, .0, m=7, nx=5)      # one nostril, drawn out backwards like a comma, with a raised rim
 K.rope(np.array([p + n * .001 + d * (.024 * np.cos(a) + .004) + w_ * .0135 * np.sin(a) * (1 - .25 * np.cos(a)) for a in np.linspace(.35, TAU - .75, 18)]), [.002, .0062, .0078, .0070, .0055, .0015], 'scal', 'head', seg=7, up=n, mirror=True)

@@ -1,4 +1,4 @@
-"""Brushes for the three rough birds electric_09_a, _b, _c (Tempetrel, new start): kind eye with real lids, small bill, one feathered wing whose tips turn into clear lightning."""
+"""Brushes of the one bird in three stages, electric_09_s1, _s2 and electric_09 (Tempeep, Tempaddle, Tempetrel): kind eye with real lids, small bill, one feathered wing whose tips turn into clear lightning."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from electric_a_kit import *
 from wonder import wonder
@@ -91,7 +91,7 @@ def lay(K, F, P, N, flow, size, pal, bone, seed=1, lift=.035, wide=.44, mirror=T
     return n
 def living(base, hem=.16, root=.24, glow=None):   # colour of a lay() coat: base(P) -> colour, each feather a little different, darker at the root, soft pale hem, fine barbs
     def f(p, t, x, P, N):
-        sh, a = np.floor(x + 1e-4), np.clip(x - np.floor(x + 1e-4), 0, 1); c = base(P) * (.93 + .14 * ((sh * 3) % 8) / 7)[:, None]; c = c * (1 - root * smooth(.55, .0, t))[:, None]; h_ = np.maximum(smooth(.80, 1., a) * .5, smooth(.90, 1., t)) * smooth(.3, .8, t); c = np.clip(c + hem * h_[:, None] * (1.1 - c), 0, 1); br = .5 + .5 * np.cos((t * 9 - a * 2.4) * 2 * np.pi); c = c * (.965 + .035 * br)[:, None]; sf = smooth(.13, .04, a) * smooth(.98, .7, t) * smooth(.1, .4, t); c = np.clip(c + .14 * sf[:, None] * (1.15 - c), 0, 1); return c, .0004 * br, 0 * t + .68, glow(P, t, a) if glow else np.zeros((len(t), 3))
+        sh, a = np.floor(x + 1e-4), np.clip(x - np.floor(x + 1e-4), 0, 1); c = base(P) * (.93 + .14 * ((sh * 3) % 8) / 7)[:, None]; c = c * (1 - root * smooth(.55, .0, t))[:, None]; h_ = np.maximum(smooth(.80, 1., a) * .5, smooth(.90, 1., t)) * smooth(.3, .8, t); c = np.clip(c + hem * h_[:, None] * (1.1 - c), 0, 1); br = .5 + .5 * np.cos((t * 9 - a * 2.4) * 2 * np.pi); c = c * (.965 + .035 * br)[:, None]; return c, .0004 * br, 0 * t + .68, glow(P, t, a) if glow else np.zeros((len(t), 3))
     return f
 def talons(K, F, knee, hock, ank, toe, r=.016, skin=('#e8942a', '#ffb23a', '#ffdf98'), claw=('#2a2650', '#4a4a86', '#9fb0e8'), par='hips', grip=1.):
     """A bird of prey's foot: bare shank with plates, three long toes forward, one back, knuckles, curved claws that hold on."""

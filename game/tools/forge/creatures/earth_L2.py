@@ -37,15 +37,15 @@ for z, w in ((-.16, .14), (-.26, .13)): K._c('head', (0, -.12, z), (w, .02, z - 
 K.freeze(); ED = unit(V(.70, .10, .71)); p, n = K.hit(h(0, .045, .105), ED, .6); EO = (p - hc) / H; ES = .079
 R_ = np.stack([unit(np.cross(V(0, 1, 0), ED)), np.cross(ED, unit(np.cross(V(0, 1, 0), ED))), ED], 1); b.cut('head', h(*(EO + ED * .012)), V(.076, .064, .032) * H, .012 * H, R_); b.ell('head', h(*(EO - ED * .046)), V(.074, .063, .050) * H, .008 * H)
 K.freeze()
-TL = 0; ct_, st_ = np.cos(np.radians(TL)), np.sin(np.radians(TL))
+TL = 16; ct_, st_ = np.cos(np.radians(TL)), np.sin(np.radians(TL))
 eyept = lambda u, v, out: (lambda q: (K.hit(q, ED, .12)[0] - hc) / H + ED * out)(h(*(EO + R_[:, 0] * (u * ct_ - v * st_) * ES + R_[:, 1] * (u * st_ + v * ct_) * ES)))
 def lidline(uv, r_, out, k_=.018):      # a soft fold of skin that follows the round of the eye
     pts = [eyept(u, v, out) for u, v in uv]; n_ = len(pts) - 1
     for i, (a_, c_) in enumerate(zip(pts[:-1], pts[1:])): K._c('head', tuple(a_), tuple(c_), r_ * (.45 + .55 * np.sin(np.pi * i / n_)), r_ * (.45 + .55 * np.sin(np.pi * (i + 1) / n_)), k_)
 ang = lambda a0, a1, n_, ru, rv, v0=0.: [(ru * np.cos(a), rv * np.sin(a) + v0) for a in np.radians(np.linspace(a0, a1, n_))]
-UP_ = ang(186, -6, 9, 1.07, .77, .02); LO_ = ang(198, 342, 7, 1.02, .90); UP2 = ang(150, 34, 6, 1.20, 1.04, .06); LO2 = ang(215, 325, 6, 1.22, 1.22)
+UP_ = ang(184, -4, 9, 1.08, .84, .0); LO_ = ang(198, 342, 7, 1.02, .90); UP2 = ang(150, 34, 6, 1.20, 1.04, .06); LO2 = ang(215, 325, 6, 1.22, 1.22)
 lidline(UP_, .015, -.002, .016); lidline(LO_, .021, -.004, .018); lidline(LO2, .010, -.010, .018)
-EYES['old'] = [(-1.00, -.04), (-.80, .34), (-.40, .62), (.10, .71), (.58, .60), (.92, .30), (1.02, -.08), (.82, -.50), (.34, -.74), (-.22, -.76), (-.72, -.54)]
+EYES['old'] = [(-1.00, -.04), (-.82, .38), (-.44, .66), (0, .74), (.44, .66), (.82, .38), (1.02, -.08), (.82, -.50), (.34, -.74), (-.22, -.76), (-.72, -.54)]
 K.look('old', at=tuple(EO - ED * .006), look=tuple(ED), size=ES, top='#2a1206', low='#c0843a', iris=(.02, -.02, .86), tilt=TL, lid=0, glow=.22, lash='#4a3448', pupil='#0c0608')
 K.freeze()
 # ================================================================ rock, forest, snow

@@ -13,7 +13,7 @@ B('root', None, [0, 0, 0]); B('hips', 'root', V(0, .98, -.58)); B('spine', 'hips
 b.ell('hips', V(0, .98, -.56), [.36, .33, .35], .12); b.ell('spine', V(0, 1.36, -.30), [.52, .46, .48], .16); b.ell('chest', V(0, 1.80, .02), [.80, .56, .54], .16); b.ell('chest', V(0, 2.14, -.10), [.62, .38, .46], .2); b.cap('neck', V(0, 2.02, .24), h(0, -.02, -.10), .38, .27, .16)
 b.ell('chest', V(.70, 1.97, .06), [.50, .45, .46], .18); b.ell('chest', V(-.70, 1.97, .06), [.50, .45, .46], .18)
 # the mountain: (bone, foot, top, radius): one summit behind the head and one on each shoulder
-PEAKS = [('chest', (0, 2.05, -.28), (0, 4.08, -.74), .90), ('chest', (.70, 2.05, -.16), (1.24, 3.52, -.52), .60)]
+PEAKS = [('chest', (0, 1.95, -.52), (0, 3.98, -.90), .80), ('chest', (.66, 2.00, -.30), (1.16, 3.36, -.62), .52)]
 for bn_, a_, c_, r_ in PEAKS: b.cap(bn_, V(*a_), lerp(V(*a_), V(*c_), .25), r_ * .66, r_ * .44, .2)
 SH, EL, WR = V(.90, 1.90, .08), V(1.26, 1.25, .14), V(1.14, .62, .68)
 K.limb('f', 'chest', [SH, EL, WR], [.40, .29, .24], None, bulge=(1.25, 1.15), k=.12); K.pair('fc', 'fb', WR)
@@ -122,32 +122,33 @@ for row, (rx, ry, z_, l_) in enumerate(((.176, .186, .080, .17), (.202, .212, .0
     locks(P, N, o, Lr, np.clip(Lr * .14, .024, .058), np.full(len(P), 'fur'), np.full(len(P), 'head'), lift=.10 - .02 * row, grav=.45)
 # ================================================================ the mountain: three calm summits of one range; snow everywhere, blue rock only in the steep faces
 def spire(t, x):
-    a = x * PI; rid = np.cos(3 * a + .6); wob = nz(t, x, 3., 2.5, 5, 3) - .5; streak = nz(t, x, 1.6, 14., 3, 3) - .5
-    face_ = smooth(.55, .15, rid + .9 * wob + 1.1 * streak) * smooth(.20, .34, t + .5 * wob + .5 * streak) * smooth(.92, .76, t + .3 * wob + .4 * streak)      # hollow faces between the edges
-    snow = R3(['#d8e2fc', '#eef2ff', '#ffffff', '#ffffff'], .45 + .5 * t + .35 * (rid > 0) * rid + .5 * streak)
-    rock = R3(['#243a7e', '#33549e', '#5379be', '#90b0e4'], .42 + 1.1 * wob + 1.2 * streak + .25 * rid)
-    c = mix(snow, rock, face_); return c, np.ones(t.shape), c * (.12 - .09 * face_)[..., None]
+    a = x * PI; rid = np.cos(3 * a + .6 + .6 * np.sin(5 * t)); wob = nz(t, x, 3.5, 3.0, 5, 3) - .5; streak = nz(t, x, 2.2, 18., 3, 4) - .5
+    face_ = smooth(.20, -.25, rid + 1.0 * wob + 1.3 * streak) * smooth(.30, .42, t + .4 * wob + .6 * streak) * smooth(.86, .70, t + .25 * wob + .5 * streak)      # steep hollows below the summit
+    face_ = np.maximum(face_, .9 * smooth(.16, .26, streak + .5 * wob) * smooth(.45, .55, t) * smooth(.84, .74, t))
+    snow = R3(['#aab4ee', '#d2dafa', '#f2f5ff', '#ffffff'], .15 + 1.5 * t + .30 * np.clip(rid, -.4, 1) + .5 * streak)
+    rock = R3(['#2a427e', '#3d5a9a', '#5c7ebc', '#8aa6da'], .45 + 1.2 * wob + 1.4 * streak)
+    c = mix(snow, rock, face_); return c, np.ones(t.shape), c * (.11 - .08 * face_)[..., None]
 S.tex('spire', 384, 256, spire, blend=False, rough=.6)
 FOOT = []
 def peak(bone, a, c, r, spin, mirror, n=22, m=11):
-    a, c = V(*a), V(*c); d = c - a; mid = a + V(d[0] * .42, d[1] * .55, d[2] * .34); tq = np.linspace(0, 1, m) ** .92; C = (1 - tq)[:, None] ** 2 * a + (2 * tq * (1 - tq))[:, None] * mid + (tq ** 2)[:, None] * c
-    T_ = unit3_(np.gradient(C, axis=0)); U = unit3_(np.cross(T_, V(1., 0, .001))); W_ = np.cross(T_, U); q = np.linspace(-PI, PI, n + 1); R_ = r * np.interp(tq, [0, .18, .40, .64, .84, .95, 1], [1.30, .92, .66, .42, .21, .09, .0])
-    ridge = np.cos(3 * q[None] + .6 + .5 * np.sin(4 * tq[:, None])); arete = np.sign(ridge) * np.abs(ridge) ** .8
-    rad_ = 1.0 + .24 * arete + .07 * np.sin(2 * q[None] + 7 * tq[:, None] + spin) + rg.uniform(-.035, .035, (m, n + 1)); rad_[:, -1] = rad_[:, 0]
+    a, c = V(*a), V(*c); d = c - a; mid = a + V(d[0] * .42, d[1] * .55, d[2] * .34); tq = np.linspace(0, 1, m); C = (1 - tq)[:, None] ** 2 * a + (2 * tq * (1 - tq))[:, None] * mid + (tq ** 2)[:, None] * c
+    T_ = unit3_(np.gradient(C, axis=0)); U = unit3_(np.cross(T_, V(1., 0, .001))); W_ = np.cross(T_, U); q = np.linspace(-PI, PI, n + 1); R_ = r * np.interp(tq, [0, .18, .36, .46, .62, .72, .86, 1], [1.00, .86, .72, .56, .44, .29, .15, .0])
+    ridge = np.cos(3 * q[None] + .6 + .6 * np.sin(5 * tq[:, None] + spin)); arete = np.sign(ridge) * np.abs(ridge) ** .7
+    rad_ = 1.0 + .34 * arete + .07 * np.sin(2 * q[None] + 7 * tq[:, None] + spin) + rg.uniform(-.075, .075, (m, n + 1)); rad_[:, -1] = rad_[:, 0]
     ang = q + spin; dirs = U[:, None] * np.cos(ang)[None, :, None] + W_[:, None] * np.sin(ang)[None, :, None]
     G = C[:, None] + dirs * (R_[:, None] * rad_)[..., None]
-    Nn = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); Nn = unit3_(Nn * np.sign((Nn * dirs).sum(-1, keepdims=True) + 1e-9)); Nn = unit3_(Nn + .14 * dirs); Nn[-1] = T_[-1]
+    Nn = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); Nn = unit3_(Nn * np.sign((Nn * dirs).sum(-1, keepdims=True) + 1e-9)); Nn = unit3_(Nn + .06 * dirs); Nn[-1] = T_[-1]
     tt, xx = np.meshgrid(tq, np.linspace(0, 1, n + 1), indexing='ij'); S.grid('spire', G, Nn, tt, xx, bone, mirror); FOOT.append((bone, C, T_, U, W_, R_, spin, mirror))
 for i, (bn_, a_, c_, r_) in enumerate(PEAKS): peak(bn_, a_, c_, r_, (.35, 1.9)[i], i > 0)
 peak('spine', (0, 1.75, -.55), (0, 2.66, -1.22), .40, 2.6, False, 16, 8)      # the ridge runs out down the back
 # the coat's snow climbs a little way up the mountain: locks hang over every foot
 for k_, (bone, C, T_, U, W_, R_, spin, mirror) in enumerate(FOOT):
-    for row, t_ in enumerate((.17, .31)):
-        j = t_ * (len(C) - 1); i0 = int(j); f_ = j - i0; c0 = lerp(C[i0], C[i0 + 1], f_); r0 = lerp(R_[i0], R_[i0 + 1], f_); cnt = int(TAU * r0 / .13)
+    for row, t_ in enumerate((.20, .30, .39)):
+        j = t_ * (len(C) - 1); i0 = int(j); f_ = j - i0; c0 = lerp(C[i0], C[i0 + 1], f_); r0 = lerp(R_[i0], R_[i0 + 1], f_); cnt = int(TAU * r0 / (.15 + .03 * row))
         a_ = np.linspace(-PI, PI, cnt, endpoint=False) + rg.uniform(-.1, .1, cnt) + row * .2; dr = U[i0][None] * np.cos(a_ + spin)[:, None] + W_[i0][None] * np.sin(a_ + spin)[:, None]
         P = c0 + dr * r0 * 1.02 + T_[i0] * rg.uniform(-.06, .08, cnt)[:, None]; keep_ = (field(K.base, P) > .01) & (np.ones(cnt, bool) if mirror else P[:, 0] > .02); P, dr = P[keep_], dr[keep_]
         if not len(P): continue
-        down = unit3_(V(0, -1, 0) + dr * .55); L = rg.uniform(.26, .42, len(P)) * (1 - .25 * row); Wd = L * .17; side = unit3_(np.cross(down, dr)); wk = [.7, 1., .8, .48]; vv, nv, uv_ = [], [], []
+        down = unit3_(V(0, -1, 0) + dr * .55); L = rg.uniform(.30, .50, len(P)) * (1 - .18 * row); Wd = L * .11; side = unit3_(np.cross(down, dr)); wk = [.7, 1., .8, .48]; vv, nv, uv_ = [], [], []
         for k, tk in enumerate((0, .26, .52, .77)):
             cc_ = P + down * (L * tk)[:, None] + dr * (.06 * L * np.sin(2.6 * tk))[:, None] - dr * (.03 if tk == 0 else 0)
             for x in (-1, 0, 1): vv.append(cc_ + side * (Wd * wk[k] * x)[:, None] + dr * (Wd * wk[k] * .55 * (x == 0))[:, None]); nv.append(unit3_(dr + .5 * x * side + V(0, .5, 0))); uv_.append((.5 + .5 * x, .30 + .70 * tk))
@@ -160,22 +161,22 @@ for k_, (bone, C, T_, U, W_, R_, spin, mirror) in enumerate(FOOT):
             if mirror: M_ = V(-1, 1, 1); S.q.append(('fur', v * M_, nn * M_, uv_, ff[:, ::-1], [(bone, np.ones(13))]))
 # ================================================================ the frozen waterfall: it leaves the summit's flank, pours over the skull and hangs in round curtains to the brow
 def fallpaint(t, x):
-    lobe = (np.cos(x * PI * 5) * .5 + .5) ** .55; run = nz(t, x, 1.0, 16., 5, 3) - .5; fine = nz(t, x, 2.0, 46., 8, 2) - .5
-    c = R3(['#1b4f9e', '#2f7cc4', '#5aacdf', '#92d0f0', '#d6f2ff'], .12 + .42 * lobe + .9 * run + .5 * fine + .16 * t)      # round ribs: deep in the folds, clear on the backs
-    gl = smooth(.55, .95, lobe) * smooth(.02, .16, run + .4 * fine) * smooth(.06, .3, t); c = mix(c, hexc('#f4fdff'), np.clip(.9 * gl + .85 * smooth(.80, .93, t) * smooth(.2, .8, lobe), 0, 1))
-    c = mix(c, hexc('#ffffff'), smooth(.20, .02, t + .3 * run))      # it leaves the snow white
-    return c, np.ones(t.shape), c * (.08 + .10 * smooth(.6, 1, t) + .10 * gl)[..., None]
+    lobe = (np.cos(x * PI * 5) * .5 + .5) ** .55; run = nz(t, x, .8, 17., 5, 3) - .5; fine = nz(t, x, 1.6, 52., 8, 2) - .5
+    c = R3(['#0d357e', '#1c5cae', '#3b90d0', '#78c2ea', '#c4ecfc'], .10 + .46 * lobe + 1.1 * run + .7 * fine + .14 * t)      # deep in the folds, clear on the backs
+    gl = smooth(.60, .95, lobe) * smooth(.06, .14, run + .5 * fine) * smooth(.06, .3, t); c = mix(c, hexc('#eefbff'), np.clip(.85 * gl + .55 * smooth(.88, .99, t), 0, 1))
+    c = mix(c, hexc('#eef4ff'), smooth(.22, .04, t + .5 * run))      # it leaves the snow white
+    return c, np.ones(t.shape), c * (.05 + .10 * smooth(.7, 1, t) + .08 * gl)[..., None]
 S.tex('fall_ice', 384, 192, fallpaint, blend=False, rough=.07)
 def pour():
     nu, m = 41, 17; u = np.linspace(-1, 1, nu); au = np.abs(u); lobe = (np.cos(u * PI * 5) * .5 + .5) ** .55; G = np.zeros((m, nu, 3)); dy = np.interp(au, [0, .2, .4, .6, .8, 1], [.090, .115, .120, .075, -.045, -.085])
     for i, x in enumerate(u):
         a = abs(x); ey = dy[i] + .050 * (1 - lobe[i]) - .006; ez = .250 - .12 * a ** 2 - .06 * a ** 6
-        pts = [V(x * .20, 3.34 - .10 * a * a, -.46), h(x * .13, .385 - .14 * a * a, -.21), h(x * .175, .315 - .22 * a * a, -.035), h(x * .20, max(.232 - .20 * a * a, ey + .05), min(.125, ez + .01) - .02 * a), h(x * .215, ey, ez)]
+        pts = [V(x * .13, 3.46 - .16 * a * a, -.66), h(x * .12, .40 - .14 * a * a, -.23), h(x * .175, .315 - .22 * a * a, -.035), h(x * .20, max(.232 - .20 * a * a, ey + .05), min(.125, ez + .01) - .02 * a), h(x * .215, ey, ez)]
         G[:, i] = catmull(pts, m)
     fl = field(K.base, G.reshape(-1, 3)); Gn = grads(K.base, G.reshape(-1, 3)); G = G - (Gn * np.minimum(fl - .045, 0)[:, None]).reshape(G.shape); Gn = unit3_(grads(K.base, G.reshape(-1, 3)) + V(0, .25, .15)).reshape(G.shape)
     t = np.linspace(0, 1, m)[:, None]; bul = (.012 + .052 * lobe[None] * smooth(.10, .55, t) + .022 * smooth(.75, .98, t) * lobe[None]) * smooth(1.02, .80, au)[None]
     G = G + Gn * bul[..., None]
-    T_ = unit3_((G[-1] - G[-2])); lip1 = G[-1] + T_ * (.022 + .018 * lobe)[:, None] - Gn[-1] * (.030 * lobe + .006)[:, None]; lip2 = lip1 - Gn[-1] * (.040 * lobe + .006)[:, None] - T_ * .012      # a thick round lip, curled under
+    T_ = unit3_((G[-1] - G[-2])); lip1 = G[-1] + T_ * (.012 + .018 * lobe)[:, None] - Gn[-1] * (.030 * lobe + .006)[:, None]; lip2 = lip1 - Gn[-1] * (.040 * lobe + .006)[:, None] - T_ * .012      # a thick round lip, curled under
     G = np.concatenate([G, lip1[None], lip2[None]]); k = len(G)
     N = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); N = unit3_(N.reshape(-1, 3)).reshape(G.shape); N = N * np.sign((N[:10] * Gn[:10]).sum() + 1e-9)
     tt, xx = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, nu), indexing='ij'); S.grid('fall_ice', G, N, tt, xx, [('head', smooth(.18, .45, tt)), ('chest', 1 - smooth(.18, .45, tt))])
@@ -232,11 +233,12 @@ def glacier(A, N, q, P):
     c = mix(c, hexc('#e4f9ff'), .60 * smooth(.55, .97, Nm[:, 1]))
     wp = P + .16 * np.c_[noise3(P, 3., 2), noise3(P + 7, 3., 2), noise3(P + 13, 3., 2)]
     deep = smooth(.50, .72, noise3(wp, 3.2, 3)); c = mix(c, hexc('#041c54'), .45 * deep * smooth(.1, .7, face_))      # shadows far inside
-    core = smooth(.52, .76, noise3(wp + 3, 2.4, 3)) * (1 - deep); c = mix(c, hexc('#2cc8f4'), .70 * core)
+    core = smooth(.52, .76, noise3(wp + 3, 2.4, 3)) * (1 - deep); c = mix(c, hexc('#2cc8f4'), .40 * core)
     sheet_ = smooth(.030, .004, np.abs(noise3(wp * V(1, .45, 1), 3.0, 2) - .5)); c = mix(c, hexc('#9fe4fc'), .16 * sheet_)      # old cracks that catch the light
     kn = np.zeros(len(P)); A = ab(P)
     for i in range(3): kn = np.maximum(kn, smooth(.038, .008, np.abs(A[:, 0] - (1.14 + (.894 + .138 * i - 1.02) * HS))) * smooth(.52, .39, A[:, 1]) * smooth(.93, 1.05, A[:, 2]))
-    c = mix(c, hexc('#06286c'), .75 * kn)
+    c = mix(c, hexc('#052056'), .92 * kn)
+    for i in range(4): c = mix(c, hexc('#c4eefc'), .65 * np.exp(-(((A[:, 0] - (1.14 + (.825 + .138 * i - 1.02) * HS)) / .060) ** 2 + ((A[:, 1] - .42) / .085) ** 2)) * smooth(.3, .8, N[:, 2] + .6 * N[:, 1]))
     v = veinm(P) * (1 - inside(P)[1]); c = mix(c, hexc('#a8e4ff'), .28 * v)
     shp, halo, left, mid = inside(P); c = mix(c, hexc('#072766'), .85 * halo)      # the old ice is darkest round the thing
     sm = np.zeros(len(P))      # seen through ice: the edges swim
@@ -245,7 +247,7 @@ def glacier(A, N, q, P):
     lit = np.where(left[:, None], mix(mix3(len(P), '#bfe6e0'), hexc('#fff6d0'), mid.astype(float)), mix(mix3(len(P), '#b9c6fa'), hexc('#f4e2b8'), mid.astype(float)))
     c = mix(c, lit, sm * (.55 + .35 * depth))
     c = mix(c, hexc('#1c6cc0'), .16 * sm * (1 - depth))
-    return icemask(P), c, (.10 + .30 * core + .25 * v + .14 * sheet_ + .12 * smooth(.4, -.1, face_)) * (1 - .8 * halo) + .24 * sm
+    return icemask(P), c, (.07 + .16 * core + .12 * v + .14 * sheet_ + .12 * smooth(.4, -.1, face_)) * (1 - .8 * halo) + .24 * sm
 K.coat('#b9bdf0', '#a9aee8', '#989ddc', 'fur', .05, .35, tone=.08, gap=.18, mouthc='#18203c', marks=[skin, socket, nosepad, lips, hands, glacier])
 sk0 = K._skin
 def sk(P, N):
@@ -255,4 +257,4 @@ K.nz = .5; K.pose = dict(head=[.16, .22, .03], faL=[-.12, 0, 0], fbL=[-.05, 0, 0
 from wonder import wonder
 wonder(K, trace='frost', power='ice', reach=.45)
 from solid import solid; solid(K)
-K.save(res=.0120, tris=11000)
+K.save(res=.0120, tris=10200)

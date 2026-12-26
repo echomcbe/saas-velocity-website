@@ -20,11 +20,13 @@ export const TIERS = [
   { tier: 12, level: 48, life: 1.26, harm: 2.20, speed: 1.09, read: 0.97, gap: 0.93, chain: 4, strings: 5, dangers: 3, every: 11.5, phases: 4, meter: 1.22, rage: 365 }, // the last guardian
   { tier: 13, level: 52, life: 1.30, harm: 2.28, speed: 1.11, read: 0.94, gap: 0.89, chain: 5, strings: 5, dangers: 3, every: 11, phases: 5, meter: 1.26, rage: 360 }, // the hidden second legendaries, up to tier 14
   { tier: 14, level: 56, life: 1.33, harm: 2.33, speed: 1.12, read: 0.92, gap: 0.86, chain: 5, strings: 5, dangers: 3, every: 10.5, phases: 5, meter: 1.3, rage: 360 },
-  { tier: 15, level: 60, life: 3.05, harm: 5.6, speed: 1.16, read: 0.88, gap: 0.8, chain: 5, strings: 6, dangers: 3, every: 10, phases: 3, meter: 1.7, rage: 620 }, // Aeonyx, the Creator: a step of its own above the curve. Three risen rings, six to nine minutes. His fight is written in aeonyx.js
+  { tier: 15, level: 60, life: 3.05, harm: 7.4, speed: 1.16, read: 0.88, gap: 0.8, chain: 5, strings: 6, dangers: 3, every: 10, phases: 3, meter: 1.7, rage: 620 }, // Aeonyx, the Creator: a step of its own above the curve. Three risen rings, six to nine minutes. His fight is written in aeonyx.js
 ];
+/** The optional mythical beings have fights of their own shape, so life and harm are measured for each of them. */
+export const MYTHS = { myth_nature: { life: 1.75, harm: 3.2 }, myth_time: { life: 1.2, harm: 11 }, myth_space: { life: 1.1, harm: 6.5 } };
 const rows = {};
 /** The row of a tier. life and harm come from data/balance.json (boss) when the balance bench has measured them; the numbers above are the fallback. */
-export function tierRow(t, book) { t = Math.max(1, Math.min(15, Math.round(t) || 1)); const R = TIERS[t], k = book?.[t]; if (!k) return R; const o = (rows[t] ||= Object.create(R)); o.life = k.life ?? R.life; o.harm = k.harm ?? R.harm; return o; }
+export function tierRow(t, book, id) { t = Math.max(1, Math.min(15, Math.round(t) || 1)); const R = TIERS[t], k = (id && (book?.[id] || MYTHS[id])) || book?.[t]; if (!k) return R; const o = (rows[id && (book?.[id] || MYTHS[id]) ? id : t] ||= Object.create(R)); o.life = k.life ?? R.life; o.harm = k.harm ?? R.harm; return o; }
 /** The tier whose level is closest. The Creator is never chosen this way. */
 export function tierFor(level) { let b = 1; for (let i = 2; i < 15; i++) if (Math.abs(TIERS[i].level - level) < Math.abs(TIERS[b].level - level)) b = i; return b; }
 /** Life marks where phases begin, evenly spread. */

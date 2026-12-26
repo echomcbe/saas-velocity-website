@@ -212,4 +212,4 @@ export const playerLook = (g) => ({ ...(g?.player?.human?.look || g?.player?.loo
 
 async function fallback(S, s) { theDark(S); S.run = (t) => { S.shine(0.7); S.ring.root.rotation.y = 0.3 * Math.sin(t * 0.7); S.shoot([0, 0, mix(30, 24, t / s.secs)], [0, 0, 0], 38); }; }
 
-export default { one_ring, the_cut, first_creatures, the_fire, the_bear, the_masters, the_good_years, the_count, two_sides, one_night, the_rain, the_bag, the_fences, the_cart, fallback, async before(film) { if (!(await hasModel('ice_04')) && film.shots.some((s) => s.id === 'the_bear')) (await import('./bear.js')).warm(); } };
+export default { one_ring, the_cut, first_creatures, the_fire, /* stand-ins until their own pictures are built: */ the_creatures: first_creatures, the_rings: the_cut, the_bear, the_masters, the_good_years, the_count, two_sides, one_night, the_rain, the_bag, the_fences, the_cart, fallback, async before(film) { if (!(await hasModel('ice_04')) && film.shots.some((s) => s.id === 'the_bear')) (await import('./bear.js')).warm(); } };

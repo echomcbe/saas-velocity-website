@@ -13,8 +13,8 @@ b.ell('tail0', DC + V(0, 0, .0), V(DR, DR * .98, .105), .06); b.ell('tail0', DC 
 for x in (.075,): b.ell('jaw', V(x - .026, .514, .506), V(.046, .034, .040), .050)
 b.ell('head', V(.10, .80, .34), V(.10, .09, .09), .09)
 PAWS = []
-for i, (a, r3) in enumerate(((24, .56), (76, .80), (112, .78), (150, .82))):
-    c = V(r3 * np.sin(np.radians(a)), .035, .08 + r3 * np.cos(np.radians(a))); d = unit(V(np.sin(np.radians(a)) * .6, 0, np.cos(np.radians(a)) * .6 + .7)); s_ = unit(np.cross(V(0, 1, 0), d)); PAWS.append((c, d, s_)); b.ell(f'l{i}cR', c, V(.040, .035, .039), .034)
+for i, (a, r3) in enumerate(((24, .58), (76, .80), (112, .78), (150, .82))):
+    c = V(r3 * np.sin(np.radians(a)), .035, .08 + r3 * np.cos(np.radians(a))); d = unit(V(np.sin(np.radians(a)) * .6, 0, np.cos(np.radians(a)) * .6 + .7)); d = unit(V(np.sin(np.radians(a)), 0, np.cos(np.radians(a)))) if i == 0 else d; s_ = unit(np.cross(V(0, 1, 0), d)); PAWS.append((c, d, s_)); b.ell(f'l{i}cR', c, V(.040, .035, .039), .034)
     for q in (1, -1): b.ell(f'l{i}cR', c + d * .026 + s_ * q * .0165 - V(0, .011, 0), V(.021, .020, .021), .008)
 K.freeze()
 EG = unit(V(.24, .04, .97)); ER = .136
@@ -59,7 +59,8 @@ def legc(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; far = smooth(.34, .50, np.hyp
 F.fn('coat_', living(legc, .09, .12))
 def two(v, f, pal, t, bone, mirror):
     for q, f_ in ((v, f), (v + unit(np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])) * -.0012, f[:, ::-1])): F.mesh(q, f_, pal, t, np.zeros(len(t)), bone, mirror)
-F.fn('bolt_', lambda p, t, x, P, N: (np.tile(hexc('#efe6ff'), (len(t), 1)), 0 * t, 0 * t + .7, np.tile(hexc('#b89cff'), (len(t), 1))))
+F.fn('bolt_', lambda p, t, x, P, N: (np.tile(hexc('#6f66f0'), (len(t), 1)), 0 * t, 0 * t + .6, np.tile(hexc('#5c4ce0'), (len(t), 1))))
+F.fn('core_', lambda p, t, x, P, N: (np.tile(hexc('#f4f0ff'), (len(t), 1)), 0 * t, 0 * t + .6, np.tile(hexc('#d8d0ff'), (len(t), 1))))
 JP = [lg(32, .44, .52, .58, .40, .17), lg(76, .54, .70, .80, .66, .27), lg(112, .52, .68, .78, .64, .27), lg(150, .52, .70, .82, .60, .26)]
 for i, pts in enumerate(JP):
     Q = [V(*q) for q in pts]
@@ -68,13 +69,14 @@ for i, pts in enumerate(JP):
         for m in range(22):
             a_ = 2 * np.pi * m / 22 + g.uniform(-.1, .1); o = e1 * np.cos(a_) + e2 * np.sin(a_); c_ = Q[k_] + T_ * g.uniform(-.05, .02); p_, n_ = K.hit(c_, o, .3); d = unit(T_ * 1. + n_ * .55 + g.normal(0, .12, 3)); w = unit(np.cross(d, n_)) * .012; L_ = g.uniform(.055, .095)
             two(np.array([p_ - n_ * .006 - w, p_ - n_ * .006 + w, p_ + d * L_ * .55 + w * .55, p_ + d * L_ * .55 - w * .55, p_ + d * L_]), np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]]), 'coat_', np.r_[.3, .3, .7, .7, 1.], f'l{i}{name}R', True)
-    for fr, rot_ in ((.22, .4), (.55, -.7)):      # little static sparks at the leg bands
-        c_ = lerp(Q[2], Q[3], fr); o = unit(V(Q[2][0], 0, Q[2][2] - .08) * 1.0 + V(rot_ * .6, .35, .3)); p_, n_ = K.hit(c_, o, .3); q = unit(np.cross(n_, V(0, 1, 0))); u_ = V(0, 1, 0)
-        for k2 in range(3):      # a few fine crackles flying off in different ways
-            d_ = unit(n_ * 1.3 + g.normal(0, .8, 3)); P_ = [p_]
-            for m in range(3): P_.append(P_[-1] + d_ * .022 + g.normal(0, .012, 3))
-            F.tube(np.array(P_), np.linspace(.0050, .0009, 4), 'bolt_', f'l{i}cR', seg=3, mirror=True, raw=True, cap=False)
-            f_ = [P_[1], P_[1] + unit(d_ + g.normal(0, .9, 3)) * .030]; f_.append(f_[1] + unit(d_ + g.normal(0, .9, 3)) * .022); F.tube(np.array(f_), np.array([.0034, .0022, .0007]), 'bolt_', f'l{i}cR', seg=3, mirror=True, raw=True, cap=False)
+    T_ = unit(Q[3] - Q[2]); o_ = V(Q[2][0], 0, Q[2][2] - .08); e1 = unit(o_ - T_ * (o_ @ T_)); e2 = np.cross(T_, e1)
+    for y_, ph0, span in ((.178, -1.5, 1.7), (.140, -.2, 1.8)):      # static: fine arcs that creep round the leg in its band, never away from it
+        fr = np.clip((Q[2][1] - y_) / (Q[2][1] - Q[3][1]), .16, .62); c_ = lerp(Q[2], Q[3], fr); P_, N_ = [], []
+        for m, ph in enumerate(np.linspace(ph0, ph0 + span, 9)):
+            p_, n_ = K.hit(c_ + T_ * (((-1) ** m) * .0075 + g.normal(0, .0035)), e1 * np.cos(ph) + e2 * np.sin(ph), .3); P_.append(p_); N_.append(n_)
+        P_, N_ = np.array(P_), np.array(N_); ends_ = np.sin(np.linspace(0, np.pi, 9)) ** .7
+        F.tube(P_ + N_ * .0022, .0026 * ends_ + .00005, 'bolt_', f'l{i}cR', seg=4, mirror=True, raw=True, cap=False)
+        F.tube(P_ + N_ * .0046, .0010 * ends_ + .00002, 'core_', f'l{i}cR', seg=3, mirror=True, raw=True, cap=False)
 # the hairs round the edge of the shield: many fine ones of uneven length, combed gently upward
 for t in np.linspace(0, 2 * np.pi, 231)[:-1]:
     if np.sin(t) < -.80: continue

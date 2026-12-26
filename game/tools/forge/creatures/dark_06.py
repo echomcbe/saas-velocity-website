@@ -296,7 +296,13 @@ TILT = np.radians(75); RC = V(0, .640, .468)   # THE CURVE: middle of the neck r
 WH = .84   # width of the head with its ears
 RN = V(0, np.cos(TILT), np.sin(TILT)); RGU, RGW = V(1, 0, 0), V(0, np.sin(TILT), -np.cos(TILT))
 def ring(th, r, n=0.): a = np.radians(th); return RC + (RGU * np.cos(a) + RGW * np.sin(a)) * r + RN * n
-LOCKS, TIPS, RINGS = [], [], []   # (path, side, face, half widths, colour column)
+LOCKS, TIPS, RINGS = [], [], []
+R2 = np.random.default_rng(77)
+def cut_last(cut):   # end the newest lock where it sinks below this height, drawn to a point there
+    C, side, F, w, col = LOCKS[-1]; n = len(C); low = [i for i in range(1, n) if C[i, 1] < cut <= C[i - 1, 1]]
+    if not low: return
+    i = low[0]; end = (i - 1 + (C[i - 1, 1] - cut) / (C[i - 1, 1] - C[i, 1])) / (n - 1); old = np.linspace(0, 1, n); new = np.linspace(0, end, n); at = lambda A: np.stack([np.interp(new, old, A[:, k]) for k in range(3)], 1)
+    LOCKS[-1] = (at(C), unit3(at(side)), unit3(at(F)), np.interp(new, old, w) * np.interp(new / end, [0, .68, .86, 1], [1, 1, .55, .04]), col)   # (path, side, face, half widths, colour column)
 def bez(P, n): P = np.array(P, float); t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * P[0] + 3 * t * (1 - t) ** 2 * P[1] + 3 * t * t * (1 - t) * P[2] + t ** 3 * P[3]
 def lock(C, face, w, col, prof=([0, .16, .40, .68, .86, 1], [.55, 1., .94, .55, .26, .015])):
     n = len(C); t = np.linspace(0, 1, n); T = unit3(np.gradient(C, axis=0)); F = np.tile(face, (n, 1)); F = unit3(F - T * (F * T).sum(1, keepdims=True)); side = np.cross(T, F)
@@ -320,7 +326,7 @@ for k_, (num, Lw, back) in enumerate(((26, .22, 0.), (24, .40, .08), (20, .55, .
         C = np.array([ring(180 - b_, .42 * WH + q * L, z_) for b_, q, z_ in zip(bb, t_, zz)])
         low_ = np.clip((.66 - C[:, 1]) / .24, 0, 1) * np.clip((np.abs(C[:, 0]) - .20) / .20, 0, 1); C = C - V(0, 0, .04) * (low_ * t_ ** 2)[:, None]; C[:, 1] = np.where(C[:, 1] < .27, .27 - (.27 - C[:, 1]) * .5, C[:, 1])
         if k_ == 2: C = C + V(0, .045, -.22) * (np.clip((C[:, 1] - .80) / .30, 0, 1) * t_ ** 3 * R1.uniform(.3, 1.4))[:, None]
-        lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01])); RINGS.append(len(LOCKS) - 1)
+        lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01])); RINGS.append(len(LOCKS) - 1); cut_last(R2.uniform(.31, .44))
         if k_ == 2 and f_ > .9: TIPS.append((C, RN, 180 - bb[-1], .42 * WH + L, zz[-1]))
 for j in range(11):   # short black locks behind the crown: no daylight between head and ring
     a0 = 30 + 12 * j + R1.uniform(-3, 3); L = .17 * WH * R1.uniform(.9, 1.1); t_ = np.linspace(0, 1, 13); bb = a0 + 33 * t_
@@ -341,13 +347,13 @@ for x, l in ((0, .24), (.04, .17), (-.04, .18)):   # the last wisp on the tail
     p = V(x, .34, -.84); lock(bez([p + V(0, -.02, .08), p + V(x, .03, -.03), p + V(x * 2.2, .02, -l * .65), p + V(x * .5 - .05, .07, -l)], 10), V(0, 1, .2), .030, 1)
 # lightning deep between the middle and the outer ring
 BOLTS = []
-zb = lambda r: .03 - .10 * WH - .60 * .40 * WH * np.clip((r - .42 * WH) / (.40 * WH), 0, 1) ** 2 - .025
-for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (36, .650)), .0130), (((118, .440), (104, .495), (108, .540), (92, .580), (94, .625), (82, .665)), .0115),
-                 (((172, .450), (158, .490), (162, .530), (146, .570), (144, .620), (132, .655)), .0125)):
+zb = lambda r: .030 - .075 * np.clip((r - .48) / .20, 0, 1)   # in front of the locks, seen from the front too
+for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (36, .650)), .0260), (((118, .440), (104, .495), (108, .540), (92, .580), (94, .625), (82, .665)), .0230),
+                 (((172, .450), (158, .490), (162, .530), (146, .570), (144, .620), (132, .655)), .0250)):
     p = []
     for i in range(len(path) - 1):
-        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], q[1] + .08, zb(q[1] + .08)))
-    BOLTS.append((np.array(p + [ring(path[-1][0], path[-1][1] + .08, zb(path[-1][1] + .08))]), w0))
+        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], (q[1] + .08) * .84, zb(q[1] + .08)))
+    BOLTS.append((np.array(p + [ring(path[-1][0], (path[-1][1] + .08) * .84, zb(path[-1][1] + .08))]), w0))
 BT_ = cKDTree(np.vstack([b_[0] for b_ in BOLTS]))
 for k, (C, side, F, w, col) in enumerate(LOCKS):
     lit_ = BT_.query(C[len(C) // 2])[0] < .075
@@ -384,7 +390,7 @@ def mane_part(bn, bi, one, S, Z=1024):
 def bolt_part(bn, bi, one, S):
     vv, nn, uv, ff = [], [], [], []; o = 0
     for p, w0 in BOLTS:
-        n = len(p); T = unit3(np.gradient(p, axis=0)); s_ = unit3(np.cross(T, np.tile(RN, (n, 1)))); wd = w0 * (1 - .8 * np.linspace(0, 1, n))
+        n = len(p); T = unit3(np.gradient(p, axis=0)); s_ = unit3(np.cross(T, np.tile(RN, (n, 1)))); wd = w0 * (1 - .8 * np.linspace(0, 1, n)) * np.minimum(1, .12 + np.linspace(0, 1, n) * 3.5)
         vv.append(np.stack([p - s_ * wd[:, None], p + RN * (wd * .5)[:, None], p + s_ * wd[:, None]], 1).reshape(-1, 3)); nn.append(np.tile(RN, (3 * n, 1))); uv.append(np.tile((.5, .5), (3 * n, 1)))
         ff.append(np.array([z for i in range(n - 1) for j in (0, 1) for a in [3 * i + j] for z in ([a, a + 1, a + 3], [a + 1, a + 4, a + 3])]) + o); o += 3 * n
     v = np.vstack(vv); c = np.ones((4, 4, 3)) * hexc('#d9ccff'); return dict(name='bolt', v=v, n=np.vstack(nn), uv=np.vstack(uv), f=np.vstack(ff), w=bodyw(v, bn, bi), color=dk.img_(c), emit=dk.img_(c * .8), rough=1., double=True)
@@ -459,6 +465,19 @@ for sg in (1, -1):   # cheek and jaw tufts, already drawn round with the storm
         y_, z_ = R1.uniform(-.19, -.02), R1.uniform(-.05, .08)
         p0, n = K.hit(h(0, y_, z_), V(sg, -.1, 0), .6); th0 = float(np.degrees(np.arctan2((p0 - RC) @ RGW, p0[0]))); e_ = ring(th0 - R1.uniform(20, 46), R1.uniform(.39, .45), R1.uniform(-.14, -.08))
         stroke([p0 - n * .014, p0 + n * .050 + V(0, 0, -.05), lerp(p0, e_, .66) + n * .045, e_], (.021 if k % 3 == 0 else .013) * J(.25), unit(RN + n * .4), ['head', 'head', 'neck', 'chest'], False, prof=([0, .18, .5, 1], [.75, 1., .62, .02]), cross=0., kind=int(R1.integers(4)), m=11, nc=3); (HR if k % 2 else HA).extend(ST[-1:]); del ST[-1:]
+def swept(p):   # the way of the whirl at this point, seen from the front
+    th = np.arctan2((p - RC) @ RGW, p[0]); return V(np.sin(th), 0, 0) - RGW * np.cos(th)
+for sg in (1, -1):
+    for k in range(7):   # 14 tufts, on the edge only, never on the face
+        y_ = lerp(-.195, -.005, (k + R2.uniform(.2, .8)) / 7); p0, n = K.hit(h(0, y_, R2.uniform(-.02, .03)), V(sg, 0, 0), .6); out = unit(n * V(1, 1, 0)); t_ = swept(p0); L = R2.uniform(.125, .180)
+        for q in range(4):
+            d = V(*R2.uniform(-1, 1, 3)) * .012; l = L * (1. if q == 0 else R2.uniform(.55, .85))
+            stroke([p0 - n * .016 + d, p0 + out * l * .45 + t_ * l * .15 + d, p0 + out * l * .72 + t_ * l * .55 + V(0, 0, -.25 * l) + d * 1.6, p0 + out * l * .78 + t_ * l * 1.0 + V(0, 0, -.6 * l) + d * 2], .019 if q == 0 else .012, unit(V(0, .2, 1) + out * .3), 'head', False,
+                   prof=([0, .2, .55, 1], [.8, 1., .6, .02]), cross=0., kind=int(R2.integers(4)), m=8, nc=2); HR.extend(ST[-1:]); del ST[-1:]
+for k in range(26):   # the crown line
+    x_ = lerp(-.12, .12, (k + R2.uniform(.1, .9)) / 26); p0, n = K.hit(h(x_, .02, R2.uniform(-.04, .01)), V(0, 1, 0), .6); l = R2.uniform(.040, .095); t_ = swept(p0)
+    stroke([p0 - n * .010, p0 + n * l * .6 + t_ * l * .15, p0 + n * l * .85 + t_ * l * .55 + V(0, 0, -.3 * l), p0 + n * l * .9 + t_ * l * .9 + V(0, 0, -.6 * l)], .012 * R2.uniform(.8, 1.2), V(0, .25, 1), 'head', False,
+           prof=([0, .2, .55, 1], [.9, 1., .55, .02]), cross=0., kind=int(R2.integers(4)), m=6, nc=2); HA.extend(ST[-1:]); del ST[-1:]
 def ruff_part(bn, bi, one, S, Z=512):
     na, nq = 37, 6; v = np.array([neck_at(360. * i / (na - 1), q) for q in np.linspace(0, 1, nq) for i in range(na)])
     f = np.array([z for r in range(nq - 1) for i in range(na - 1) for o in [r * na + i] for z in ([o, o + 1, o + na], [o + 1, o + na + 1, o + na])])
@@ -508,6 +527,6 @@ def matt(path):
     j = json.dumps(j).encode(); j += b' ' * (-len(j) % 4); r = d[20 + l:]; open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20 + len(j) + len(r)) + struct.pack('<II', len(j), 0x4E4F534A) + j + r)
 import struct, json
 if __name__ == '__main__':
-    K.save(res=.0060, tris=15600); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['mane', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
+    K.save(res=.0060, tris=14900); import json; p_ = sys.argv[1] + '.json'; J_ = json.load(open(p_)); J_['whole'] = ['mane', 'storm']; J_['lid'] = '#262040'; json.dump(J_, open(p_, 'w'))
     matt(sys.argv[1])
     if os.environ.get('GREY'): greyed(sys.argv[1])

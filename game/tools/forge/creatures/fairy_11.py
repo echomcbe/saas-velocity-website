@@ -44,6 +44,10 @@ def q_spine(P):
     q = P - HC; face = np.sqrt((q[:, 0] / .168) ** 2 + ((q[:, 1] + .040) / .148) ** 2) - 1.
     face = np.where((q[:, 2] > -.015), face, .5); out = np.maximum(face * -.15, 0) + np.minimum(-face * .15, 0)
     return np.where((np.linalg.norm(q, axis=1) < .275) & ((q[:, 1] > .0) | (q[:, 2] < -.075)), out, 1.)
+def level_mouth(P, z):
+    """Distance to a short straight mouth that lies level in the hero picture, whatever the tilt of the head."""
+    PB_ = lambda n: (n, b.bones[b.names[n]][2]); t, M = world(K, [PB_(n) for n in ('hips', 'spine', 'chest', 'neck', 'head')], V(0, 0, 0)); d = (P - MO[0]) @ M.T; a = D(28)
+    u = d[:, 0] * np.cos(a) - d[:, 2] * np.sin(a); return np.where(z > .17, np.hypot(d[:, 1], np.maximum(np.abs(u) - .021, 0)), 1.)
 def coat(A, N, q, P):
     n = len(A); w = noise3(P, 6., 3) - .5; f1 = noise3(P * V(1, .5, 1), 30., 2) - .5; y = A[:, 1]
     if GREY:
@@ -63,7 +67,9 @@ def coat(A, N, q, P):
     fc = mix(hc, cream, mask)
     near = eyed(np.c_[np.abs(P[:, 0]), P[:, 1:]]); ring = np.exp(-((near - 1.22) / .24) ** 2); fc = mix(fc, hexc('#7e5a3c'), ring * .60 * smooth(.050, -.020, yy)); fc = mix(fc, hexc('#c8a47a'), np.exp(-((ax / .085) ** 2 + ((yy - .040) / .055) ** 2)) * smooth(.06, .11, z) * .75)
     ns = smooth(1.15, .90, np.linalg.norm((np.c_[ax, yy, z] - V(0, -.034, .318)) / V(.035, .030, .030), axis=1)); fc = mix(fc, hexc('#3a1c22'), ns)
-    mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1] + .007 * smooth(.010, .032, P[:, 0]) + LEVEL * smooth(.008, .030, np.abs(P[:, 0])), P[:, 2]])[0]; fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
+    mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1] + .007 * smooth(.010, .032, P[:, 0]) + LEVEL * smooth(.008, .030, np.abs(P[:, 0])), P[:, 2]])[0]
+    if LEVEL: mt = level_mouth(P, z)
+    fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
     fc = fc * (1 + .07 * f1)[:, None]
     c = mix(c, fc, hd)
     ear = smooth(.110, .082, np.linalg.norm(A - EC, axis=1)) * (yy > .11); c = mix(c, ramp(['#7a4628', '#a86a3a', '#d8a070'], (yy - .12) / .12), ear); inn = ear * smooth(.052, .034, np.linalg.norm((A - EC) @ ER * V(1, .9, 0), axis=1)) * (N[:, 2] > 0); c = mix(c, hexc('#e89a8a'), inn * .85)

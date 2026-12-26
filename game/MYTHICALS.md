@@ -1,4 +1,4 @@
-# The mythical beings: Aeonyx, Kairoth, Vastaryn, Twelvane
+# The mythical beings: Aeonyx, Kairoth, Vastaryn, Twelvane, Solvesper, Revenyr
 
 This page is binding for everyone, in every session. It wins over every older text about Aeonyx and about how the rings began (ARCHITECTURE.md, DESIGN.md, STORY.md, data/world.json).
 
@@ -80,17 +80,40 @@ Emmet is no longer "the last Ringbearer" but the man who carried the bag before 
 - Place: a storm wave that has been about to break for a thousand years, with gulls hanging in the air and drops you can walk between.
 - It lets nobody win it who hurries.
 
-## VASTARYN, the Far and the Near (space)
+## THREE NEW BODIES (26 December, the person, about the sheet with the sky whale, the horizon dragon and the far wolf)
 
-**A creature for whom there is no distance.** 24 December, 03:05, the person: "I also don't care for vasterynes body is so weird I don't like it scrap the design and redesign it". So the old form is gone: no openings that belong to the body, no neck, limb or tail that goes in and comes out elsewhere, no part in another size, no four eyes.
+> "I want all three of those creatures"
 
-NEW, binding: ONE whole, strong, beautiful animal that you understand in half a second, with a noble face and two clear eyes; the wonder of space lies ON it. Measure: Pyraxis. Three directions are being drawn (session creatures-a), the person chooses: 1. the sky leviathan (whale and manta, islands circle over its back), 2. the horizon dragon (two great wings, inside each a true view into another land), 3. the far wolf (mane that becomes evening sky, shards of crystal that show other places).
-His POWERS and his story stay (distance, folding the arena, gates in the air through which he strikes or steps); a gate is something he opens in a fight, never a part of his body.
-- Small moons may circle its horns, three at most. They are its toys, not its limbs.
-- Distance is wrong near it: it looks the same size however far you walk. A step towards it can put you behind it.
-- In the fight: up becomes down for a while; it folds the arena so that you are suddenly beside it; its claw strikes out of an opening behind you (the rim shows a second before); at last a dark point pulls everything in.
+So the mythical beings are SIX: Aeonyx, Kairoth, Twelvane, and these three. The drafts `vastaryn_three.jpg` hang beside every later sheet. Order of work: whale, dragon, wolf, one finished before the next starts. Measure: Pyraxis. All: two clear noble eyes, no human brow or lips, no crown that is put on, nothing beside the body that is not explained by it. Each needs a movement nobody else has, and it must be good to look at from below, because the player is small.
+
+## VASTARYN, the Far and the Near (space): the sky whale
+
+**A whale as large as a village that carries its own sky.** Body of a whale, wings of a manta, islands with trees and waterfalls circle over its back: they are the places it liked and took along. 60 m from wing tip to wing tip.
+- To better than the draft: skin with folds, scars and growth like coast rock, not smooth plastic; grooves under the jaw clean; the eye small for the body, deep, very old and kind; the islands belong to him (roots hang down to his back, the water falls on it and runs off along the grooves); wings with an evening sky on the underside.
+- His POWERS and story stay (distance, folding the arena, gates in the air through which he strikes or steps); a gate is something he opens in a fight, never a part of his body.
+- Distance is wrong near him: he looks the same size however far you walk. A step towards him can put you behind him.
+- In the fight: you begin on the ground, then he takes the ground away: his back is the arena, the islands are cover and stepping stones. Up becomes down for a while; his wing strikes out of a gate behind you (the rim shows a second before); at last a dark point pulls everything in.
 - Place: above the highest floating island stones lead upwards until the sky is black at noon.
-- It never attacks first. It measures you.
+- He never attacks first. He measures you. Later he can carry you: the largest ride of the game.
+
+## SOLVESPER, the Line Between (day and night): the horizon dragon (id `myth_day`)
+
+**Where it folds its left wing, the sun rises; where it folds its right wing, night falls.** A white dragon with two great wings; the skin of one is a land at sunrise, of the other the sea at night, true moving views with depth, not pictures. Light and dark are not enemies: it is the one who keeps them apart and lets them meet, twice a day.
+- To better than the draft: the head. Longer, sharper, closed mouth, brow and horns in one line, eyes deep and stern; hide with opal scales that take the colour of the wing they lie under; neck and breast much stronger; the tail tip a brush of dusk.
+- Power: the hour of the day. While it is there, the hour in the whole land follows its wings.
+- In the fight: DAY half, everything lies open, its light burns: stay in the shadow it throws itself; NIGHT half, you see only what glows, and your own creature's light is what it hunts. It turns the hour ever faster, at last both at once: a line runs across the arena, on one side noon, on the other midnight, and the line moves.
+- Place: a high bridge of rock between the land of the light class and the land of the dark class where it is always both: morning on one side, stars on the other. A long sightline from both lands.
+- Known: nobody has seen it cross noon. Never learned: which wing it was born with.
+
+## REVENYR, the Night Nobody Wrote Down (memory): the far wolf (id `myth_memory`)
+
+**It remembers everything the world has forgotten.** A white wolf, tall as a house; the mane streams into an evening sky; crystals grow out of its brow (grown, uneven, broken once, part of the skull: no crown), and shards of the same crystal drift round it. In every shard you see a moment that really was.
+- To better than the draft: face of a real wolf's nobility, longer muzzle, small nose, no human brow, fine painted fur on the face, long fur in calm locks instead of blades; eyes pale gold with one point of light; dark legs as if it had walked through the night.
+- Power: memory. It is the reason that the same night is missing in every chronicle: it took that night away, so that nobody would look for a child.
+- In the fight: it fights with what it remembers of YOU: the ghosts of earlier bosses you beat, your own favourite blow, the place where you once fell. The shards show for a second what is coming. Break the right shard and it forgets that blow.
+- The gift: whoever wins its trust may look into the last shard. It shows a man with a hammer and his left arm full: your father, that night, for eight seconds, without a word.
+- Place: a snow-covered pass of old standing stones where footprints appear that nobody makes; yours from last time are among them.
+- It runs away twice before it stays. You follow footprints, not a marker.
 
 ## TWELVANE, the Keeper of the Twelve (nature, the balance of all powers)
 

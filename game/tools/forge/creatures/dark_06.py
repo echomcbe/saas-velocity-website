@@ -297,11 +297,11 @@ WH = .84   # width of the head with its ears
 RN = V(0, np.cos(TILT), np.sin(TILT)); RGU, RGW = V(1, 0, 0), V(0, np.sin(TILT), -np.cos(TILT))
 def ring(th, r, n=0.): a = np.radians(th); return RC + (RGU * np.cos(a) + RGW * np.sin(a)) * r + RN * n
 LOCKS, TIPS, RINGS = [], [], []
-R2 = np.random.default_rng(77)
+R2 = np.random.default_rng(77); UNCUT, BOLTS0 = {}, []
 def cut_last(cut):   # end the newest lock where it sinks below this height, drawn to a point there
     C, side, F, w, col = LOCKS[-1]; n = len(C); low = [i for i in range(1, n) if C[i, 1] < cut <= C[i - 1, 1]]
     if not low: return
-    i = low[0]; end = (i - 1 + (C[i - 1, 1] - cut) / (C[i - 1, 1] - C[i, 1])) / (n - 1); old = np.linspace(0, 1, n); new = np.linspace(0, end, n); at = lambda A: np.stack([np.interp(new, old, A[:, k]) for k in range(3)], 1)
+    UNCUT[len(LOCKS) - 1] = LOCKS[-1]; i = low[0]; end = (i - 1 + (C[i - 1, 1] - cut) / (C[i - 1, 1] - C[i, 1])) / (n - 1); old = np.linspace(0, 1, n); new = np.linspace(0, end, n); at = lambda A: np.stack([np.interp(new, old, A[:, k]) for k in range(3)], 1)
     LOCKS[-1] = (at(C), unit3(at(side)), unit3(at(F)), np.interp(new, old, w) * np.interp(new / end, [0, .68, .86, 1], [1, 1, .55, .04]), col)   # (path, side, face, half widths, colour column)
 def bez(P, n): P = np.array(P, float); t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * P[0] + 3 * t * (1 - t) ** 2 * P[1] + 3 * t * t * (1 - t) * P[2] + t ** 3 * P[3]
 def lock(C, face, w, col, prof=([0, .16, .40, .68, .86, 1], [.55, 1., .94, .55, .26, .015])):
@@ -326,7 +326,7 @@ for k_, (num, Lw, back) in enumerate(((26, .22, 0.), (24, .40, .08), (20, .55, .
         C = np.array([ring(180 - b_, .42 * WH + q * L, z_) for b_, q, z_ in zip(bb, t_, zz)])
         low_ = np.clip((.66 - C[:, 1]) / .24, 0, 1) * np.clip((np.abs(C[:, 0]) - .20) / .20, 0, 1); C = C - V(0, 0, .04) * (low_ * t_ ** 2)[:, None]; C[:, 1] = np.where(C[:, 1] < .27, .27 - (.27 - C[:, 1]) * .5, C[:, 1])
         if k_ == 2: C = C + V(0, .045, -.22) * (np.clip((C[:, 1] - .80) / .30, 0, 1) * t_ ** 3 * R1.uniform(.3, 1.4))[:, None]
-        lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01])); RINGS.append(len(LOCKS) - 1); cut_last(R2.uniform(.31, .44))
+        lock(C, RN, .085 * WH, k_, ([0, .33, .62, .84, 1], [.72, 1., .66, .34, .01])); RINGS.append(len(LOCKS) - 1); cut_last(R2.uniform(.29, .40))
         if k_ == 2 and f_ > .9: TIPS.append((C, RN, 180 - bb[-1], .42 * WH + L, zz[-1]))
 for j in range(11):   # short black locks behind the crown: no daylight between head and ring
     a0 = 30 + 12 * j + R1.uniform(-3, 3); L = .17 * WH * R1.uniform(.9, 1.1); t_ = np.linspace(0, 1, 13); bb = a0 + 33 * t_
@@ -352,12 +352,13 @@ for path, w0 in ((((78, .430), (66, .485), (70, .520), (52, .565), (50, .615), (
                  (((172, .450), (158, .490), (162, .530), (146, .570), (144, .620), (132, .655)), .0250)):
     p = []
     for i in range(len(path) - 1):
-        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], (q[1] + .08) * .84, zb(q[1] + .08)))
+        for t in np.linspace(0, 1, 4)[:-1]: q = lerp(V(*path[i], 0), V(*path[i + 1], 0), t) + (R1.uniform(-1, 1, 3) * V(3., .012, 0) if t else 0); p.append(ring(q[0], (q[1] + .08) * .84, zb(q[1] + .08))); BOLTS0.append(ring(q[0], q[1] + .08, -.10 * WH - .60 * .40 * WH * np.clip((q[1] + .08 - .42 * WH) / (.40 * WH), 0, 1) ** 2 + .005))
     BOLTS.append((np.array(p + [ring(path[-1][0], (path[-1][1] + .08) * .84, zb(path[-1][1] + .08))]), w0))
-BT_ = cKDTree(np.vstack([b_[0] for b_ in BOLTS]))
+BT_ = cKDTree(np.array(BOLTS0))
 for k, (C, side, F, w, col) in enumerate(LOCKS):
+    C, side, F, w, col = UNCUT.get(k, (C, side, F, w, col))
     lit_ = BT_.query(C[len(C) // 2])[0] < .075
-    if lit_ and col > 0: LOCKS[k] = (C, side, F, w, 3)
+    if lit_ and col > 0: LOCKS[k] = LOCKS[k][:4] + (3,)
     strands(C, side, F, w, (2, 3, 4, 4)[col] if len(C) != 13 else 1, HA if col < 2 else HR, 'chest' if C[0, 2] > -.04 else 'spine' if C[0, 2] > -.24 else 'hips', wd=(.0075, .0085, .0095, .0085)[col])
 print('locks', len(LOCKS))
 TIPS = [t for t in TIPS if t[0][-1][1] > .60]

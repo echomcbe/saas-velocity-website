@@ -63,6 +63,9 @@ Plastic comes from flat two-tone colour, a hard outline, one hard white dot, and
 - In the game the iris lies below the wet surface and moves in small darts by itself; nothing to do for you.
 - Test: look at the face picture at full size and cover everything but one eye. Does it look back at you? If it could be a button or a sticker, it fails.
 
+## Fur (24 December, every furry creature)
+- **No blades on the face** (forehead, cheeks, muzzle, round the eyes, crown up to the ears): in the game and close up they stand up like paper flakes and the head looks scaly. The face is smooth skin with fine short fur only PAINTED in the direction it grows, in soft light. Real blades begin behind the cheeks and under the chin, very short and lying flat, then slowly longer down the neck, with no visible border line.
+
 ## What stays
 - The fire dragon Pyraxis, the moon wolf Nocthael, the sphinx cat Nefelyx, the cobra Najasmine, the sea serpent Plesiora, the potion scorpion Scorvial and the octopus oracle Octoracle have the right kind of beauty: look at their pictures in work/final before you start. They get a power touch too (see the power test), without losing their look.
 - Magical is not messy: one big idea, clear face, calm areas, a readable shape. The person also once said "way too crazy". It should feel like the most loved legendary creatures in creature games: bold, simple to recognise, full of wonder. Never a copy of an existing one.

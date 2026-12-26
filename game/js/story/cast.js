@@ -34,7 +34,7 @@ export class Cast {
     const n = this.data(id); if (!n) return null; const S = this.S, own = this.step[id]; let at, off = null, doing = null, why = 'usual';
     if (own) { [at, ...off] = own; if (!off.length) off = null; why = 'quest'; } else if (this.sent?.id === id) return { pos: this.sent.pos, doing: null, why: 'sent' };
     else { const m = (n.moves || []).find((q) => check(S, q.when)); if (m && !(n.after && +S.flags.act >= 4)) { at = m.at; why = 'moved'; } else if (n.day?.length) { const h = this.g.world.hour ?? 12, day = (n.after && +S.flags.act >= 4 && n.after) || n.day; let best = day[day.length - 1]; for (const d of day) if (d.hour <= h) best = d; at = best.place || n.at; doing = best.doing || null; off = best.spot || (at === n.at ? n.spot : null); why = 'day'; } else at = n.at; if (at === n.at && !off) off = n.spot; if (Array.isArray(at)) { [at, ...off] = at; } }
-    if (at === 'indoors') { if (!S.wants(id)) return null; at = n.at; off = n.spot; doing = null; } if (!at || at === 'nowhere') return null; const p = S.places.at(at); if (!p) return null; const key = `${at}|${off ? off.join() : ''}`; let q = (this.memo ||= new Map()).get(key + id); if (!q || q.base !== p) { let x = p.x + (off?.[0] || 0), z = p.z + (off?.[1] || 0); if (!off || why === 'moved') { let k = 0; for (const c of id) k = (k * 31 + c.charCodeAt(0)) % 997; x += Math.cos(k) * 2.4; z += Math.sin(k) * 2.4; } const v = new THREE.Vector3(x, p.y, z); v.hint = p.hint; if (!S.places.flat) S.places.free(v, 0.6); else S.places.floor(v); q = { base: p, pos: v, at }; this.memo.set(key + id, q); }
+    if (at === 'indoors') { if (!S.wants(id) && !S.scenes?.speakers?.has(id)) return null; at = n.at; off = n.spot; doing = null; } if (!at || at === 'nowhere') return null; const p = S.places.at(at); if (!p) return null; const key = `${at}|${off ? off.join() : ''}`; let q = (this.memo ||= new Map()).get(key + id); if (!q || q.base !== p) { let x = p.x + (off?.[0] || 0), z = p.z + (off?.[1] || 0); if (!off || why === 'moved') { let k = 0; for (const c of id) k = (k * 31 + c.charCodeAt(0)) % 997; x += Math.cos(k) * 2.4; z += Math.sin(k) * 2.4; } const v = new THREE.Vector3(x, p.y, z); v.hint = p.hint; if (!S.places.flat) S.places.free(v, 0.6); else S.places.floor(v); q = { base: p, pos: v, at }; this.memo.set(key + id, q); }
     return { pos: q.pos, at: q.at, doing, why };
   }
   where(id) { const l = this.live.get(id); return l ? l.pos : this.placeOf(id)?.pos || null; }
@@ -48,7 +48,9 @@ export class Cast {
   }
   tend(id, me) {
     const w = this.placeOf(id), n = this.live.get(id), d = w ? w.pos.distanceTo(me) : 1e9; if (!n) { if (d < NEAR && !this.pending.has(id)) this.bring(id, w); return; }
-    if (n.busy) return; const dn = n.pos.distanceTo(me); if (!w || (d > FAR && dn > FAR) || (dn > FAR)) { if (dn > 24 || !w) this.drop(id); return; }
+    if (n.busy) return; const dn = n.pos.distanceTo(me); if (!w && dn < 24 && !((n.leaves ??= 24) <= 0)) { // nobody dissolves before your eyes: they walk off first
+      if (n.leaves === 24) { const x = n.pos.x - me.x, z = n.pos.z - me.z, l = Math.hypot(x, z) || 1, p = new THREE.Vector3(n.pos.x + x / l * 30, n.pos.y, n.pos.z + z / l * 30); p.y = this.g.world.groundAt?.(p.x, p.y + 2, p.z) ?? p.y; this.S.places.free?.(p, 0.6); this.go(n, p, false); } n.leaves -= 0.4; return; }
+    if (w) n.leaves = undefined; if (!w || (d > FAR && dn > FAR) || (dn > FAR)) { if (dn > 24 || !w) this.drop(id); return; }
     const gap = Math.hypot(w.pos.x - n.pos.x, w.pos.z - n.pos.z); if (gap > 1.6) { if (dn > 45 || gap > 90) { this.put(n, w.pos); } else if (!n.goal || n.goal !== w.pos) this.go(n, w.pos, w.why !== 'day'); } else if (w.doing !== undefined && this.doingOf(n) !== w.doing && !n.goal) this.setDoing(n, w.doing);
   }
   async bring(id, w) {

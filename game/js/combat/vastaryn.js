@@ -31,7 +31,7 @@ export class Boss extends BossFight {
   makePhases() { return [{ name: 'It Measures', at: 1 }, { name: 'Up Is Down', at: 0.68 }, { name: 'The Small Dark Point', at: 0.36 }]; }
   loom() { this.act.radius = this.C.girth(this.c); this.tip = this.C.front(this.c); }
   border() {}
-  tell(key, text, kind = 'warn', cls = 'magic') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.toast?.(text, { kind, icon: cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
+  tell(key, text, kind = 'warn', cls = 'magic') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.hint?.('vastaryn', key, text, { cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
   hand(cls) { return { ...this.act, cls, hits: new Set() }; }
   get on() { return !this.off && this.state === 'fight'; }
   get still() { return !!this.g.settings?.v.reducedMotion; }

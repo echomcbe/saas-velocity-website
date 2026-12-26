@@ -107,7 +107,7 @@ export function makeFields(r, land) {
 const IDS_BLOOM = Y.REGION_LIST.findIndex((q) => q.id === 'bloomvale'), IDS_MOOR = Y.REGION_LIST.findIndex((q) => q.id === 'duskmoor');
 export const TERRAIN_GLSL = RELIEF_GLSL + /* glsl */`
 uniform mediump sampler2DArray uTex;
-uniform vec4 uLay[17],uPar[17],uExt[17],uCli[17]; uniform vec4 uPathC[17]; uniform vec3 uSandC[17],uCanC[17],uFlo[34]; uniform vec4 uIce,uCrater; uniform vec3 uSkyL; uniform float uTreeD;
+uniform vec4 uLay[17],uPar[17],uExt[17],uCli[17]; uniform vec4 uPathC[17]; uniform vec3 uSandC[17],uCanC[17],uFlo[34]; uniform vec4 uIce,uCrater; uniform vec3 uSkyL; uniform float uNoGrain; uniform float uTreeD;
 float gRough,gAO,gSun,gK; vec3 gEmis,gN;
 vec2 turn(vec2 n){ return vec2(n.x*.82+n.y*.57,n.y*.82-n.x*.57); }
 /* a ground picture in two sizes, turned against each other and mixed in patches, so that no square is seen twice */
@@ -182,7 +182,15 @@ vec4 terrain(vec3 P,float dist){
       up+=on*smoothstep(tq,tq+.10,fq)*smoothstep(1.,.95,fq); un+=on*(smoothstep(.17,.0,fq)+.6*smoothstep(tq-.12,tq-.02,fq)*smoothstep(tq+.05,tq-.02,fq)); float jk=texture2D(uNoise,xz*(k==0?.034:.083)+fl*.29).g; un+=on*.7*Q.w*smoothstep(.026,.005,abs(jk-.5))*smoothstep(.10,.03,wq); }
     up=min(up,1.); un=min(un,1.); ledge=up; rc*=1.-.62*un; rc*=1.+.75*up; rc=mix(rc,mix(rc,cA*(.45+1.1*dA.r),.85),up*green*smoothstep(.95,.5,st)*smoothstep(.30,.62,b.g*.45+c.b*.30+dA.g*.25+.06)); gAO*=1.-.45*un*rm; float ws=Q.z*smoothstep(.54,.40,flu)*rm; rc*=1.-.30*ws;
     rc=mix(rc,rc*vec3(.78,.95,.66),c1.r*.6*smoothstep(.75,.45,st));
-    col=mix(col,rc,rm); gRough=mix(gRough,mix(.84,.30,ws),rm); vec2 rn=r.ba*2.-1.; vec3 t1=vec3(rn.x,-rn.y,0.),t2=vec3(0.,-rn.y,rn.x); T=mix(T,mix(t1,t2,sx)*1.25+vec3(0.,1.3*up-.75*un,0.),rm); g=mix(g,r,rm); }
+    col=mix(col,rc,rm);
+    #if DETAIL>0
+    // near rock has grain: beds, cracks, lichen and its own fine normal, all from the rock pattern and the noise, gone beyond 9 m
+    float nk=rm*smoothstep(9.,3.,dist)*(1.-uNoGrain); if(nk>.01){ vec4 n1=mix(texture(uTex,vec3(u1*7.3+.17,L.z)),texture(uTex,vec3(u2*7.3+.41,L.z)),sx),n2=mix(texture(uTex,vec3(u1*27.+.6,L.z)),texture(uTex,vec3(u2*27.+.2,L.z)),sx); vec2 h=mix(vec2(P.x,P.y),vec2(P.z,P.y),sx); float wob=texture2D(uNoise,h*.07).g;
+      float crack=smoothstep(.028,.004,abs(texture2D(uNoise,h*vec2(.11,.19)+wob*.35+(n2.r-.5)*.012).r-.5)),bed=smoothstep(.09,.0,abs(fract(h.y*1.6+wob*3.+n1.r*.7)-.5))*smoothstep(.35,.6,texture2D(uNoise,h*.13+.71).g); float lich=smoothstep(.60,.70,texture2D(uNoise,h*.31+.53).b*.65+n2.g*.35);
+      col*=1.+nk*((n1.r-.5)*.75+(n2.r-.5)*.55-.5*crack-.3*bed); col=mix(col,vec3(.40,.44,.22)*(.55+1.1*n2.r),lich*.5*nk); vec2 n3=n1.ba*2.-1.+(n2.ba*2.-1.)*.6; T+=mix(vec3(n3.x,-n3.y,0.),vec3(0.,-n3.y,n3.x),sx)*nk; T.y-=(crack+bed*.6)*nk*.8; }
+    col*=1.-.30*(1.-uNoGrain)*smoothstep(.02,.45,rm)*smoothstep(.98,.55,rm)*smoothstep(40.,6.,dist); // a soft dark line where rock meets grass
+    #endif
+    gRough=mix(gRough,mix(.84,.30,ws),rm); vec2 rn=r.ba*2.-1.; vec3 t1=vec3(rn.x,-rn.y,0.),t2=vec3(0.,-rn.y,rn.x); T=mix(T,mix(t1,t2,sx)*1.25+vec3(0.,1.3*up-.75*un,0.),rm); g=mix(g,r,rm); }
   // the rock round the Skylight looks like the cave below it
   { float sk=smoothstep(uSkyL.z*2.1,uSkyL.z*1.25,length(P.xz-uSkyL.xy)+(b.r-.5)*30.)*smoothstep(125.,85.,P.y); col=mix(col,mix(vec3(.17,.15,.215),vec3(.26,.22,.27),c.r)*(.35+1.35*g.r),sk*.9); }
   // roads: two worn tracks, a higher middle where grass comes back, an edge eaten by tufts, dust on the verge
@@ -220,7 +228,7 @@ export class TerrainMesh {
     const R = Y.REGION_LIST.map((r) => LOOK[r.id]), col = (h) => new THREE.Color(h), v4 = (f) => ({ value: R.map((q, i) => new THREE.Vector4(...f(q, IDS[i]))) }), ice = Y.LAKES.find((l) => l.kind === 'ice');
     this.uH = { value: 0 }; const cv = land.cave;
     this.steps = Array.from({ length: 16 }, () => new THREE.Vector4(0, -9999, 0, 0)); this.stepN = 0;
-    this.uniforms = { uStep: { value: this.steps }, uGrid: { value: n }, uLodK: { value: this.k }, uCamH: this.uH, uLand: { value: land.tLand }, uRelR: { value: land.tRelR }, uTex: { value: tex }, uTreeD: { value: quality.treeDist || 600 }, uCaveT: { value: land.tCave }, uCaveB: { value: new THREE.Vector4(cv.x, cv.z, cv.cell, cv.n) }, uCrater: { value: new THREE.Vector4(Y.CRATER.x, Y.CRATER.z, Y.CRATER.r, Y.CRATER.lava) }, uSkyL: { value: new THREE.Vector3(Y.SKYLIGHT.x, Y.SKYLIGHT.z, Y.SKYLIGHT.r) }, uIce: { value: new THREE.Vector4(ice.x, ice.z, ice.rx, ice.rz) },
+    this.uniforms = { uStep: { value: this.steps }, uGrid: { value: n }, uLodK: { value: this.k }, uCamH: this.uH, uLand: { value: land.tLand }, uRelR: { value: land.tRelR }, uTex: { value: tex }, uTreeD: { value: quality.treeDist || 600 }, uCaveT: { value: land.tCave }, uCaveB: { value: new THREE.Vector4(cv.x, cv.z, cv.cell, cv.n) }, uCrater: { value: new THREE.Vector4(Y.CRATER.x, Y.CRATER.z, Y.CRATER.r, Y.CRATER.lava) }, uNoGrain: (this.noGrain = { value: 0 }), uSkyL: { value: new THREE.Vector3(Y.SKYLIGHT.x, Y.SKYLIGHT.z, Y.SKYLIGHT.r) }, uIce: { value: new THREE.Vector4(ice.x, ice.z, ice.rx, ice.rz) },
       uLay: v4((q) => [q.a[1], q.b[1], q.rock[1], q.path[1]]), uPar: v4((q, id) => [q.steep, q.band, q.green ?? 1, { mirefen: 0.55, cinderhorn: 0.9, frostmantle: 0.8 }[id] ?? 1]), uCli: v4((q) => q.cliff || [7, 0.8, 0, 0.7]), uExt: v4((q) => { const c = col(q.extra?.[0] || '#000000'); return [c.r, c.g, c.b, q.extra ? q.extra[1] * 100 + q.extra[2] : 0]; }), uSandC: { value: R.map((q) => col(q.sand)) }, uPathC: v4((q) => { const c = col(q.path[0]); return [c.r, c.g, c.b, q.far ? q.far[1] : 0]; }), uCanC: { value: R.map((q) => col(q.canopy)) }, uFlo: { value: R.flatMap((q) => [col(q.flower[0]), col(q.flower[1])]) } };
     const mat = this.mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.35 }); mat.defines = { ...mat.defines, DETAIL: quality.name === 'low' ? 0 : 1, TILE_M: TILE.toFixed(1), TILE_L: TILE_LAYER.toFixed(1) };
     patch(mat, {

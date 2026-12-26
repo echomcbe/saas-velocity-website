@@ -32,7 +32,7 @@ export class Boss extends BossFight {
     if (f > 0 && near < 0) { const cut = Math.min(f, -near); c.pos.x -= tx / d * cut; c.pos.z -= tz / d * cut; } const r = flat(c.pos, L.pos), top = Math.max(9, flat(o, L.pos)); if (r > top) { c.pos.x = L.pos.x + (c.pos.x - L.pos.x) * top / r; c.pos.z = L.pos.z + (c.pos.z - L.pos.z) * top / r; } o.copy(c.pos);
   }
   name(cls) { return this.g.data.classes[cls]?.name || cls; }
-  tell(key, text, cls, kind = 'warn') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.toast?.(text, { kind, icon: cls || this.cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
+  tell(key, text, cls, kind = 'warn') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.hint?.('twelvane', key, text, { cls: cls || this.cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
   hand(cls) { return { ...this.act, cls, hits: new Set() }; }
   get on() { return !this.off && this.state === 'fight'; }
   get still() { return !!this.g.settings?.v.reducedMotion; }
@@ -98,7 +98,7 @@ export class Boss extends BossFight {
   g_slices(cls, n) { const p = this.c.pos.clone(), y = Math.atan2(this.aim.pos.x - p.x, this.aim.pos.z - p.z); for (let i = 0; i < 2 + n; i++) this.C.later(i * 1.3, () => { for (const q of [0, Math.PI]) this.slice(p, y + q + i * Math.PI / 2, 0.62, 21, 1.25, 20, i % 2 ? this.c.cls : cls); }); }
   g_word(cls, n) { for (let i = 0; i < 2 + n; i++) this.C.later(i * 1.6, () => { if (this.on) this.ripple(this.c.pos, 7, 3, 18, { cls: i % 2 ? this.c.cls : cls }); }); this.tell('word', 'A word, as slow as a breath. Slip through its gaps!', cls); }
   /** The last blow of a trial must not come from the ring that is far ahead. */
-  spare(p) { if (!this.heavy()) return false; if (this.C.time > (this.sayT || 0)) { this.sayT = this.C.time + 2.5; this.C.number(p, 'The scales tip', 'stagger'); this.C.sound('denied', p); this.g.ui?.toast?.('The scales tip. Let another ring strike the last blow.', { kind: 'warn', icon: p.cls }); } return true; }
+  spare(p) { if (!this.heavy()) return false; if (this.C.time > (this.sayT || 0)) { this.sayT = this.C.time + 2.5; this.C.number(p, 'The scales tip', 'stagger'); this.C.sound('denied', p); this.g.ui?.hint?.('twelvane', 'tip', 'The scales tip. Let another ring strike the last blow.', { cls: p.cls }); } return true; }
   freed(p) {
     this.C.removeFighter(p); this.active = null; const n = this.lit.push(p.cls), R = this.g.rings, s = this.slot(), S = this.info.scales, c = this.c, C = this.C; if (s >= 0) { S.n[s]++; const d = this.g.data.byId[R.get(R.equipped[s])?.id]; if (d) this.kinds.add(d.cls); } this.weigh(); p.goHome(); C.slow(0.35, 0.45); C.hitstop(0.1); C.sound('gate_open', p, 0.7); this.g.fx?.shockwave?.(p.pos, { cls: p.cls, radius: 6 }); C.number(p, `${n} of 12`, 'perfect'); if (R && typeof R.charge === 'number' && !R.form) R.charge = clamp(R.charge + 0.1); this.gift(0.045, 12); this.g.bus.emit('boss:part', { cls: p.cls, state: 'home', n }); this.g.bus.emit('twelvane:scales', { n: S.n, heavy: S.heavy });
     this.tell('home', `The ${this.name(p.cls)} stands on your side now. Choose the next one.`, p.cls, 'good'); this.setClass(null); const low = c.maxHp * (1 - (1 - HALF) * n / 12); C.later(0.4, () => { if (!this.on || c.hp <= low) return; this.ray(p, 0); c.hp = Math.max(1, Math.round(low)); this.changed = true; if (n === 12) { this.next = 1; this.toPhase(); } });

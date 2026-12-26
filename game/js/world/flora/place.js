@@ -59,6 +59,12 @@ export class Placer {
     const g = new Map(); if (!this.site.land) return g; const o = newSpot(); let n = 0;
     for (const r of Y.ROADS) { let d = 0, next = 14; const end = r.cave > 0 ? r.cave : r.pts.length - 1; for (let i = 0; i < end; i++) { const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / l, tz = (bz - az) / l;
       while (next < d + l) { const f = (next - d) / l, x = ax + (bx - ax) * f, z = az + (bz - az) * f; const id = this.site.land.regionId(x, z), A = T[id]?.avenue; if (!A) { next += 20; continue; } if (noise(next / 150, r.id.length * 3.7) > -0.12) for (const s of [-1, 1]) { const off = r.w / 2 + A[2] - 1.5, px = x + tz * s * off, pz = z - tx * s * off; if (this.site.freeAt(px, pz) > 9) { const k = Math.floor(px / BIG) * 4096 + Math.floor(pz / BIG); let q = g.get(k); if (!q) g.set(k, (q = [])); q.push([A[0], px, pz, Math.atan2(tx, tz) + (s > 0 ? 0 : Math.PI), 60000 + n++]); } } next += A[1]; } d += l; } }
+    // the old empire planted its cypresses with a purpose: double rows from the road up to each ruin (with gaps where trees have fallen) and an open ring round it
+    const row = (x, z, yaw, min) => { if (this.site.freeAt(x, z) <= min) return; const k = Math.floor(x / BIG) * 4096 + Math.floor(z / BIG); let q = g.get(k); if (!q) g.set(k, (q = [])); q.push(['empire_cypress', x, z, yaw, 60000 + n++]); }, fallen = (i) => h32(i, n, 41) % 9 < 2;
+    for (const s of Y.SPOTS) { if (s.region !== 'empire' && s.id !== 'library') continue; if (s.kind === 'camp') continue; let near = null, nd = 260; for (const r of Y.ROADS) for (const [x, z] of r.pts) { const d = Math.hypot(x - s.x, z - s.z); if (d < nd && d > s.r + 14) { nd = d; near = [x, z]; } }
+      const R = s.r + 11, gate = near ? Math.atan2(near[0] - s.x, near[1] - s.z) : 0, N = Math.round(TAU * R / 7.5);
+      for (let i = 0; i < N; i++) { const a = gate + (i + 0.5) / N * TAU; if (Math.abs(Math.atan2(Math.sin(a - gate), Math.cos(a - gate))) < 9 / R || fallen(i)) continue; row(s.x + Math.sin(a) * R, s.z + Math.cos(a) * R, a, 3); }
+      if (near) { const ux = Math.sin(gate), uz = Math.cos(gate); for (let d = R + 6, i = 0; d < nd - 8; d += 9, i++) for (const side of [-1, 1]) if (!fallen(i * 2 + side)) row(s.x + ux * d + uz * side * 6.5, s.z + uz * d - ux * side * 6.5, gate, 4); } }
     void o; return g;
   }
   /** The groups of plants with power that touch this square. They like open, level ground beside a road, and keep well apart. */
@@ -86,7 +92,7 @@ export class Placer {
       // which form the land asks for here is decided by its middle, so that one hillside does not get all four
       let cx = (i + 0.5) * G, cz = (j + 0.5) * G; if (isle) { cx = isle[0].x; cz = isle[0].z; } st.at(cx, cz, o); const L = FORMS[layer === 'i' ? 'skyshards' : o.reg];
       if (L) { let sum = 0; for (const f of L) sum += f[1]; let v = r() * sum, F = L[0]; for (const f of L) { v -= f[1]; if (v <= 0) { F = f; break; } }
-        const [k, , more = 0, want = ''] = F, K = KINDS[k], sea = want === 'sea', s = lerp(K.size[0], K.size[1], 0.25 + 0.75 * r()) * (k === 'f_coral_stack' ? 1.9 : k === 'f_coral_arch' ? 2.3 : sea ? 1.4 : want === 'rd' ? 1.05 : 1.2), R = span(K) * s, flat = want === 'flat' || want === 'lo'; let bv = 0;
+        const [k, , more = 0, want = ''] = F, K = KINDS[k], sea = want === 'sea', s = lerp(K.size[0], K.size[1], 0.25 + 0.75 * r()) * (k === 'f_coral_stack' ? 1.9 : k === 'f_coral_arch' ? 1.55 : sea ? 1.4 : want === 'rd' ? 1.05 : 1.2), R = span(K) * s, flat = want === 'flat' || want === 'lo'; let bv = 0;
         if (K) for (let t = 0; t < 22; t++) { const x = (i + 0.06 + 0.88 * r()) * G, z = (j + 0.06 + 0.88 * r()) * G, e = r(); if (!see(x, z, o) || (layer === 'g' && !FORMS[o.reg]?.some((f) => f[0] === k))) continue;
           if (o.st > (flat ? 0.09 : 0.17) || o.heat > 0.75 || o.free < R * 0.8 + 3 || o.road < R + 3.5 || (sea ? o.depth < 0.6 || o.depth > 4.5 : o.depth > -0.5 || (layer === 'g' && o.y < 2 && !T[o.reg].wade))) continue; if (onStage(x, z, R + 2) || st.hits(layer === 'g' ? 0 : 1, x, z, R + 3, K.h * s)) continue;
           if (Object.values(GIANT_AT).some(([a, c]) => Math.hypot(a - x, c - z) < 60)) continue;

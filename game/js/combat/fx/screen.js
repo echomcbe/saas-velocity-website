@@ -24,9 +24,19 @@ export class Numbers {
     for (let i = 0; i < CHARS.length; i++) { const c = CHARS[i], cx = (i % COL + 0.5) * s, cy = (Math.floor(i / COL) + 0.76) * s; this.w[c] = x.measureText(c).width / s + (own ? 0.035 : 0.02); x.strokeStyle = '#000'; x.lineWidth = s * 0.19; x.strokeText(c, cx, cy + s * 0.02); const g = x.createLinearGradient(0, cy - s * 0.55, 0, cy); g.addColorStop(0, '#ffff00'); g.addColorStop(1, '#ff0000'); x.fillStyle = g; x.fillText(c, cx, cy); if (own) { x.strokeStyle = g; x.lineWidth = s * 0.028; x.strokeText(c, cx, cy); } }
     const W = cv.width, H = cv.height, d = x.getImageData(0, 0, W, H).data, out = this.tex.image.data; for (let y = 0; y < H; y++) out.set(d.subarray(y * W * 4, (y + 1) * W * 4), (H - 1 - y) * W * 4); this.tex.needsUpdate = true;
   }
+  /** One lane for each: words above the head (two at most, one over the other), figures beside the body (three at most, small ones on the same body added up). Nothing lies on anything. */
   add(pos, text, o = {}) {
-    text = String(text); const K = KIND[o.kind] || KIND.hit, col = o.color || this.col[o.kind] || this.col.hit, now = this.fx.time, size = K[1] * (o.size || 1); let W = 0; for (const c of text) W += this.w[c] ?? 0.5; let cx = -W / 2; this.side = -this.side; const sx = K[2] < 2 ? this.side * (0.35 + Math.random() * 0.4) : 0, sy = Math.random(), life = o.time || (K[2] === 1 ? 1.25 : K[2] === 2 ? 1.4 : 0.95), D = this.pool.data;
-    for (const c of text) { const w = this.w[c] ?? 0.5, ci = CHARS.indexOf(c); if (ci >= 0 && c !== ' ') { const i = this.pool.slot(now, now + life), k = i * this.pool.F; D[k] = pos.x; D[k + 1] = pos.y; D[k + 2] = pos.z; D[k + 3] = now; D[k + 4] = ci; D[k + 5] = cx + w / 2; D[k + 6] = size; D[k + 7] = life; D[k + 8] = col[0]; D[k + 9] = col[1]; D[k + 10] = col[2]; D[k + 11] = K[2]; D[k + 12] = sx; D[k + 13] = sy; D[k + 14] = 0; D[k + 15] = 0; } cx += w; }
+    const now = this.fx.time, num = /^-?\d+$/.test(String(text)) && KIND[o.kind]?.[2] < 2, L = (this.live ||= []); for (let i = L.length - 1; i >= 0; i--) if (L[i].end < now) L.splice(i, 1);
+    const same = L.filter((q) => q.num === num), near = (q) => (q.x - pos.x) ** 2 + (q.y - pos.y) ** 2 + (q.z - pos.z) ** 2 < 9, drop = (q) => { for (const [i, g] of q.slots) this.pool.kill(i, g); L.splice(L.indexOf(q), 1); };
+    let lane = 0;
+    if (num) { let q = same.find((q) => q.hurt === (o.kind === 'hurt') && near(q) && now - q.born < 0.7); if (!q && same.length >= 3) q = same.find((q) => q.hurt === (o.kind === 'hurt')) || null; if (q) { text = String(+text + q.sum); if (KIND[q.kind][1] > KIND[o.kind][1]) o = { ...o, kind: q.kind }; drop(q); } else if (same.length >= 3) drop(same[0]); }
+    else { const over = same.filter(near); if (over.length >= 2) drop(over[0]); lane = same.filter(near).some((q) => q.lane === 0) ? 1 : 0; }
+    const e = { num, lane, x: pos.x, y: pos.y, z: pos.z, born: now, sum: +text, kind: o.kind, hurt: o.kind === 'hurt' }; e.slots = this.draw(pos, text, o, num ? 0 : lane * 2.3); e.end = this.until - (num ? 0.25 : 0.2); L.push(e);
+  }
+  draw(pos, text, o, rise) {
+    text = String(text); const K = KIND[o.kind] || KIND.hit, col = o.color || this.col[o.kind] || this.col.hit, now = this.fx.time, size = K[1] * (o.size || 1); let W = 0; for (const c of text) W += this.w[c] ?? 0.5; let cx = -W / 2; this.side = -this.side; const sx = K[2] < 2 ? this.side * (0.35 + Math.random() * 0.4) : 0, sy = K[2] === 2 || K[2] === 1 && rise ? rise : rise + Math.random() * 0.3, life = o.time || (K[2] === 1 ? 1.25 : K[2] === 2 ? 1.4 : 0.95), D = this.pool.data, made = []; this.until = now + life;
+    for (const c of text) { const w = this.w[c] ?? 0.5, ci = CHARS.indexOf(c); if (ci >= 0 && c !== ' ') { const i = this.pool.slot(now, now + life), k = i * this.pool.F; made.push([i, this.pool.gen[i]]); D[k] = pos.x; D[k + 1] = pos.y; D[k + 2] = pos.z; D[k + 3] = now; D[k + 4] = ci; D[k + 5] = cx + w / 2; D[k + 6] = size; D[k + 7] = life; D[k + 8] = col[0]; D[k + 9] = col[1]; D[k + 10] = col[2]; D[k + 11] = K[2]; D[k + 12] = sx; D[k + 13] = sy; D[k + 14] = 0; D[k + 15] = 0; } cx += w; }
+    return made;
   }
   dispose() { this.pool.dispose(); this.tex.dispose(); }
 }

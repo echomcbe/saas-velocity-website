@@ -61,11 +61,12 @@ export const ice = {
     j.band({ R: 0.868, w: 0.1, t: 0.058, s: S.ice, c: '#d8f4ff', g: 0.35 });
     for (let i = 0; i < 17; i++) { const w = TAU / 17, a0 = TOP + 0.04 + i * w, f = skinOf({ R: 0.878, w: () => 0.128, t: () => 0.078, dome: 0.3, sq: 3.6 }); if (i === 12) continue; stone(j, f, [a0 + 0.02 + j.rnd(0, 0.03), a0 + w - 0.01, -1.35, 1.35], 0, 0.035 + j.rnd(-0.015, 0.02), { m: 3, e: 0.11, ch: 0.5, s: S.ice, c: ramp(IC, 0.3 + j.rnd(-0.18, 0.4)) }); }
     // the old break, and the bright seam that froze it shut
-    { const a = TOP + 0.04 + 12.5 * TAU / 17; j.tube(curve([[-0.11, 0.99, -0.11], [0.03, 1.02, -0.04], [-0.04, 1.03, 0.04], [0.09, 0.99, 0.12]].map(([x, y, z]) => { const c = cos(a - TOP), s = sin(a - TOP); return [x * c - y * s, x * s + y * c, z]; })), { r: 0.028, n: 20, k: 6, s: S.lamp, c: '#e8fcff', g: 0.85 }); }
+    { const a = TOP + 0.04 + 12.5 * TAU / 17; j.tube(curve([[-0.11, 0.99, -0.11], [0.03, 1.02, -0.04], [-0.04, 1.03, 0.04], [0.09, 0.99, 0.12]].map(([x, y, z]) => { const c = cos(a - TOP), s = sin(a - TOP); return [x * c - y * s, x * s + y * c, z]; })), { r: 0.011, n: 20, k: 5, s: S.lamp, c: '#e8fcff', g: 0.85 }); }
     for (let i = 0; i < 34; i++) { const a = (i / 34) * TAU; for (const z of [0.07, -0.06]) j.in(at(a, 0.82, z).rz(PI + 0.9), () => j.blade({ L: 0.13, W: 0.026, T: 0.008, prof: 'spear', bend: 0.3, s: S.fur, c: ['#cfc8b8', '#f3efe4', '#ffffff'], n: 4, k: 5 })); }
     // the head
-    j.in(M().t(0, 1.0 + 0.24 * E, 0.04), () => { const R = 0.29 * E; j.ball([R * 1.08, R * 0.9, R * 0.8], { s: S.fur, f: 6, rough: 0.85, c: '#f3efe4', n: 16, k: 24 });
+    j.in(M().t(0, 1.0 + 0.24 * E, 0.04), () => { const R = 0.25 * E; j.ball([R * 1.08, R * 0.9, R * 0.8], { s: S.fur, f: 6, rough: 0.85, c: '#f3efe4', n: 16, k: 24 });
       for (const s of [1, -1]) { j.in(M().t(s * R * 0.82, R * 0.72, -0.02), () => { j.ball([R * 0.3, R * 0.3, R * 0.18], { s: S.fur, c: '#f3efe4', n: 8, k: 12 }); j.in(M().t(0, 0, R * 0.13), () => j.ball([R * 0.15, R * 0.15, R * 0.09], { s: S.skin, c: '#5a6a80', n: 5, k: 8 })); }); j.in(M().t(s * R * 0.42, R * 0.2, R * 0.73), () => j.ball(R * 0.1, { s: S.gem, c: '#16181c', n: 6, k: 9 })); }
+      for (const s of [1, -1]) j.in(M().t(s * R * 0.42, R * 0.4, R * 0.76).rz(s * 0.3), () => j.ball([R * 0.27, R * 0.085, R * 0.14], { s: S.fur, c: '#d8d0c0', n: 5, k: 8 }));
       j.in(M().t(0, -R * 0.28, R * 0.66), () => { j.ball([R * 0.5, R * 0.38, R * 0.5], { s: S.fur, c: '#ffffff', n: 10, k: 16 }); j.in(M().t(0, R * 0.14, R * 0.46), () => j.ball([R * 0.22, R * 0.15, R * 0.12], { s: S.enamel, rough: 0.2, c: '#16181c', n: 7, k: 11 })); }); });
     // shards of the floe he has just broken
     const m = j.st(2, 4, 6); for (const s of [1, -1]) for (let i = 0; i < m; i++) j.in(at(TOP + s * (0.42 + 0.17 * i), 1.02, -0.02).rz(-s * 0.3), () => j.blade({ L: E * (0.46 - 0.055 * i), W: E * 0.09, T: E * 0.055, prof: 'thorn', ridge: 1, sweep: s * 0.3, s: S.ice, c: ['#2c5f9e', '#6fb4e0', '#f0fcff'], g: 0.25, n: 6, k: 6 }));
@@ -87,12 +88,12 @@ export const ice = {
     j.tube(F, { r: rr, n: 130, k: 12, s: S.fur, f: 10, rough: 0.75, c: (t) => (t > 0.84 ? '#17171d' : '#ffffff') });
     for (let i = 0; i < 60; i++) { const t = i / 66, p = F(t), e = F(t + 0.01), d = Math.atan2(-(e[0] - p[0]), e[1] - p[1]); for (const s of [1, -1]) j.in(M().t(p[0], p[1], p[2] + s * rr(t) * 0.7).rz(d + PI), () => j.blade({ L: 0.1, W: 0.02, T: 0.008, prof: 'spear', bend: 0.15 * s, s: S.fur, c: t > 0.84 ? ['#17171d', '#3a3a46'] : ['#e4e8f4', '#ffffff'], n: 4, k: 4 })); }
     j.in(M().t(...F(0.99)), () => { for (let i = 0; i < 9; i++) j.in(M().rz(1.9 + (i - 4) * 0.18), () => j.blade({ L: 0.2 * E, W: 0.028, T: 0.012, prof: 'spear', s: S.fur, c: ['#17171d', '#2a2a36'], n: 4, k: 5 })); });
-    // its head, up and looking back
-    j.in(M().t(-0.02, 1.04 + 0.12 * E, 0.04), () => { const R = 0.17 * E;
-      j.tube(curve([[0.24, -0.12 * E - 0.06, 0], [0.09, -0.08 * E, 0.02], [0, 0, 0.02]]), { r: (t) => lerp(0.085, R * 0.7, t), n: 16, k: 10, s: S.fur, c: '#ffffff' });
-      j.ball([R, R * 0.82, R * 0.8], { s: S.fur, c: '#ffffff', n: 12, k: 20 }); j.in(M().t(-R * 0.72, -R * 0.14, R * 0.2).rz(0.15), () => { j.ball([R * 0.6, R * 0.4, R * 0.44], { s: S.fur, c: '#ffffff', n: 9, k: 14 }); j.in(M().t(-R * 0.56, R * 0.06, 0), () => j.ball(R * 0.13, { s: S.enamel, c: '#17171d', n: 5, k: 8 })); });
-      for (const [x, z] of [[0.35, -0.3], [-0.05, 0.35]]) j.in(M().t(R * x, R * 0.74, R * z), () => { j.ball([R * 0.28, R * 0.34, R * 0.12], { s: S.fur, c: '#ffffff', n: 7, k: 10 }); j.in(M().t(0, 0, R * 0.09), () => j.ball([R * 0.15, R * 0.2, R * 0.06], { s: S.skin, c: '#c9b8f5', n: 5, k: 8 })); });
-      j.in(M().t(-R * 0.36, R * 0.18, R * 0.74), () => j.ball([R * 0.13, R * 0.15, R * 0.09], { s: S.gem, c: '#17171d', n: 6, k: 10 })); });
+    // its head, where the body begins, looking over at its own tail
+    j.in(M().t(0.4, 0.93 + 0.14 * E, 0.05).rz(-0.12), () => { const R = 0.19 * E, S0 = F(0.035);
+      j.tube(curve([[S0[0] - 0.4, S0[1] - 0.93 - 0.14 * E, -0.02], [0.09, -0.1 * E, 0], [0, 0, 0]]), { r: (t) => lerp(rr(0), R * 0.72, t), n: 14, k: 11, s: S.fur, f: 10, c: '#ffffff' });
+      j.ball([R, R * 0.82, R * 0.8], { s: S.fur, c: '#ffffff', n: 12, k: 20 }); j.in(M().t(-R * 0.74, -R * 0.18, R * 0.2).rz(0.15), () => { j.ball([R * 0.62, R * 0.4, R * 0.44], { s: S.fur, c: '#ffffff', n: 9, k: 14 }); j.in(M().t(-R * 0.58, R * 0.08, 0), () => j.ball(R * 0.14, { s: S.enamel, c: '#17171d', n: 5, k: 8 })); });
+      for (const [x, z] of [[0.45, -0.3], [0.02, 0.4]]) j.in(M().t(R * x, R * 0.74, R * z).rz(-0.2), () => { j.ball([R * 0.28, R * 0.36, R * 0.12], { s: S.fur, c: '#ffffff', n: 7, k: 10 }); j.in(M().t(0, 0, R * 0.09), () => j.ball([R * 0.15, R * 0.22, R * 0.06], { s: S.skin, c: '#c9b8f5', n: 5, k: 8 })); });
+      j.in(M().t(-R * 0.34, R * 0.16, R * 0.74), () => j.ball([R * 0.14, R * 0.16, R * 0.09], { s: S.gem, c: '#17171d', n: 6, k: 10 })); });
     for (let i = 0; i < j.st(3, 6, 11); i++) { const a = TOP + 0.4 + ((i * 0.618) % 1) * 2.4, r = 1.14 + 0.3 * E * ((i * 0.37) % 1); j.in(M().t(r * cos(a), r * sin(a), 0.02), () => j.move('hover', [0, 1, 0], 0.04, 0.6, [i, 0, 0], () => star(j, 0.028 * E, { c: '#dff3ff', points: 6, g: 0.6 }))); }
   },
   ice_07: (j) => { // Yakarillon, the Walking Bell Tower: a braid of long white hair round a silver ring, shaggy and dark below, and on the crest two swept horns carry the great turquoise bell
@@ -109,7 +110,7 @@ export const ice = {
     const E = j.st(0.66, 0.9, 1.14), W1 = ['#c4ced8', '#eef2f8', '#ffffff'];
     j.band({ R: 0.868, w: 0.066, t: 0.044, s: S.silver, c: '#c4ced8' });
     for (const d of [1, -1]) coat(j, { R: 0.872, n: j.st(16, 22, 28), m: j.st(5, 5, 6), r: 0.066, L: j.st(0.22, 0.18, 0.15), W: j.st(0.058, 0.048, 0.042), T: 0.008, prof: 'leaf', lift: 0.14, dir: -1, a0: TOP, a1: TOP + d * PI, jit: 0.06, s: S.feather, v: 0, c: (t, b, i, k) => ((i * 3 + k) % 7 === 0 ? ['#6a7686', '#aab4c4', '#dfe6f0'] : W1) });
-    const R = 0.3 * E, cy = 0.95 + R * 1.45;
+    const R = 0.37 * E, cy = 0.95 + R * 1.45;
     j.in(M().t(0, cy, 0.0), () => {
       for (const [q, m, L, z, col] of [[0, j.st(20, 30, 40), 0.62, -0.03, ['#ffffff', '#dff0fc', '#a8dff5']], [1, j.st(16, 24, 32), 0.34, 0.015, W1]]) for (let i = 0; i < m; i++) { const a = ((i + q * 0.5) / m) * TAU; j.in(M().t(R * 0.82 * cos(a), R * 0.82 * sin(a), z).rz(a - PI / 2), () => j.blade({ L: R * L * (i % 2 ? 1 : 1.28), W: R * L * 0.2, T: 0.008, prof: 'feather', s: S.feather, f: 0, c: col, g: 0.12, n: 7, k: 6 })); }
       hoop(j, R * 0.86, 0.03 * E, { s: S.fur, c: '#f3dc8f' });
@@ -122,7 +123,7 @@ export const ice = {
     const E = j.st(0.68, 0.9, 1.14);
     j.band({ R: 0.875, w: 0.118, t: 0.078, s: S.skin, rough: 0.45, v: 40, c: (u, v) => { const fold = smooth(0.75, 1, sin(u * TAU * 26 + 1.4 * sin(v * TAU * 3 + u * 50))); return mix(mix('#8c6a72', '#5b4550', 0.5 + 0.5 * sin(u * 80) * sin(v * 27)), '#2a1c24', fold * 0.8); }, dome: 0.5 });
     // frost ferns: straight feathered sprigs, never curled
-    for (let i = 0; i < 9; i++) { const a = TOP + 0.75 + i * ((TAU - 1.5) / 8); j.in(at(a, 0.875, 0.084).rz(PI / 2), () => { j.tube(line([0, -0.13, 0], [0, 0.13, 0]), { r: 0.007, n: 4, k: 4, s: S.lamp, c: '#a6dff2', g: 0.75 }); for (let k = 0; k < 5; k++) for (const s of [1, -1]) j.tube(line([0, -0.09 + k * 0.048, 0], [s * 0.055 * (1 - k * 0.13), -0.045 + k * 0.048, 0]), { r: 0.0048, n: 2, k: 4, s: S.lamp, c: '#d8f4ff', g: 0.7 }); }); }
+    for (let i = 0; i < 9; i++) { const a = TOP + 0.75 + i * ((TAU - 1.5) / 8); j.in(at(a, 0.875, 0.098).rz(PI / 2), () => { j.tube(line([0, -0.13, 0], [0, 0.13, 0]), { r: 0.012, n: 4, k: 4, s: S.lamp, c: '#a6dff2', g: 0.75 }); for (let k = 0; k < 5; k++) for (const s of [1, -1]) j.tube(line([0, -0.09 + k * 0.048, 0], [s * 0.055 * (1 - k * 0.13), -0.045 + k * 0.048, 0]), { r: 0.009, n: 2, k: 4, s: S.lamp, c: '#d8f4ff', g: 0.7 }); }); }
     const R = 0.27 * E, cy = 0.98 + R * 1.2;
     j.in(M().t(0, cy, -0.05), () => { j.in(M().rx(PI / 2), () => j.lathe([[0.0001, -0.07], [R * 0.95, -0.07], [R * 1.08, -0.04], [R * 1.08, 0.04], [R * 0.95, 0.07], [0.0001, 0.07]], { s: S.ice, n: 32, crease: 0.5, c: '#a6dff2', g: 0.3 })); for (const [r, c] of [[1.06, '#f1e6cd'], [0.62, '#d8f4ff'], [0.3, '#d8f4ff']]) j.in(M().t(0, 0, 0.078), () => hoop(j, R * r, (r > 1 ? 0.03 : 0.011) * E, { s: r > 1 ? S.ivory : S.lamp, c, g: r > 1 ? 0 : 0.7 })); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; j.bead([R * 1.06 * cos(a), R * 1.06 * sin(a), 0.11], 0.024 * E, { s: S.wornGold, c: '#c89a48' }); } });
     // the whiskered muzzle and the tusks
@@ -168,7 +169,7 @@ export const ice = {
     for (const s of [1, -1]) for (const [a0, L, W] of [[1.15, 0.72, 0.19], [1.85, 0.46, 0.13]].slice(0, j.st(1, 2, 2))) j.in(M().t(s * 0.3, 0.93, -0.05).rz(-s * a0), () => j.move('sway', [0, 1, 0], 0.3 * s, 1.0, [0, 0, 0], () => { j.sheet(12, 10, (u, v) => { const x = (v - 0.5) * 2, w = W * E * Math.pow(sin(PI * clamp(u * 0.88 + 0.06)), 0.8) * (0.5 + 0.6 * u); return [x * w, u * L * E, 0.06 * E * sin(u * 3) + 0.03 * x * x]; }, { veil: true, s: S.glass, g: 0.55, c: (u, v) => mix(ramp(['#8fd6f5', '#dff6ff'], u), '#ffffff', smooth(0.7, 1, Math.abs(v - 0.5) * 2)) }); for (const x of [-0.55, 0, 0.55]) j.tube((t) => [x * W * E * sin(PI * clamp(t * 0.8 + 0.06)) * t, t * L * E * 0.94, 0.06 * E * sin(t * 3) + 0.012], { r: 0.0075 * E, n: 14, k: 4, s: S.lamp, c: '#8fd6f5', g: 0.7 }); }));
     j.in(M().t(0, cy, 0.0), () => {
       j.spin([0, 0, 1], 0.2, [0, 0, 0], () => { hoop(j, R, 0.018 * E, { s: S.ice, c: '#e8fbff', g: 0.6 }); const m = j.st(8, 14, 20); for (let i = 0; i < m; i++) { const a = (i / m) * TAU; j.in(M().t(R * cos(a), R * sin(a), 0).rz(a - PI / 2), () => j.blade({ L: R * (i % 2 ? 0.26 : 0.46), W: R * 0.07, T: 0.016, prof: 'spear', ridge: 1, s: S.ice, c: ['#8fd6f5', '#ffffff'], g: 0.5, n: 5, k: 5 })); } });
-      j.move('beat', [0, 1, 0], 0.06, 1.2, [0, 0, 0], () => { const r = 0.14 * E; for (const s of [1, -1]) j.in(M().t(s * r * 0.45, r * 0.25, 0).rz(s * 0.62), () => j.ball([r * 0.68, r * 0.95, r * 0.6], { s: S.lamp, c: '#ff6b5e', g: 0.75, n: 12, k: 18 })); j.flare([0, 0, 0.1], r * 5.5, { c: '#ff8a70', g: 0.6 }); }); });
+      j.move('beat', [0, 1, 0], 0.06, 1.2, [0, 0, 0], () => { const r = 0.21 * E; for (const s of [1, -1]) j.sheet(8, 40, (u, v) => { const a = v * TAU, x = Math.pow(sin(a), 3), y = (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) / 15; return [r * u * x, r * u * y, s * r * 0.5 * Math.sqrt(Math.max(0, 1 - u * u))]; }, { wrapV: true, flip: s < 0, s: S.lamp, g: 0.7, c: (u, v) => ramp(['#ffc8b8', '#ff6b5e', '#d8343c'], u) }); j.flare([0, 0, r * 0.6], r * 4, { c: '#ff8a70', g: 0.55 }); }); });
   },
   ice_L1: (j) => { // Fimbulorn, the Winter Asleep: a dragon of white glass, scale upon scale, goes round the finger and lays its sleeping head on the crest, curled about a small dull moon that floats and turns
     const E = j.st(0.72, 0.92, 1.14), a0 = TOP + 0.95, F = (t) => { const a = a0 + t * (TAU - 1.15); return [0.9 * cos(a), 0.9 * sin(a), 0]; }, rr = (t) => 0.035 + 0.105 * Math.pow(t, 0.7);

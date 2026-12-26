@@ -90,7 +90,7 @@ export class Giant {
   }
   /** Three short words of advice in the first fights against something huge, one after the other. */
   hint(dt) {
-    const C = this.C, S = (C.giantTips ||= { n: 0, wait: 2 }), me = C.me, W = [this.legs ? 'Strike the shining leg. Stand between its legs when it swings its tail!' : 'Strike the shining places on its sides!', 'Jump and strike beside a giant to leap on its back.', 'Break the weak places and it topples.']; if (S.n >= W.length || this.told >= W.length) { this.told = 3; return; } if ((S.wait -= dt) > 0 || C.room(me, this.c) > 9) return; S.wait = 9; if (S.n === 1 && !canRide(C, me, this.c, true)) S.n++; C.g.ui?.toast?.(W[S.n++], { kind: 'hint', icon: C.clsOf(this.c) });
+    const C = this.C, S = (C.giantTips ||= { n: 0, wait: 2 }), me = C.me, W = [this.legs ? 'Strike the shining leg. Stand between its legs when it swings its tail!' : 'Strike the shining places on its sides!', 'Jump and strike beside a giant to leap on its back.', 'Break the weak places and it topples.']; if (S.n >= W.length || this.told >= W.length) { this.told = 3; return; } if ((S.wait -= dt) > 0 || C.room(me, this.c) > 9) return; S.wait = 9; if (S.n === 1 && !canRide(C, me, this.c, true)) S.n++; C.g.ui?.hint?.('giant', S.n === 0 ? (this.legs ? 'a' : 'a2') : S.n === 1 ? 'b' : 'c', W[S.n++], { cls: C.clsOf(this.c) });
   }
   dispose() { for (const p of this.places) { p.fx?.stop?.(); p.fx = null; } const b = this.c.body; if (b && this.bent) { b.rotation.z = 0; b.position.y = 0; this.bent = false; if (this.c.fight) this.c.fight.sunk = 0; } this.live = false; if (this.rider) this.C.leapOff(this.rider, 'off'); }
 }

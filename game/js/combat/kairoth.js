@@ -41,7 +41,7 @@ export class Boss extends BossFight {
   makePhases() { return [{ name: 'Its Shadow Goes First', at: 1 }, { name: 'You, a Moment Ago', at: 0.68 }, { name: 'All the Rain at Once', at: 0.36 }]; }
   loom() { this.act.radius = this.C.girth(this.c); this.tip = this.C.front(this.c); }
   border() {} // the edge of the still water is drawn by its place
-  tell(key, text, kind = 'warn', cls = 'light') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.toast?.(text, { kind, icon: cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
+  tell(key, text, kind = 'warn', cls = 'light') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.hint?.('kairoth', key, text, { cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
   hand(cls) { return { ...this.act, cls, hits: new Set() }; }
   get on() { return !this.off && this.state === 'fight'; }
   get still() { return !!this.g.settings?.v.reducedMotion; }
@@ -170,7 +170,7 @@ export class Boss extends BossFight {
   wait(dt) { const w = this.waits, C = this.C; w.t += dt; this.info.waits.left = Math.max(0, TIME.waits - w.t); const n = Math.floor(w.t); if (n > w.n) { w.n = n; C.sound('knock', this.c, 0.7); this.g.fx?.shockwave?.(this.c.pos, { cls: 'light', radius: 4 + n * 2.5, wall: false, power: 0.4 }); } if (w.t >= TIME.waits) { this.over(); this.beaten(this.aim); } }
   over() { this.waits = this.info.waits = null; this.g.fx?.outside?.(false, { time: 0.6 }); this.g.bus.emit('kairoth:waits', { on: false }); }
   /** Whoever strikes while it waits is thrown back ten seconds. */
-  hurry() { this.hurried++; this.over(); this.g.ui?.toast?.(this.hurried > 1 ? 'Ten seconds again. When it stands still, let it be still.' : 'You were in a hurry. Ten seconds are gone. It lets nobody win who hurries.', { kind: 'lore', id: this.c.id }); this.L.secs = this.gap; this.goBack(10, Math.round(this.c.maxHp * TIME.fined)); this.rainT = Math.min(this.rainT, 6); }
+  hurry() { this.hurried++; this.over(); this.g.ui?.hint?.('kairoth', 'hurry', 'You were in a hurry. Ten seconds are gone. It lets nobody win who hurries. When it stands still, let it be still.', { cls: 'light' }); this.L.secs = this.gap; this.goBack(10, Math.round(this.c.maxHp * TIME.fined)); this.rainT = Math.min(this.rainT, 6); }
 
   // ======== over ========
   free() { if (this.gone) return; this.gone = true; this.L.stop?.(); }

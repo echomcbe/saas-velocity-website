@@ -40,7 +40,7 @@ export class Boss extends BossFight {
     if (f > 0 && near < 0) { const cut = Math.min(f, -near); c.pos.x -= tx / d * cut; c.pos.z -= tz / d * cut; } const r = flat(c.pos, L.pos), top = Math.max(9, flat(o, L.pos)); if (r > top) { c.pos.x = L.pos.x + (c.pos.x - L.pos.x) * top / r; c.pos.z = L.pos.z + (c.pos.z - L.pos.z) * top / r; } o.copy(c.pos);
   }
   name(cls) { return this.g.data.classes[cls]?.name || cls; }
-  tell(key, text, cls, kind = 'warn') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.toast?.(text, { kind, icon: cls || this.cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
+  tell(key, text, cls, kind = 'warn') { if (this.told.has(key)) return; this.told.add(key); this.g.ui?.hint?.('aeonyx', key, text, { cls: cls || this.cls }); this.g.bus.emit('boss:warn', { text, kind: key }); }
   hand(cls) { return { ...this.act, cls, hits: new Set() }; }
   get on() { return !this.off && this.state === 'fight'; }
   get still() { return !!this.g.settings?.v.reducedMotion; }
@@ -112,7 +112,7 @@ export class Boss extends BossFight {
   closed(from) { const s = this.info.shell; return !!s && !s.broken && !super.opens(from); }
   /** Something slid off: say why, and what would help right now. */
   held() {
-    const R = this.g.rings, me = this.aim, d = me.data || {}; if (this.C.time < (this.heldT || 0)) return; this.heldT = this.C.time + 9; const t = !d.legendary ? 'Only a legendary ring can crack this shell, and only wide awake.' : (R?.charge ?? 0) >= 1 ? 'Now! Awaken your ring, and hit the shell.' : 'Your ring must be awake to crack it. Fight on, the meter fills with every blow.'; this.g.ui?.toast?.(t, { kind: 'warn', icon: 'light' });
+    const R = this.g.rings, me = this.aim, d = me.data || {}; if (this.C.time < (this.heldT || 0)) return; this.heldT = this.C.time + 9; const t = !d.legendary ? 'Only a legendary ring can crack this shell, and only wide awake.' : (R?.charge ?? 0) >= 1 ? 'Now! Awaken your ring, and hit the shell.' : 'Your ring must be awake to crack it. Fight on, the meter fills with every blow.'; this.g.ui?.line?.(!d.legendary ? 'Only an awake legendary cracks it.' : (R?.charge ?? 0) >= 1 ? 'Transform now, then hit the shell!' : 'Fill your ring first: keep striking.', 'light', 'light');
   }
   shellBroken() { this.dome?.(); this.dome = null; this.openT = 7; this.opened = this.wave; this.c.fight.bare = 2.4; this.c.fight.stagT = 7; this.chorus(); this.sigT = Math.max(this.sigT, 3); this.C.slow(0.3, 0.7); this.C.shake(0.6, 0.5); this.g.fx?.flash?.('#fffaf0', 0.35, 0.4); this.floor = Math.max(this.phases[2].at + 0.09 * (WAVES.length - 1 - this.wave), this.floor - 0.09); this.tell('open', 'The shell is open. Everybody, now!', 'light', 'great'); }
   /** Everyone who has come home strikes into the opening, one after the other; when all twelve are home they end it together. */

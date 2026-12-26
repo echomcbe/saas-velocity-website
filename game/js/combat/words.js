@@ -1,5 +1,6 @@
 // The words that jump out of a fight, explained once: the first time you see one, a small card says what it means and what to do now. One card at a time, never in a boss fight or a match, and never the same one again (saved with the memories).
 import { REACTIONS } from './reactions.js';
+import { SHORT } from '../ui/hints.js';
 
 export const WORDS = {
   'Perfect dodge': 'Perfect dodge! Strike now: the next hit counts much more.', 'Perfect guard': 'Perfect guard! Strike now: the next hit counts much more.', Counter: 'Counter: the hard hit after a perfect dodge or guard.', Punish: 'Punish: after a big attack it stands open. Hit it then.',
@@ -12,6 +13,6 @@ export class Words {
   /** Called for every word over a head. a = whose head. */
   see(text, a) {
     const C = this.C; if (C.time < this.next || C.boss || C.match || !WORDS[text] || C.g.settings?.v?.hints === false) return; const me = C.me; if (a !== me && a !== C.foe) return; const seen = (C.memories.wins.words ||= {}); if (seen[text]) return;
-    if (a === me && !/^Perfect|Fresh/.test(text)) return; /* what happens to you is told by the bars */ seen[text] = 1; this.next = C.time + 9; C.g.ui?.toast?.(WORDS[text], { icon: 'info' });
+    if (a === me && !/^Perfect|Fresh/.test(text)) return; /* what happens to you is told by the bars */ seen[text] = 1; this.next = C.time + 9; C.g.ui?.line?.(SHORT[text] || text + '!', 'info');
   }
 }

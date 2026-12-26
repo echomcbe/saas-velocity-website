@@ -1,7 +1,7 @@
 // Plays the scenes written in data/quests.json: talk, choices, small camera work, people acting, gifts. One scene at a time.
 //   "who: words"   "- the storyteller"   "> command"   {ask:[{t, say, set, take, ring, track}]}   {if, then, else}
 // Commands: fade black|in s|out s · hour h · wait s · sound name [far] · music mood · cinema on|off · title [end|nights|act n] · play prologue|finale · piece recipe number · place player anchor · anim who name
-//   cam close|two|low|wide|pan|boss|over|hold target [target] [seconds] · give item [n] · take item [n] · ring id [level] · gate cls · fx cls target · fx quake · fx release · walk who anchor · face who target · name (asks for your name) · hear rumour (somebody has told you about it: flag heard:<rumour>)
+//   cam close|two|low|wide|pan|boss|over|hold target [target] [seconds] · give item [n] · take item [n] · ring id [level] · gate cls · fx cls target · fx quake · fx release · walk who anchor · come who [anchor] (steps out of there and up to you, at a cut) · face who target · name (asks for your name) · hear rumour (somebody has told you about it: flag heard:<rumour>)
 import * as THREE from 'three';
 import { check, fill } from './when.js';
 import { askName } from './name.js';
@@ -17,11 +17,15 @@ export class Scenes {
   /** Plays a list of scene lines. o.who = person you are talking to, for the picture. */
   async run(list, o = {}) {
     if (!list?.length) return; const g = this.g, p = g.player, S = this.S; this.on++; const first = this.on === 1;
-    if (first) { this.had = p.controlled; p.controlled = false; p.vel?.set?.(0, 0, 0); S.unfocus(); this.manual = JSON.stringify(list).includes('"> cam'); this.auto = !!o.who; this.partner = o.who || null; this.lastWho = null; this.lines = 0; this.staged = new Set(); if (o.who) this.greet(o.who); }
-    try { await this.list(list); } catch (e) { console.error('scene: ' + (e?.stack || e)); }
+    if (first) { this.had = p.controlled; p.controlled = false; p.vel?.set?.(0, 0, 0); S.unfocus(); this.manual = JSON.stringify(list).includes('"> cam'); this.auto = !!o.who; this.partner = o.who || null; this.lastWho = null; this.lines = 0; this.staged = new Set(); this.speakers = this.named(list); if (o.who) this.greet(o.who); }
+    try { if (first) await this.summon(); await this.list(list); } catch (e) { console.error('scene: ' + (e?.stack || e)); }
     this.on--; if (first) this.end();
   }
-  end() { const p = this.g.player; p.controlled = this.had === undefined ? true : true; if (this.shot) { this.out = 1; this.shot = null; } this.auto = false; if (this.cine) this.cinema(false); this.S.cast.released(this.partner); this.partner = null; p.cam?.snap?.(); p.humanoid?.lookAt?.(null); }
+  end() { const p = this.g.player; p.controlled = this.had === undefined ? true : true; if (this.shot) { this.out = 1; this.shot = null; } this.auto = false; if (this.cine) this.cinema(false); this.S.cast.released(this.partner); this.partner = null; this.speakers = null; if (this.black) this.fade(false, 0.6); p.cam?.snap?.(); p.humanoid?.lookAt?.(null); }
+  /** Everybody of the town who has a line in this scene. */
+  named(list, out = new Set()) { const N = this.g.data.npcs || {}; for (const e of [].concat(list || [])) { if (typeof e === 'string') { const i = e.indexOf(':'); if (i > 0 && e[0] !== '>' && e[0] !== '-' && N[e.slice(0, i)]) out.add(e.slice(0, i)); } else if (e?.ask) for (const c of e.ask) this.named(c.say, out); else if (e) { this.named(e.then, out); this.named(e.else, out); } } return out; }
+  /** Nobody speaks who is not there: whoever has a line and lives round here is brought before the first word, at whatever hour. */
+  async summon() { const C = this.S.cast, me = this.g.player.pos, L = []; for (const id of this.speakers || []) if (!C.get(id) && !C.pending.has(id)) { const w = C.placeOf(id); if (w && w.pos.distanceTo(me) < 60) L.push(C.bring(id, w)); } if (L.length) await Promise.race([Promise.all(L), this.wait(3), new Promise((k) => setTimeout(k, 8000))]); }
   async list(L) {
     let buf = []; const S = this.S, flush = async (choices) => { if (!buf.length && !choices) return 0; const b = buf; buf = []; const i = await this.g.ui.dialogue(b, choices ? { choices } : {}); return Number.isInteger(i) ? i : S.autoPick ? S.autoPick(choices) : 0; };
     const go = async (list) => { for (const e of list) {
@@ -46,9 +50,10 @@ export class Scenes {
       case 'cinema': this.cinema(a === 'on'); break;
       case 'play': this.fade(true, 0.01); /* black before and after, `fade in` opens the world again */ await S.cine.play(a); break;
       case 'title': if (a === 'nights') await this.card(['One night.', 'Two nights.', 'Three.']); else if (a === 'act') await this.card([ACTS[b]?.[0] || '', ACTS[b]?.[1] || '']); else await this.title(a === 'end'); break;
-      case 'place': { const at = S.places.at(b), p = g.player; if (at) { if (p.teleport) await p.teleport(at); else { p.pos.set(at.x, at.y, at.z); p.vel?.set?.(0, 0, 0); p.cam?.snap?.(); } } break; }
+      case 'place': { const at = S.places.at(b), p = g.player; if (at) { if (p.teleport) await p.teleport(at); else { p.pos.set(at.x, at.y, at.z); p.vel?.set?.(0, 0, 0); p.cam?.snap?.(); } this.staged = new Set(); await this.summon(); } break; }
       case 'anim': { const who = this.actor(a); who?.play?.(b, b === 'sleep' ? { loop: true, hold: true } : {}); break; }
       case 'walk': S.cast.walk(a, S.places.at(b)); break;
+      case 'come': { const n = S.cast.get(a), at = S.places.at(b), P = g.player.pos; if (n) { const d = at ? Math.hypot(at.x - P.x, at.z - P.z) : 0, y = d > 0.4 ? Math.atan2(at.x - P.x, at.z - P.z) : Math.atan2(n.pos.x - P.x, n.pos.z - P.z), q = V().set(P.x + Math.sin(y) * 2.8, P.y, P.z + Math.cos(y) * 2.8); q.y = g.world.groundAt?.(q.x, P.y + 0.8, q.z) ?? P.y; S.cast.put(n, q); S.cast.busy(a, true); S.cast.turn(n, P); this.staged?.delete(a); this.stage(n); } break; }
       case 'face': { const x = this.actor(a), t = this.spot(b, A); if (x && t) S.cast.turn(x, t); break; }
       case 'cam': this.cam(a, b, c, arguments[0][4]); break;
       case 'give': S.give(a, num(b, 1)); break;
@@ -62,7 +67,7 @@ export class Scenes {
       default: console.warn('unknown scene command: ' + k);
     }
   }
-  fade(on, s) { const ui = this.g.ui; if (typeof ui.fade === 'function') { ui.fade(on, s); return; } if (!this.veil) { this.veil = document.createElement('div'); this.veil.style.cssText = 'position:fixed;inset:0;background:#07090d;opacity:0;pointer-events:none;z-index:5'; document.body.append(this.veil); } this.veil.style.transition = `opacity ${s}s`; this.veil.style.opacity = on ? 1 : 0; }
+  fade(on, s) { this.black = !!on; const ui = this.g.ui; if (typeof ui.fade === 'function') { ui.fade(on, s); return; } if (!this.veil) { this.veil = document.createElement('div'); this.veil.style.cssText = 'position:fixed;inset:0;background:#07090d;opacity:0;pointer-events:none;z-index:5'; document.body.append(this.veil); } this.veil.style.transition = `opacity ${s}s`; this.veil.style.opacity = on ? 1 : 0; }
   /** A few words in the middle of the picture, one after the other: a new part of the story, or nights that pass. */
   async card(L) {
     const d = document.createElement('div'); d.setAttribute('aria-live', 'polite'); d.style.cssText = 'position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:.5em;pointer-events:none;z-index:6;color:#fff6e0;font-family:var(--display,Georgia,serif);text-align:center;text-shadow:0 .06em .5em rgba(10,14,26,.8),0 0 1.4em rgba(10,14,26,.55)';
@@ -90,7 +95,7 @@ export class Scenes {
   /** Somebody speaks: they move their hands, and in a talk without camera orders the picture follows the speaker. */
   line(e) {
     if (!this.busy) return; const n = this.S.cast.get(e.who), who = n ? e.who : null; this.lines++; if (n) { this.S.cast.speak(n, e.text, this.partner === e.who || this.near(n)); }
-    if (!n || this.cine) return; const s = this.shot; if (s && this.manual) { if (!s.near || s.still || this.near(n) && this.inFrame(n)) return; } else if (!this.auto && !this.near(n)) return; // orders of the writer come first, but nobody speaks from outside the picture
+    if (!n || this.cine) return; const s = this.shot; if (s && this.manual) { if (s.still || !s.near && s.t < s.secs || this.near(n) && this.inFrame(n)) return; } else if (!this.auto && !this.near(n)) return; // orders of the writer come first, but nobody speaks from outside the picture
     if (this.lastWho === who && s) { if (e.text.length > 84 && this.kind !== 'close') this.cam('close', who); return; } this.cam(this.lastWho ? 'close' : 'over', who); this.lastWho = who;
   }
   near(n) { return n.pos.distanceTo(this.g.player.pos) < 14; }

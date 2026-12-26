@@ -87,13 +87,13 @@ function save(B) { const o = { ...B, about: 'Small corrections made by tools/bal
 
 // ---------- what to run ----------
 const main = path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url); if (main) {
-  const B = arg('raw') ? {} : load();
+  const B = arg('raw') ? {} : load(); const real = () => ({ world: B.world }); /* the open world's fights apply data/balance.json (world) as the game does */
   if (word('pool') && !arg('boss') && !arg('trinkets') && !arg('real')) tellPool(pool(word('pool'))); else if (word('fix')) fix(word('fix')); else if (arg('tune')) tune(); else if (arg('tunemoves')) tuneMoves();
   else if (arg('moves')) { const r = duels(B, { rounds: 99, seconds: SECONDS }); tellKinds(r); const L = Object.entries(r.mv).map(([k, q]) => [k, rate(q.on) - rate(q.off), q]).sort((a, b) => b[1] - a[1]); const f = ([k, d, q]) => `${byId[q.id].moves.find((m) => m.id === k).name} (${k}, ${q.kind}) ${(d * 100).toFixed(0)}`; console.log('  strongest moves:', L.slice(0, LIST).map(f).join(', '), '\n  weakest moves  :', L.slice(-LIST).map(f).join(', ')); }
   else if (arg('skill')) { for (const [a, b] of [[2, 1], [3, 2], [3, 1]]) { const r = teams(B, { count: 400, seconds: SECONDS / 4, skill: [a, b] }); console.log(`skill ${a} beats skill ${b} in ${pct(r.first).trim()} of ${r.N} team matches`); } const r = duels(B, { rounds: 9, seconds: SECONDS / 4, random: true }); console.log(`class advantage wins ${pct(r.edge.w / r.edge.n).trim()} of duels, personal weakness costs ${pct(r.soft.w / r.soft.n).trim()}`); }
-  else if (arg('boss') || arg('creator')) await (await import('./balance_boss.mjs')).run({ data, dex, load, save, arg, word, pct });
+  else if (arg('boss') || arg('creator')) await (await import('./balance_boss.mjs')).run({ data: { ...data, balance: real() }, dex, load, save, arg, word, pct });
   else if (arg('real') && !arg('trinkets')) await (await import('./balance_real.mjs')).run({ data, arg, word, pct, load, save });
-  else if (arg('trinkets')) await (await import('./balance_trinkets.mjs')).run({ data, arg, word, pct, fight, load });
+  else if (arg('trinkets')) await (await import('./balance_trinkets.mjs')).run({ data: arg('real') ? { ...data, balance: real() } : data, arg, word, pct, fight, load });
   else if (arg('check')) (await import('./balance_check.mjs')).run({ data, dex, fight, balance: B });
   else { const r = duels(B, { rounds: arg('rounds', 99), seconds: SECONDS * 0.62 }); console.log(`${r.N} duels, ${r.time.toFixed(1)} s on average (${r.p10.toFixed(0)} to ${r.p90.toFixed(0)}), ${r.cut} ended by the clock`); tellCreatures(r.W, 'Duels'); tellClasses(r.cls); console.log(`  class advantage wins ${pct(r.edge.w / r.edge.n).trim()}, a personal weakness of the other side wins ${pct(r.soft.w / r.soft.n).trim()}`); tellKinds(r); const t = teams(B, { count: 1e9, seconds: SECONDS * 0.38 }); console.log(`\n${t.N} team matches, ${t.time.toFixed(0)} s on average (${t.p10.toFixed(0)} to ${t.p90.toFixed(0)}), ${t.cut} ended by the clock, ${t.swaps.toFixed(1)} swaps, ${t.links.toFixed(1)} links, ${t.fin.toFixed(1)} great strikes, ${pct(t.close).trim()} close, ${pct(t.back).trim()} won by a last ring`); tellClasses(t.cls); }
   console.log(`(${((Date.now() - t00) / 1000).toFixed(0)} s)`);

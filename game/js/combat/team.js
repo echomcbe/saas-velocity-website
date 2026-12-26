@@ -47,7 +47,7 @@ export class Team {
   }
 
   async swap(slot, o = {}) {
-    const C = this.C, g = C.g, R = g.rings, p = g.player, quick = o.forced || o.taken, why = quick ? (R.loading ? 'wait' : '') : this.why(slot); if (why) { if (why === 'wait') C.sound('denied', p); else if (why !== ' ') g.ui?.toast?.(why, { icon: 'ring' }); return false; }
+    const C = this.C, g = C.g, R = g.rings, p = g.player, quick = o.forced || o.taken, why = quick ? (R.loading ? 'wait' : '') : this.why(slot); if (why) { if (why === 'wait') C.sound('denied', p); else if (why !== ' ') g.ui?.line?.(/rest/.test(why) ? 'It needs a rest first.' : /hear/.test(why) ? 'It cannot hear. Call it back!' : 'No ring in this slot.', 'ring'); return false; }
     const r = this.ring(slot), old = this.body, oldRing = this.out, worn = !!R.worn, foe = C.foe; if (old && C.stunned(old) && !quick) { C.sound('denied', p); return false; } this.working = true; this.cool = SWAP.cool * (1 - (old?.fight?.m.swapFast || 0)); if (old && !o.forced) this.keep(old, oldRing);
     try {
       let c = null; if (typeof R.swapTo === 'function') c = await R.swapTo(slot); else if (!old) c = await R.throwRing?.(slot); else if (typeof R.spawn === 'function') { // a plain change without a picture, for tests
@@ -66,13 +66,13 @@ export class Team {
   /** The creature you wear, or the one beside you, has no life left. Returns true when the next ring takes over. */
   fallen(a, by) {
     const C = this.C, g = C.g, r = this.out, p = g.player; if (!r || a !== this.body) return false; if (this.falling === a) return true; this.down.add(r.uid); this.gift = a.fight.m.on?.onFaint || null; if (this.taken && this.next(by) < 0) C.bossRun?.call?.home(false); /* the last one comes home at once */ const i = this.next(by); g.bus.emit('ring:down', { uid: r.uid, id: r.id, left: i < 0 ? 0 : this.left }); if (i < 0) return false;
-    this.falling = a; a.hp = 1; a.alive = true; a.fight.gone = true; C.play(a, 'faint'); C.sound('faint', a); C.slow(0.25, 0.6); C.hitstop(0.1); C.shake(0.4, 0.3); C.number(a, 'Down', 'stagger'); const name = g.data.byId[r.id]?.name || 'Your creature', nx = g.data.byId[this.ring(i).id]?.name || 'The next ring'; g.ui?.toast?.(`${name} is down. ${nx} takes over!`, { icon: 'ring' }); let tries = 0;
+    this.falling = a; a.hp = 1; a.alive = true; a.fight.gone = true; C.play(a, 'faint'); C.sound('faint', a); C.slow(0.25, 0.6); C.hitstop(0.1); C.shake(0.4, 0.3); C.number(a, 'Down', 'stagger'); const name = g.data.byId[r.id]?.name || 'Your creature', nx = g.data.byId[this.ring(i).id]?.name || 'The next ring'; g.ui?.line?.(`${nx} takes over!`, 'ring'); let tries = 0;
     const go = async () => { if (this.falling !== a) return; if (this.working || g.rings.loading || g.rings.busy) { if (++tries < 40) { C.later(0.1, go); return; } } const ok = this.body === a && p.alive !== false && await this.swap(i, { forced: true }); this.falling = null; if (ok) return; r.hp = 0; if (this.body === a) { a.hp = 0; a.alive = false; a.state = 'faint'; g.bus.emit('faint', C.tale(a, by)); } }; C.later(0.6, go); return true;
   }
   /** You fall in human form: a ring that can still fight closes around you. */
   catchYou(by) {
     const C = this.C, g = C.g, R = g.rings, p = g.player; if (!C.inFight || p.mode === 'creature' || typeof R?.wear !== 'function' || this.falling) return !!this.falling && this.falling === p; if (this.taken && this.next(by) < 0) C.bossRun?.call?.home(false); const at = R.companion && this.able(R.companionRing) ? R.equipped.indexOf(R.companionRing.uid) : this.next(by); if (at < 0) return false;
-    this.falling = p; p.hp = 1; p.fight.gone = true; C.play(p, 'stagger', { time: 0.8 }); C.sound('ring_catch', p); C.slow(0.25, 0.8); g.ui?.toast?.(`${g.data.byId[this.ring(at).id]?.name || 'Your ring'} catches you!`, { icon: 'ring' });
+    this.falling = p; p.hp = 1; p.fight.gone = true; C.play(p, 'stagger', { time: 0.8 }); C.sound('ring_catch', p); C.slow(0.25, 0.8); g.ui?.line?.(`${g.data.byId[this.ring(at).id]?.name || 'Your ring'} catches you!`, 'ring');
     const done = (ok) => { this.falling = null; p.fight.gone = false; if (ok) { p.hp = Math.max(p.hp, Math.round(p.maxHp * 0.2)); C.freshFight(p.body || p); } else { p.hp = 0; C.faint(p, by); } }; let tries = 0; const go = () => { if (this.falling !== p) return; if ((R.busy || R.loading || R.recalling) && ++tries < 60) { C.later(0.1, go); return; } Promise.resolve(R.wear(at)).then((ok) => done(!!ok && !!p.body)).catch(() => done(false)); }; C.later(0.35, go); return true;
   }
 }

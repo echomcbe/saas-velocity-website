@@ -326,19 +326,25 @@ def fur():
     SG = [('faR', FR[0], FR[1], .084), ('fbR', FR[1], FR[2], .054), ('baR', BK[0], BK[1], .150), ('bbR', BK[1], BK[2], .078)]; SD = np.array([unit(c - a) for _, a, c, _ in SG])
     def seg(P): dd = np.array([np.linalg.norm(P - (a + (c - a) * np.clip((P - a) @ (c - a) / ((c - a) @ (c - a)), 0, 1)[:, None]), axis=1) / r for _, a, c, r in SG]); w = dd.argmin(0); return np.where(((dd.min(0) < 1) | (P[:, 1] < .520)) & ~hd_(P) & ((w % 2 > 0) | ((np.abs(P[:, 0]) > .072) & (P[:, 1] < np.where(w == 0, .790, .860)))), w, -1)
     low = lambda P: (seg(P) >= 0) & (seg(P) % 2 > 0); fade = lambda P: smooth(.32, .44, P[:, 1])
+    def back(P): q = (P - K.hc) / H; return np.maximum(smooth(.0, -.11, q[:, 2]) * smooth(.10, .02, q[:, 1]), smooth(-.070, -.135, q[:, 1]))   # NO BLADES ON THE FACE: only behind the cheeks and under the chin, growing from nothing
     def keep(P, N):
         x, y = (P - ep) @ KQ['u'] / KQ['z'], (P - ep) @ KQ['v'] / KQ['z']; q = (P - K.hc) / H; hh = hd_(P); moon = (np.hypot(q[:, 0], q[:, 1] - .120) < .046) & (q[:, 2] > .05); mouth = (np.abs(P[:, 1] - K.my(P)) < .007) & (q[:, 2] > .13); fr = np.min([np.linalg.norm(P - f, axis=1) for f in fk_], 0) < .009; star = np.min([np.linalg.norm(P - c, axis=1) / r for c, r in S3], 0) < .62
-        return ~(hh & (((np.hypot((x + .06) / .86, y / .70) < 1.) & (q[:, 2] > .02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.026, .292), axis=1) < .036))) & ~star & (P[:, 1] > .325)
+        return ~(hh & (((np.hypot((x + .06) / .86, y / .70) < 1.) & (q[:, 2] > .02)) | moon | mouth | fr | (np.linalg.norm(q - V(0, -.026, .292), axis=1) < .036))) & ~star & (P[:, 1] > .325) & (~hh | (back(P) > .04 + .45 * noise3(P, 60., 2)))
     def flow(P, N):
         q = (P - K.hc) / H; f = q - V(0, -.03, .27); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9) + V(0, -.20, 0) * smooth(.02, -.10, q[:, 1])[:, None] + V(0, .10, -.3) * smooth(.04, .12, q[:, 1])[:, None] + V(0, -.25, -.60) * smooth(.05, .11, np.abs(q[:, 0]))[:, None] + V(0, -.22, 0) * (smooth(-.075, -.125, q[:, 1]) * smooth(.12, .20, tp(P)))[:, None]; g_ = seg(P)
         return np.where(hd_(P)[:, None], f, np.where((g_ >= 0)[:, None], SD[np.maximum(g_, 0)] + V(0, 0, -.30), lerp(V(0, -.30, -1.), V(0, -1., -.45), smooth(-.02, .16, P[:, 2])[:, None])))
     def pal(P, N):
         A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; s_ = np.where(hd_(P), 1.2 * np.clip(-.02 - (P[:, 2] - K.hc[2]) / H, 0, 1), dusk(A, P)) + .16 * (noise3(P + 7., 30., 2) - .5) + .05; o = np.array([f'fu{i}' for i in range(6)])[np.clip((s_ * 6.4).astype(int), 0, 5)]
         return np.where((P[:, 1] < .40) & ~hd_(P), 'ful', np.where((N[:, 1] < -.10) & (s_ < .30), 'fuw', o))
-    pelt(K, (0, .30, -.72), (.36, 1.62, .98), keep, flow, lambda P, N: np.where(hd_(P), lerp(.010, .032, smooth(.03, .24, tp(P))) + .010 * smooth(-.055, -.115, (P[:, 1] - K.hc[1]) / H) * smooth(.12, .20, tp(P)), np.where(low(P), lerp(.020, .034, fade(P)), lerp(.050, .086, smooth(.08, .26, P[:, 2]) * smooth(.74, .92, P[:, 1])))),
-         lambda P, N: np.where(hd_(P), lerp(.0072, .0136, smooth(.03, .22, tp(P))), np.where(low(P), .0165, .0225)), lambda P, N: [('neck1' if y < K.hc[1] - .125 * H and z < K.hc[2] + .06 * H else 'head') if hh else SG[g_][0] if g_ >= 0 else 'neck1' if y > 1.13 else 'neck' if y > 1.00 and z > .02 else 'chest' if z > .0 else 'spine' if z > -.22 else 'hips' for hh, g_, y, z in zip(hd_(P), seg(P), P[:, 1], P[:, 2])], pal, lift=lambda P, N: np.where(hd_(P), .10, np.where(low(P), .12, .17)), width=.150, sway=.13, n0=520000, m=3)
+    G_, L_ = 1.6, 1.2   # fewer, longer and wider blades (4,400 before, every blade a piece of its own: more than any budget of the game can hold)
+    nh = lambda P: np.where(P[:, 1] > 1.0, lerp(.30, 1., smooth(.215, .40, np.linalg.norm(((P - K.hc) / H - V(0, .02, .06)) * V(1, 1, .72), axis=1))), 1.)   # round the head the neck blades start short, no collar edge
+    br = lambda P: ~hd_(P) & (P[:, 2] > .0) & (P[:, 1] > .80)   # the breast gets the blades the face gave up
+    pelt(K, (0, .30, -.72), (.36, 1.62, .98), keep, flow, lambda P, N: L_ * np.where(hd_(P), 1., nh(P)) * np.where(hd_(P), lerp(.006, .030, smooth(.1, 1., back(P))), np.where(low(P), lerp(.020, .034, fade(P)), lerp(.050, .086, smooth(.08, .26, P[:, 2]) * smooth(.74, .92, P[:, 1])))),
+         lambda P, N: np.where(br(P), 1.35, G_) * np.where(hd_(P), .0135, np.where(low(P), .0165, .0225)), lambda P, N: [('neck1' if y < K.hc[1] - .125 * H and z < K.hc[2] + .06 * H else 'head') if hh else SG[g_][0] if g_ >= 0 else 'neck1' if y > 1.13 else 'neck' if y > 1.00 and z > .02 else 'chest' if z > .0 else 'spine' if z > -.22 else 'hips' for hh, g_, y, z in zip(hd_(P), seg(P), P[:, 1], P[:, 2])], pal, lift=lambda P, N: np.where(hd_(P), lerp(.01, .12, back(P)), np.where(low(P), .12, .17)), width=.200, sway=.13, n0=520000, m=3)
 fur()
-K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .030, .34, tone=.04, gap=.08, nose=None, mouthc='#f3e2ec', marks=[
+def grain(p, n_):   # the way the short fur grows: on the face from the nose outward and back, painted only
+    f = (p - K.hc) / H - V(0, -.03, .27); f = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9); body = np.where((p[:, 1] < K.S * .6)[:, None], V(0, -2.15, -.4), V(0, -.55, -1.)); return unit3(np.where((np.linalg.norm((p - K.hc) / H, axis=1) < .26)[:, None], f, body))
+K.coat('#fdf4f8', '#fffafc', '#fffdfd', 'fur', .030, .55, flow=grain, tone=.16, gap=.28, nose=None, mouthc='#f3e2ec', marks=[
     m_dusk, m_chin, m_night, m_mist, m_moonlit, moonmark,
     K.m_dots('#ffcf6e', FRK, [.0042, .0056, .0042], .8, head=True),
     K.m_head('#f08fb4', (0, -.022, .296), (.0205, .0130, .020), .12), K.m_line('#c98ab0', [(0, -.040, .300), (0, -.056, .299), (0, -.069, .296)], .0030, head=True, taper=False)])

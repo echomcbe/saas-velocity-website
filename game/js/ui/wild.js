@@ -22,7 +22,7 @@ export class Wild {
     if (m.c !== c) { m.c = c; m.k = 0; m.t = 0; m.full = 0; m.step = 0; }
     if (step > 1 && m.step < 2) m.t = 0;
     m.step = Math.max(m.step, step || 1);
-    const T = this.ui.teach; if (T && !T.done.warned) { T.done.warned = 1; this.ui.after(0.5, () => this.ui.toast('It is warning you. Step back and it calms down', { icon: 'attack', kind: 'warn', time: 6 })); }
+    const T = this.ui.teach; if (T && !T.done.warned) { T.done.warned = 1; this.ui.after(0.5, () => this.ui.line('It warns you. Step back to calm it.', 'attack')); }
   }
   /** 0..1 how close it is to striking: the creature's own suspicion where it has one, the clock for those that have already made up their mind. */
   anger(m, dt) { const s = m.c.mind?.suspicion; m.t += dt; return clamp(m.step > 1 || typeof s !== 'number' ? m.t / LONG : (s - 0.02) / 1.05); }

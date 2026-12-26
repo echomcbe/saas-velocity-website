@@ -85,25 +85,26 @@ hboth([h(.052, -.084, .535, .004), h(.046, -.068, .582, .011), h(.030, -.064, .6
 EYES = []
 for sg, c in ((1, 'L'), (-1, 'R')):
     n = unit(RT * sg * 1. + UP * -.14 + FW * .95); e1 = unit(FW + UP * .02 - n * np.dot(n, FW + UP * .02)); e2 = unit(np.cross(n, e1)); e2 = e2 if e2 @ UP > 0 else -e2
-    o = T(.108 * sg, -.062, .160); o[1] = lifty(o[1]); a = .140 * HS; EYES.append(dict(o=o, n=n, e1=e1, e2=e2, a=a, bone='eye' + c, sg=sg))
+    o = T(.140 * sg, -.050, .160); o[1] = lifty(o[1]); a = .175 * HS; EYES.append(dict(o=o, n=n, e1=e1, e2=e2, a=a, bone='eye' + c, sg=sg))
     def E(u, v, w, r, f=1.): p = o + e1 * u * a + e2 * v * a + n * w * a; return [p[0], p[1], p[2], r * a, f]
     add([E(-.58, 0, -.40, .28), E(0, 0, -.38, .31), E(.50, 0, -.40, .23)], grp=FACE, k=.05, bone='head', lift=False)
 # the mask: a thin central blade, and a thinner one under each eye. The upper line of the face IS the horn (below)
-add([h(0, .020, -.14, .060, .40), h(0, .030, .04, .130, .22), h(0, .012, .26, .115, .24), h(0, -.030, .58, .055, .34), h(0, -.108, .98, .005, .6)], grp=BONE, k=.035, flat=UP, bone='head', n=56, tag=3)
-hboth([h(.022, -.092, .66, .003, .25), h(.062, -.128, .42, .034, .20), h(.112, -.152, .14, .050, .18), h(.150, -.142, -.14, .042, .19), h(.190, -.090, -.46, .003, .25)], grp=BONE, k=.012, flat=(1, .3, 0), n=48, tag=3, s=0)
+add([h(0, .020, -.14, .060, .40), h(0, .030, .04, .130, .22), h(0, .012, .26, .115, .24), h(0, -.030, .58, .055, .34), h(0, -.108, .98, .005, .6)], grp=BONE, k=.035, flat=UP, bone='head', n=120, tag=3)
+hboth([h(.018, -.098, .66, .003, .34), h(.050, -.140, .42, .034, .30), h(.084, -.170, .14, .048, .27), h(.118, -.160, -.14, .040, .29), h(.180, -.100, -.46, .003, .34)], grp=BONE, k=.012, flat=(1, .3, 0), n=140, tag=3, s=0)
+hboth([h(.030, .052, .22, .010, .4), h(.092, .074, -.02, .046, .28), h(.146, .098, -.27, .030, .32), h(.196, .122, -.54, .002, .5)], grp=BONE, k=.012, flat=(1, .2, 0), n=90, tag=3, s=0)          # the brow point, swept back
 # ---- the two great horns: each is one bow from the beak tip over the brow and round to the tail, thickest at the crown.
 # They start together and drift apart while they climb, are widest behind the neck and close again at the tail
 HORN = []
 for sg in (1, -1):
     end = -117 if sg > 0 else -111; wob = 0. if sg > 0 else .008
     pts = [h(sg * .010, -.106, .96, .004, .5), h(sg * .022, -.046, .66, .044, .5), h(sg * .040, .004, .34, .076, .48), h(sg * .058, .030, .04, .098, .5),
-           P(17, .140, .66, q=.11, x=sg * .13), P(1, .170, .58, q=.07 + wob, x=sg * .23), P(-22, .176, .50, x=sg * .33), P(-46, .158, .46, x=sg * .36), P(-68, .122, .48, x=sg * .31), P(-88, .080, .5, x=sg * .22), P(-106, .040, .55, x=sg * .12), P(end, .003 if sg > 0 else .016, .6, x=sg * .06)]
+           P(17, .158, .66, q=.10, x=sg * .17), P(1, .196, .58, q=.06 + wob, x=sg * .34), P(-22, .204, .50, x=sg * .52), P(-46, .180, .46, x=sg * .46), P(-68, .140, .52, x=sg * .24), P(-88, .096, .55, x=sg * .10), P(-106, .048, .65, x=sg * .06), P(end, .003 if sg > 0 else .016, .6, x=sg * .06)]
     HORN.append(add(pts, grp=BONE, k=.022, n=120, bone='head', tag=4))
 # ---- bone-white blades at shoulder and hip, the breast keel
 for i, a in enumerate((92, 106, 120)):
     for sg in (1, -1):
         j = RN.uniform(.94, 1.05); l = (1.0, 1.04, .96)[i] if sg > 0 else (.95, 1.07, .9)[i]
-        add(side([[*P(a, 0, q=-.30, x=.15)[:3], .06, .4], [*P(a + 16 * l, 0, q=-.20, x=(.50, .49, .52)[i])[:3], (.122, .092, .086)[i] * j, .17], [*P(a + 42 * l, 0, q=-.075, x=(.53, .53, .57)[i])[:3], (.072, .060, .058)[i] * j, .18], [*P(a + 72 * l, 0, q=.025, x=.46 + .10 * i)[:3], .003, .3]], sg), grp=BONE, k=.035, flat=(sg, 0, .2), n=40, tag=6, bone='chest')
+        add(side([[*P(a, 0, q=-.30, x=.15)[:3], .06, .4], [*P(a + 16 * l, 0, q=-.20, x=(.50, .49, .52)[i])[:3], (.122, .092, .086)[i] * j, .24], [*P(a + 42 * l, 0, q=-.075, x=(.53, .53, .57)[i])[:3], (.072, .060, .058)[i] * j, .25], [*P(a + 72 * l, 0, q=.025, x=.46 + .10 * i)[:3], .003, .3]], sg), grp=BONE, k=.035, flat=(sg, 0, .2), n=40, tag=6, bone='chest')
 
 # the great shoulder plates, each with its point curving back into the circle
 for sg in (1, -1):
@@ -270,11 +271,11 @@ def onskin(o, d):
 HOLY = []
 for sg in (1, -1):
     pts = []
-    for a, th in ((56, 50), (64, 42), (74, 37), (84, 37)):
+    for a, th in ((56, 50), (64, 42), (73, 37)):
         o = np.array(P(a, 0, x=sg * .03)[:3]); o[1] = lifty(o[1]); rad = np.array([0, np.cos(np.radians(a)), np.sin(np.radians(a))]); pts.append(onskin(o, rad * np.cos(np.radians(th)) + np.array([sg, 0, 0]) * np.sin(np.radians(th))))
-    for q, d in (((.46, 2.10, 1.86), (.50, 0, .86)), ((.64, 1.72, 1.74), (.48, 0, .88)), ((.71, 1.40, 1.75), (.42, 0, .9)), ((.72, 1.15, 1.86), (.42, 0, .9)), ((.72, .92, 1.975), (.42, 0, .9)), ((.685, .66, 2.04), (.42, 0, .9)), ((.652, .43, 2.105), (.42, 0, .9)), ((.605, .25, 2.145), (.42, 0, .9)), ((.592, .185, 2.158), (.42, 0, .9))):
+    for q, d in (((.42, 2.20, 1.95), (.50, 0, .86)), ((.62, 1.76, 1.86), (.55, 0, .83)), ((.72, 1.38, 1.80), (.55, 0, .83)), ((.72, 1.12, 1.89), (.42, 0, .9)), ((.72, .92, 1.975), (.42, 0, .9)), ((.685, .66, 2.04), (.42, 0, .9)), ((.652, .43, 2.105), (.42, 0, .9)), ((.605, .25, 2.145), (.42, 0, .9)), ((.592, .185, 2.158), (.42, 0, .9))):
         o = np.array([q[0] * sg, lifty(q[1]), q[2]]); pts.append(onskin(o, np.array([d[0] * sg, d[1], d[2]])))
-    Q = gaussian_filter1d(catmull(np.array(pts), 700), 60, axis=0, mode='nearest')
+    Q = gaussian_filter1d(catmull(np.array(pts), 700), 80, axis=0, mode='nearest')
     for _ in range(5): Q = Q - at(Q, S_, C_, FOLD, BODY)[0][:, None] * grad(Q, BODY)                     # back onto the skin
     HOLY.append(gaussian_filter1d(Q, 6, axis=0, mode='nearest'))
 HTREE = cKDTree(np.vstack(HOLY))
@@ -343,7 +344,7 @@ def paint_hide(Pn, N, fi, ao, cv, dr, face):
         for e in EYES:
             d = Pn - e['o']; u = d @ e['e1'] / e['a']; v = d @ e['e2'] / e['a']; w = d @ e['n'] / e['a']
             rr = np.hypot(u / 1.25, v / .55); near_ = smooth(-.8, -.3, w)
-            c = lerp3(c, hx('#030208'), smooth(2.6, 1.1, rr) * near_ * .97)                               # deep shadow, no ring
+            c = lerp3(c, hx('#030208'), smooth(2.1, 1.0, rr) * near_ * .95)                               # deep shadow, no ring
             
         d = holy(Pn); spill = np.exp(-d / .04); em = em + hx('#ff7a2a') * (spill * .03)[:, None]
     return c, hm, ro, em
@@ -368,24 +369,24 @@ def _vor(Q, seed):
 def paint_bone(Pn, N, fi, ao, cv, dr):
     n1, n2, n3 = noise3(Pn, 1.3, 3) - .5, noise3(Pn + 4, 6., 3) - .5, noise3(Pn + 1, 140., 2) - .5
     u, r, tag = fi[:, 2], fi[:, 3], fi[:, 4]
-    c = lerp3(np.tile(hx('#e6dac8'), (len(Pn), 1)), hx('#ddcdb8'), np.clip(n1 * 2. + .5, 0, 1))
-    c = lerp3(c, hx('#f2eadb'), smooth(.0, .4, n2) * .35)
+    c = lerp3(np.tile(hx('#dccfbc'), (len(Pn), 1)), hx('#d0bfab'), np.clip(n1 * .9 + .5, 0, 1))
+    c = lerp3(c, hx('#f2eadb'), smooth(.0, .4, n2) * .12)
     v = u * 44 + n1 * 3 + n2 * .5; g = np.exp(-(((v - np.floor(v)) - .5) / .09) ** 2) * np.where(tag >= 5, .15, 1.)               # very fine growth lines
-    c = c * (1 - .032 * g + .03 * n3)[:, None]
+    c = c * (1 - np.where(tag == 4, .062, .028) * g + .03 * n3)[:, None]
     edge = smooth(.18, .9, cv) * np.where(tag >= 5, .45, 1.); c = lerp3(c, hx('#fff6e4'), edge * .6)
     c = lerp3(c, hx('#b89a92'), smooth(.15, .9, -cv) * .35)
     em = hx('#ffb270') * (edge * .085 + smooth(.045, .006, r) * .07)[:, None]                        # warm light through the thin edges
     for e in EYES:
         q_ = Pn - e['o']; d = np.sqrt((q_ @ e['e1'] / 1.3) ** 2 + (q_ @ e['e2'] * 2.0) ** 2 + (q_ @ e['n']) ** 2) / e['a']; sh = smooth(1.25, .75, d) * smooth(.45, -.25, N[:, 1]); c = lerp3(c, hx('#1a1220'), sh * .92)
     d = holy(Pn); spill = np.exp(-d / .045); c = lerp3(c, hx('#f4b684'), spill * .35); em = em + hx('#ff8c3a') * (spill * .06)[:, None]
-    hm = -.00028 * g + .00018 * n3
+    hm = -.00022 * g
     ro = np.full(len(Pn), .34)
     return c, hm, ro, em
 
 def paint_hoof(Pn, N, fi, ao, cv, dr):
     n3 = noise3(Pn, 90., 2) - .5; ring = .5 + .5 * np.sin(Pn[:, 1] * 260)
     c = np.tile(hx('#0b0810'), (len(Pn), 1)) * (1 + .12 * ring + .3 * n3)[:, None]; c = lerp3(c, hx('#3a2c38'), smooth(.3, 1., cv) * .5)
-        return c, -.0006 * ring, np.full(len(Pn), .24), np.zeros((len(Pn), 3))
+    return c, -.0006 * ring, np.full(len(Pn), .24), np.zeros((len(Pn), 3))
 
 def bake(name, v, f, n, grp, paint, tex, bone=None, wfun=None):
     mi, f2, uv = unwrap(v, f, n, tex); v, n = v[mi], n[mi]; say(name, 'unwrapped', len(v))
@@ -414,7 +415,7 @@ def eyes():
     nu, nv = 33, 17; V_, N_, U_, F_, W_, off = [], [], [], [], [], 0
     for e in EYES:
         uu = np.linspace(-1, 1, nu); tt = np.linspace(0, 1, nv); U, Tt = np.meshgrid(uu, tt); k = np.clip(1 - U ** 2, 0, 1)
-        top = .125 * k ** .80 + .06 * (-U); bot = -.085 * k ** .95 + .06 * (-U); Vv = bot + (top - bot) * Tt
+        top = .165 * k ** .80 + .06 * (-U); bot = -.100 * k ** .95 + .06 * (-U); Vv = bot + (top - bot) * Tt
         W = .17 * np.sqrt(np.clip(1 - (U / 1.04) ** 2 - ((Vv + .07 * U) / .42) ** 2, 0, 1)) - .01
         p = e['o'] + e['a'] * (U[..., None] * e['e1'] + Vv[..., None] * e['e2'] + W[..., None] * e['n'])
         nn = np.cross(np.gradient(p, axis=1).reshape(-1, 3), np.gradient(p, axis=0).reshape(-1, 3)) + e['n'] * 1e-7; nn /= np.linalg.norm(nn, axis=1, keepdims=True); nn = -nn if (nn @ e['n']).mean() < 0 else nn; nn = unit3(nn * .6 + e['n'] * .4)
@@ -425,7 +426,7 @@ def eyes():
     s = 512; yy, xx = np.mgrid[0:s, 0:s] / (s - 1); x = (xx - .5) * 2.2; y = (.5 - yy) * .8
     fib = noise3(np.stack([x * 9, y * 9, x * 0], -1).reshape(-1, 3), 1.6, 4).reshape(s, s)
     r = np.hypot((x + .03) / .85, (y - .015) / .17)
-    c = mix(hx('#fffdf0'), hx('#ffe9a6'), smooth(.1, .55, r)); c = mix(c, hx('#d68a30'), smooth(.45, .95, r)); c = mix(c, hx('#5a2c10'), smooth(.85, 1.3, r)); c = c * (.93 + .14 * fib)[..., None]
+    c = mix(hx('#ffffff'), hx('#fff2c4'), smooth(.15, .65, r)); c = mix(c, hx('#e29a3c'), smooth(.6, 1.05, r)); c = mix(c, hx('#5a2c10'), smooth(.85, 1.3, r)); c = c * (.93 + .14 * fib)[..., None]
     pm = smooth(1.6, .5, (np.abs(x + .04) / .045) ** 2 + (np.abs(y - .02) / .12) ** 2); c = mix(c, hx('#9a6424'), pm * .55)    # the slit: only a softer breath
     f_ = lambda a: Image.fromarray((srgb(a) * 255 + .5).astype(np.uint8))
     return dict(name='eye', v=np.vstack(V_), n=np.vstack(N_), uv=np.vstack(U_), f=np.vstack(F_), w=np.vstack(W_), color=f_(c), emit=f_(c * .95), rough=.07)

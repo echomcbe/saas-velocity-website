@@ -61,10 +61,14 @@ function shades(scene, meshes) {
   return out;
 }
 const eyeAt = new THREE.Vector3();
+/** How much warm light of its own the skin carries (mean of its glow picture): from about 0.05 on the creature is lit from inside (look.js). */
+function warmth(m) {
+  try { const img = m?.material.emissiveMap?.image; if (!img) return false; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += (d[i] / 255) ** 2.2; g += (d[i + 1] / 255) ** 2.2; b += (d[i + 2] / 255) ** 2.2; } return r / 1024 > 0.05 && g < 0.8 * r && b < 0.6 * r; } catch (e) { return false; }
+}
 function prepare(g) {
   const scene = g.scene, meshes = []; scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o); }); const shade = shades(scene, meshes); stump(meshes); mendNormals(meshes); try { scene.userData.moved = reseat(meshes); } catch (e) { /* an unusual skeleton keeps its skin as it is */ } let lid = null;
   for (const m of meshes) { const t = m.material; if (t.map) t.map.anisotropy = 4; if (/eye/.test(t.name)) { t.userData.eye = true; t.userData.rows = t.map?.image ? Math.max(1, Math.round(t.map.image.height / t.map.image.width)) : 1; } }
-  const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid, shade };
+  const eye = meshes.find((m) => m.material.userData.eye), skin = meshes.find((m) => !m.material.userData.eye); if (eye && skin) lid = lidColor(eye, skin); return { scene, meshes, lid, shade, inner: warmth(meshes.find((m) => m.material.name === 'skin')) };
 }
 /** Skin that hangs on nothing but the root of an animal with hips is not the animal: it is the stump or stone it was painted on. It gets a bone of its own, `perch`, so the game can take it away. */
 function stump(meshes) {
@@ -84,7 +88,7 @@ function lidColor(eye, skin) {
 }
 
 // ---------------------------------------------------------------- the look of one copy
-const HEAD = `uniform vec4 uTint; uniform vec4 uGlow; uniform vec4 uFlash; uniform vec4 uLit; uniform vec4 uGone; uniform vec3 uFade; varying vec3 vCr;
+const HEAD = `uniform vec4 uTint; uniform vec4 uGlow; uniform vec4 uFlash; uniform vec4 uLit; uniform vec4 uGone; uniform vec3 uFade; uniform vec4 uHole; uniform float uHoleK; varying vec3 vCr;
 float crH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float crN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(crH(i),crH(i+vec3(1,0,0)),f.x),mix(crH(i+vec3(0,1,0)),crH(i+vec3(1,1,0)),f.x),f.y),mix(mix(crH(i+vec3(0,0,1)),crH(i+vec3(1,0,1)),f.x),mix(crH(i+vec3(0,1,1)),crH(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 const EYE = `uniform float uLid; uniform vec3 uLidC; uniform float uRows; uniform vec2 uGaze;`;
@@ -97,7 +101,8 @@ function dress(src, u, eye, ao, inner) {
   const m = src.clone(); m.userData = { ...src.userData }; if (m.isMeshStandardMaterial) { m.envMapIntensity = eye ? 0.45 : 0.9; if (eye) m.roughness = Math.max(m.roughness, 0.85); } // the light in the eye is painted; a glossy surface on top looks like plastic
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCr;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvCr=transformed;');
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (eye ? EYE : '')); let gone = `float crE=0.; if(uGone.a>.001){ float crQ=crN(vCr*uFade.x)*.65+crN(vCr*uFade.x*2.7)*.35; float crD=crQ-uGone.a*1.12+.06; if(crD<0.) discard; crE=1.-smoothstep(0.,.10,crD); }`;
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (eye ? EYE : '')); let gone = `float crE=0.; if(uGone.a>.001){ float crQ=crN(vCr*uFade.x)*.65+crN(vCr*uFade.x*2.7)*.35; float crD=crQ-uGone.a*1.12+.06; if(crD<0.) discard; crE=1.-smoothstep(0.,.10,crD); }
+if(uHoleK>.004){ float hl=length(vViewPosition), tl=length(uHole.xyz); if(hl<tl-uHole.w*.5){ float hw=uHoleK*(1.-smoothstep(.7,1.15,length(cross(vViewPosition/hl,uHole.xyz/tl))*tl/uHole.w)); if(hw>0. && fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<hw*.84) discard; } }`; // see-through where this body stands before the foe (people/camera.js)
     let blink = ''; if (eye) blink = `
       { float crY=(.5-fract(vMapUv.y*uRows))*2.2, crX=(vMapUv.x-.5)*3.; float line=mix(1.35,-1.02,uLid)+.10*crX*crX*(1.-uLid*.6); float lid=smoothstep(line-.05,line+.05,crY)*step(.004,uLid); float shade=mix(.62,1.,smoothstep(line,line+.75,crY)); float rim=1.-smoothstep(.0,.16,abs(crY-line)); if(lid>.0){ diffuseColor.a=max(diffuseColor.a,0.); } crLid=lid; diffuseColor.rgb=mix(diffuseColor.rgb,uLidC*shade*(1.-.55*rim),lid); }`;
     f = f.replace('#include <map_fragment>', eye ? `${DEEP}\n#ifdef USE_MAP\n diffuseColor*=texture2D(map,vMapUv+eyO);\n#endif\nfloat crLid=0.;${blink}` : '#include <map_fragment>').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb, uTint.rgb*(.25+1.5*dot(diffuseColor.rgb,vec3(.3,.59,.11))), uTint.a);\n' + gone);
@@ -121,8 +126,8 @@ export async function loadCreature(id, { stage = 3, risen = false, far = false, 
   fine = fine && !far && grown && !!line.near; const file = far && line.far ? line.far : line.file; let e = fine ? fetchNear(line) : grown ? fetchModel(file) : fetchYoung(file, line, Math.max(1, Math.round(stage)), key, T.byId[key]?.animal || ''), tpl; e.users++; try { tpl = await e.ready; } catch (err) { e.users--; if (fine) { console.warn('near model ' + key + ': ' + (err?.message || err)); return loadCreature(id, { stage, risen, far, perch }); } if (grown) throw err; console.warn('young body of ' + key + ': ' + (err?.message || err)); e = fetchModel(file); e.users++; grown = true; try { tpl = await e.ready; } catch (er2) { e.users--; throw er2; } } /* an unusual skeleton simply stays as it is */ if (!grown) { line = e.rec; key = `${key}@${stage}`; }
   let rig = rigs.get(key); if (!rig || (rig.rough && !far)) { rig = new RigDef(tpl.scene, line); rig.rough = far; rigs.set(key, rig); }
   const { root, meshes, skeletons } = copy(tpl); root.name = 'creature-' + id; if (!perch) root.traverse((o) => { if (o.isBone && PROP.test(o.name)) o.scale.setScalar(1e-4); }); const cls = T.classes[rec.cls || id.split('_')[0]] || {}, base = new THREE.Color(cls.color || '#ffffff'), size = Math.max(rig.H, rig.length);
-  const u = { uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uGlow: { value: new THREE.Vector4(base.r, base.g, base.b, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uLit: { value: new THREE.Vector4(1, 1, 1, 0) }, uGone: { value: new THREE.Vector4(1, 1, 1, 0) }, uFade: { value: new THREE.Vector3(9 / size, 1 / size, 0) } }, ue = { ...u, uGaze: { value: new THREE.Vector2() }, uLid: { value: 0 }, uLidC: { value: (line.lid && new THREE.Color(line.lid)) || tpl.lid || new THREE.Color('#2a2024') }, uRows: { value: 1 } };
-  const inner = /^fire/.test(id) && meshes.some((q) => /^steam_/.test(q.material.name)); /* their heads are lit by their own fire */ const mats = [], own = new Map(); const reach = size * 1.1, ball = new THREE.Sphere(new THREE.Vector3(0, rig.H * 0.5, 0), reach);
+  const u = { uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uGlow: { value: new THREE.Vector4(base.r, base.g, base.b, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uLit: { value: new THREE.Vector4(1, 1, 1, 0) }, uGone: { value: new THREE.Vector4(1, 1, 1, 0) }, uFade: { value: new THREE.Vector3(9 / size, 1 / size, 0) }, uHole: { value: new THREE.Vector4(0, 0, -1, 1) }, uHoleK: { value: 0 } }, ue = { ...u, uGaze: { value: new THREE.Vector2() }, uLid: { value: 0 }, uLidC: { value: (line.lid && new THREE.Color(line.lid)) || tpl.lid || new THREE.Color('#2a2024') }, uRows: { value: 1 } };
+  const inner = tpl.inner || (/^fire/.test(id) && meshes.some((q) => /^steam_/.test(q.material.name))); /* lit by its own fire or sun: throat, belly, mane */ const mats = [], own = new Map(); const reach = size * 1.1, ball = new THREE.Sphere(new THREE.Vector3(0, rig.H * 0.5, 0), reach);
   for (const m of meshes) { const s = m.material; if (!own.has(s)) { if (s.userData.eye) ue.uRows.value = s.userData.rows || 1; const n = dress(s, s.userData.eye ? ue : u, s.userData.eye, meshes.every((q) => q.material !== s || q.geometry.attributes._ao), inner); own.set(s, n); mats.push(n); } m.material = own.get(s); m.boundingSphere = ball; m.boundingBox = new THREE.Box3(new THREE.Vector3(-reach, -reach, -reach), new THREE.Vector3(reach, reach + rig.H, reach)); m.castShadow = !m.userData.eye; m.receiveShadow = !m.userData.eye; m.frustumCulled = false; }
   const box = new THREE.Box3(new THREE.Vector3(rig.lo.x, 0, rig.lo.z), new THREE.Vector3(rig.hi.x, Math.max(rig.top + rig.restY * 0, rig.hi.y + rig.neutY), rig.hi.z)), col = new THREE.Color(), set = (v, c, a) => { if (c !== undefined && c !== null) { col.set(c); v.x = col.r; v.y = col.g; v.z = col.b; } v.w = a; }; let gone = false, flashT = 0, flashD = 1, glow = 0, act = 0; const bright = () => (u.uGlow.value.w = Math.max(0, glow + Math.max(0, act) * 0.8));
   const info = {
@@ -132,6 +137,7 @@ export async function loadCreature(id, { stage = 3, risen = false, far = false, 
     /** Short blink of colour when hit. */ flash(c = '#ffffff', t = 0.12) { set(u.uFlash.value, c, 0.85); flashT = flashD = t; clearTimeout(info._f); const step = () => { if (gone) return; flashT -= 0.016; u.uFlash.value.w = Math.max(0, flashT / flashD) * 0.85; if (flashT > 0) info._f = setTimeout(step, 16); }; info._f = setTimeout(step, 16); },
     /** 0 = body, 1 = a body made of light. */ setLight(k, c) { set(u.uLit.value, c, THREE.MathUtils.clamp(k, 0, 1)); u.uFade.value.z = performance.now() * 0.001; },
     /** 0 = whole, 1 = gone; the edge burns in colour c. */ setDissolve(k, c) { set(u.uGone.value, c, THREE.MathUtils.clamp(k, 0, 1)); },
+    /** See-through round a place in view space (x y z, r metres), only where this body is in front of it. k 0..1. */ setHole(v, r, k) { if (v) u.uHole.value.set(v.x, v.y, v.z, r); u.uHoleK.value = k; },
     setBlink(k) { ue.uLid.value = k; }, /** Where the eyes look, -1..1 to its left and up. */ setGaze(x, y) { ue.uGaze.value.set(x, y); },
     dispose() { if (gone) return; gone = true; clearTimeout(info._f); root.removeFromParent(); for (const m of mats) m.dispose(); for (const s of skeletons) s.dispose(); e.users--; e.used = ++clock; tidy(); },
   };

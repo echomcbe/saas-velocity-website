@@ -17,7 +17,7 @@ export const LOOK = {
   lkSun: { value: new THREE.Vector3(0, 1, 0) }, lkTone: { value: new THREE.Vector4(0, 0, 0, 9) }, lkInner: { value: new THREE.Vector3() },
 };
 /** Dials; tools and tests may turn them. rig: 1 = our own edge, soft light, folds and wet eyes instead of the edge light of the world; 0 = only the film (read when a creature is dressed). rim, fill, night, eye: strength. film: how bright the neutral curve is exposed against the film of the world. moon: how much of their colour they keep when moonlight takes it from the land. */
-export const DIAL = { rim: 1, fill: 1, night: 1, eye: 1, film: 0.88, moon: 0.6, on: 1, rig: 1, pale: 0.65, knee: 0.74, lift: 0.3, inner: 1, spill: 0.65 };
+export const DIAL = { rim: 1, fill: 1, night: 1, eye: 1, film: 0.88, moon: 0.6, on: 1, rig: 1, pale: 0.65, knee: 0.74, lift: 0.3, inner: 1, spill: 1.3 };
 
 const PARS = /* glsl */`uniform vec3 lkRim,lkRimD,lkFill,lkFillD,lkShade,lkHigh; uniform vec4 lkFilm,lkEye,lkMoon; uniform vec3 lkSun; uniform vec4 lkTone; uniform vec3 lkInner;
 #ifdef LK_AO
@@ -36,7 +36,7 @@ const TONE = /* glsl */`
  { float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)), mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)), mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)), p=smoothstep(.22,.62,l)*(1.-smoothstep(.1,.4,(diffuseColor.r-diffuseColor.b)/max(mx,.001))); /* white, cream-white, pale blue; not gold, not red */ lkP=p; vec3 sh=mix(vec3(.46,.57,.84),vec3(.80,.82,.86),smoothstep(.05,.95,dot(normal,lkSun))); gl_FragColor.rgb=(gl_FragColor.rgb-totalEmissiveRadiance)*mix(vec3(1.),sh,p*lkTone.x)*(1.+p*lkTone.z)+totalEmissiveRadiance; }
 #ifdef USE_EMISSIVEMAP
 #ifdef LK_INNER
- if(lkTone.y>0.){ vec3 s=texture2D(emissiveMap,vEmissiveMapUv,4.5).rgb*emissive; float w=smoothstep(.012,.14,s.r)*smoothstep(1.3,2.6,s.r/max(s.b,.001)); gl_FragColor.rgb+=(diffuseColor.rgb*vec3(1.,.82,.5)*.75+s*.5)*w*lkTone.y; } // what lies close to a creature's own fire glows with it
+ if(lkTone.y>0.){ vec3 s=texture2D(emissiveMap,vEmissiveMapUv,4.5).rgb*emissive; float w=smoothstep(.012,.14,s.r)*smoothstep(1.3,2.6,s.r/max(s.b,.001)); gl_FragColor.rgb+=(vec3(1.,.83,.5)*(diffuseColor.rgb*.6+.1*smoothstep(.05,.25,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))))+s*.2)*w*lkTone.y; } // what lies close to a creature's own fire glows with it
 #endif
 #endif
 `;

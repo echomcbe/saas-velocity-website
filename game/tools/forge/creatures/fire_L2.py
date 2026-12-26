@@ -33,9 +33,9 @@ c('head', (.196, -.026, .100), (.134, -.060, .262), .058, .042, .06); e('head', 
 b.cut('head', h(0, -.160, NZ - .004), V(.0036, .028, .020) * H, .010 * H)
 e('jaw', (0, -.198, .080), (.120, .066, .145), .06); b.slab('jaw', h(0, -.212, .08), h(0, -.216, NZ - .150), .108 * H, .078 * H, V(0, 1, 0), .64, .030 * H); e('jaw', (0, -.226, NZ - .104), (.084, .054, .062), .030); c('jaw', (.080, -.212, NZ - .210), (.142, -.174, .060), .044, .064, .050); e('jaw', (.142, -.140, .150), (.052, .052, .090), .05)      # a broad chin close under the pads
 K.my = lambda P: HC[1] - .214 * H - .121 * (P[:, 2] - HC[2] - (NZ - .085) * H)      # a lion's mouth: one closed line under the pads, painted, then back along the cheek
-NOS = V(lw * .60, ly - .004, NZ - .004 + tip); K.nos = []; b.cut('head', h(*NOS), V(lw * .24, lh * .30, .026) * H, .004 * H, rot(0, 26, 24)); b.cut('head', h(lw * .93, ly + lh * .16, NZ - .022 + tip), V(lw * .26, lh * .13, .022) * H, .003 * H, rot(0, 58, -26))      # nostrils like commas: a round hole and a tail that runs out to the side
+NOS = V(lw * .60, ly - .004, NZ - .004 + tip); K.nos = []; b.cut('head', h(*NOS), V(lw * .21, lh * .26, .025) * H, .011 * H, rot(0, 26, 24)); b.cut('head', h(lw * .93, ly + lh * .16, NZ - .022 + tip), V(lw * .22, lh * .11, .021) * H, .009 * H, rot(0, 58, -26))      # nostrils like commas: a round hole and a tail that runs out to the side
 EG = unit(V(.32, -.03, .94)); LER = .056 * H; K.freeze(); LEC = h(.122, .004, .214); EX = unit(np.cross(V(0, 1, 0), EG)); EY_ = np.cross(EG, EX); ERO = np.stack([EX, EY_, EG], 1) @ rot(0, 0, 16)
-b.cut('head', LEC + EG * LER * 1.9, V(1.25, .95, 1.55) * LER, LER * .4, ERO); b.ell('head', LEC, V(1, 1, 1) * LER * 1.17, .012); b.cut('head', LEC + EG * LER * .95 - EY_ * LER * .20, V(1.12, .43, .85) * LER, LER * .08, ERO)      # calm lids over a real wet eyeball
+b.cut('head', LEC + EG * LER * 1.9, V(1.25, .95, 1.55) * LER, LER * .4, ERO); b.ell('head', LEC, V(1, 1, 1) * LER * 1.17, .012); b.cut('head', LEC + EG * LER * .95 - EY_ * LER * .155, V(1.12, .478, .85) * LER, LER * .08, ERO)      # calm lids over a real wet eyeball
 EAR = (.222, .150, -.095); RE = rot(-6, 34, -16); b.ell('head', h(*EAR), V(.066, .068, .026) * H, .016 * H, RE); b.cut('head', h(*EAR) + RE @ V(0, -.002, .034) * H, V(.054, .056, .034) * H, .004 * H, RE)      # round ears with a thin edge
 # ================= the serpent: goes on from the tail, S-bend, hood, own head that looks at you over the lion's back
 SN = 44; SP = catmull([V(*q) for q in SPT], SN); SR = np.interp(np.linspace(0, 1, SN), [0, .12, .35, .65, .85, 1], [.200, .172, .135, .108, .092, .084]); NS = 9; SB = [f'serp{min(NS - 1, int(i / (SN - 1) * NS))}' for i in range(SN)]; pr = 'hips'
@@ -111,11 +111,12 @@ def crk9(P):      # cracks over the outer brow and temple up into the mane, and 
     A9 = ab(P); q9 = ab(K.hp(P)); l, i, ed = cracks(A9 * V(1, 1, .55), .070, 9, .5, .05); g = lambda c_, r: smooth(1.12, .78, np.linalg.norm((q9 - V(*c_)) / V(*r), axis=1)); w = np.maximum(g((.150, .080, .150), (.105, .060, .190)), g((.185, -.045, .170), (.075, .050, .170))); return w * smooth(1.25, 1.42, np.linalg.norm(A9 - LEC, axis=1) / LER), ed
 def far9(P): q = ab(K.hp(P)); return np.clip(np.maximum((.235 - q[:, 2]) / .36, 1.4 * (-.20 - q[:, 1]).clip(0) / .30) * smooth(-.02, .06, np.maximum(q[:, 0] - .12, np.maximum(q[:, 1] - .05, -.17 - q[:, 1]))), 0, 1)
 def ear9(q): return np.linalg.norm((q - V(*EAR)) / V(.066, .070, .050), axis=1)
-def fkeep(P, N): q = ab(K.hp(P)); n = noise3(P, 24., 2) - .5; lim = np.where(q[:, 1] > .040, .172 + .125 * smooth(.080, .0, q[:, 0]) - .4 * (q[:, 0] - .10).clip(0), .225); return (q[:, 2] > -.24) & (q[:, 2] < lim + .10 * n) & ((q[:, 0] > .150 - .10 * n) | (q[:, 1] < -.19) | (q[:, 1] > .050 + .014 * n)) & (np.linalg.norm(P - LEC, axis=1) > LER * 1.75) & (ear9(q) > 1) & (lambda c9: (c9[0] < .4) | (c9[1] > .13) | (q[:, 2] < .06))(crk9(P))
-def fcol(P, N): f = far9(P); u = noise3(P, 40., 1) + .55 * (f - .12); return np.where(u > .66, 'mn3', np.where(u > .56, 'mn1', np.where(u + .35 * f > .36, 'fuH', 'fu0')))
+def top9(q): return smooth(.010, .060, q[:, 1]) * smooth(.245, .170, q[:, 0])      # the forehead
+def fkeep(P, N): q = ab(K.hp(P)); n = noise3(P, 24., 2) - .5; t9 = top9(q); lim = lerp(.225, .055, t9); thin = np.random.default_rng(5).random(len(q)) > .75 * t9 * smooth(-.09, .09, q[:, 2]); return thin & (q[:, 2] > -.24) & (q[:, 2] < lim + lerp(.10, .13, t9) * n) & ((q[:, 0] > .150 - .10 * n) | (q[:, 1] < -.19) | (q[:, 1] > .050 + .014 * n)) & (np.linalg.norm(P - LEC, axis=1) > LER * 1.75) & (ear9(q) > 1) & (lambda c9: (c9[0] < .4) | (c9[1] > .13) | (q[:, 2] < .06))(crk9(P))
+def fcol(P, N): f = far9(P); u = noise3(P, 40., 1) + .55 * (f - .12); q = ab(K.hp(P)); near = top9(q) * smooth(-.15, -.02, q[:, 2] + .12 * noise3(P, 60., 1) - .06) > .5; return np.where(near, np.where(noise3(P, 60., 1) > .50, 'vlA', 'fuH'), np.where(u > .66, 'mn3', np.where(u > .56, 'mn1', np.where(u + .35 * f > .36, 'fuH', 'fu0'))))
 F.fn('fuA', strand(['#a85c1c', '#dc9238', '#f2b860'], lines=2)); F.fn('fuB', strand(['#c08a50', '#ecc890', '#fff0cc'], lines=2)); F.fn('fuD', strand(['#8a4416', '#c87c2c', '#eaa850'], lines=2))
-pelt(K, h(0, -.34, -.24), h(.40, .34, .34), fkeep, lambda P, N: unit3(P - h(*NO)) + V(0, -.35, -.55) + N * .02, lambda P, N: lerp(.026, .230, far9(P) ** 1.15) * low9(P), lambda P, N: lerp(.0072, .0280, far9(P) ** .8), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), fcol, lift=.028, width=.125, sag=.14, m=3, sway=.20, n0=300000, name='cheek')      # the mane begins at the cheek and under the chin: short hair that grows longer and hotter without a border
 F.fn('vlA', strand(['#b06a22', '#d89238', '#eeb45c'], lines=2)); F.fn('vlB', strand(['#94501a', '#c67c2a', '#e2a048'], lines=2)); F.fn('vlM', strand(['#4a1c0c', '#8a3c14', '#c06a22'], lines=2)); F.fn('vlP', strand(['#c8a070', '#e6cc9c', '#fbeccb'], lines=2))
+pelt(K, h(0, -.34, -.24), h(.40, .34, .34), fkeep, lambda P, N: unit3(P - h(*NO)) + V(0, -.35, -.55) + N * .02, lambda P, N: (lambda q: lerp(lerp(.026, .230, far9(P) ** 1.15), lerp(.022, .085, smooth(.05, -.20, q[:, 2])), top9(q)))(ab(K.hp(P))) * low9(P), lambda P, N: lerp(lerp(.0072, .0280, far9(P) ** .8), .0085, top9(ab(K.hp(P)))), lambda P, N: np.where((P[:, 1] < K.my(P)) & (K.hp(P)[:, 2] > .02), 'jaw', 'head'), fcol, lift=lambda P, N: lerp(.028, .0, top9(ab(K.hp(P)))), width=.125, sag=.14, m=3, sway=.20, n0=300000, name='cheek')      # the mane begins at the cheek and under the chin: short hair that grows longer and hotter without a border
 def velv(P, N): q = ab(K.hp(P)); w9, ed = crk9(P); return (q[:, 2] > .02) & (q[:, 2] < .275 - 1.35 * q[:, 0] + .03 * (noise3(P, 30., 1) - .5)) & (q[:, 1] > .0) & (np.linalg.norm((P - LEC) @ ERO / V(1.45, 1.05, 1.4), axis=1) > LER) & (leather(q) > 1.1) & ((w9 < .4) | (ed > .15))
 def vcol(P, N): q = ab(K.hp(P)); n = noise3(P, 60., 1); mid = q[:, 0] < .013 + .020 * smooth(NZ - .15, .20, q[:, 2]) + .006 * (n - .5); pale = np.linalg.norm((q - V(*PAD)) / V(.100, .074, .125), axis=1) + .5 * (n - .5) < 1; return np.where(pale, 'vlP', np.where(mid & (q[:, 1] > -.03), 'vlM', np.where(n > .52, 'vlA', 'vlB')))
 pelt(K, h(0, -.19, .0), h(.26, .16, NZ), velv, lambda P, N: unit3(P - h(*NO)) + V(0, -.05, -.35) + N * .01, lambda P, N: lerp(.030, .062, smooth(.27, .06, K.hp(P)[:, 2])), lambda P, N: lerp(.0090, .0130, smooth(.27, .06, K.hp(P)[:, 2])), lambda P, N: np.full(len(P), 'head'), lambda P, N: (lambda q, n: np.where(q[:, 0] < .016 + .02 * n, 'vlM', np.where(n + 1.6 * (.20 - q[:, 2]) > .62, 'vlB', 'vlA')))(ab(K.hp(P)), noise3(P, 60., 1)), lift=.020, width=.115, sag=.05, m=3, sway=.0, n0=300000, name='velvet')
@@ -145,14 +146,14 @@ def under(A, N, q, P):      # under the mane: embers deep in the coat, cooler ou
 def browsh(A, N, q, P): q = ab(q); d = np.abs(q[:, 1] - np.interp(q[:, 0], [.05, .10, .19], [.018, .032, .036])); return .62 * smooth(.024, .004, d) * smooth(.040, .065, q[:, 0]) * smooth(.205, .165, q[:, 0]) * smooth(.16, .22, q[:, 2]), '#4a1c0a', 0.
 def earfire(A, N, q, P): a = ab(P) - h(*EAR); l = a @ RE / H; r = np.hypot(l[:, 0] / .066, l[:, 1] / .068); m = smooth(.72, .98, r) * smooth(-.01, .05, l[:, 1]) * (np.abs(l[:, 2]) < .06) * (r < 1.35); return m, '#ff8a28', .7 * m
 def nosep(A, N, q, P): x = leather(q); g = noise3(P, 190., 1); c = mix(ramp(['#8a4630', '#74362a', '#4a2018'], np.clip(x, 0, 1)), X_('#b0684a'), .30 * smooth(.2, .9, N[:, 1])); return smooth(1.05, .95, x), c * (.82 + .34 * g)[:, None], 0.
-def nosglow(A, N, q, P): a = ab(q); d = np.linalg.norm((a - NOS) / V(lw * .30, lh * .40, .040), axis=1); dp = smooth(NZ + .004 + tip, NZ - .020 + tip, q[:, 2]); return smooth(1.25, .85, d), mix(X_('#1c0a08'), X_('#ff5a14'), .8 * smooth(.8, .1, d) * dp), .42 * smooth(.7, .1, d) * dp
+def nosglow(A, N, q, P): a = ab(q); d = np.linalg.norm((a - NOS) / V(lw * .27, lh * .36, .040), axis=1); dp = smooth(NZ + .004 + tip, NZ - .020 + tip, q[:, 2]); return smooth(1.65, .55, d), mix(X_('#1c0a08'), X_('#ff5a14'), .8 * smooth(.8, .1, d) * dp), .42 * smooth(.7, .1, d) * dp
 on9 = lambda o, d: tuple((K.hit(h(*o), unit(V(*d)), .5)[0] - HC) / H)      # a point of a painted line, laid exactly on the skin
 TEAR = [on9((x9, y9, .16), (.10, 0, 1)) for x9, y9 in ((.082, -.026), (.084, -.040), (.088, -.052))]; LIP = [on9((.03, y9, NZ - z9), (1, 0, 0)) for y9, z9 in ((-.204, .165), (-.2085, .200), (-.208, .235), (-.202, .270), (-.191, .305), (-.175, .340))]
 MOU = [on9((x9, y9, .30), (0, 0, 1)) for x9, y9 in ((.002, -.198), (.022, -.205), (.045, -.209), (.068, -.207), (.088, -.200))]
 soft9 = lambda f9, k9: (lambda A, N, q, P: (lambda r9: (r9[0] * k9,) + tuple(r9[1:]))(f9(A, N, q, P)))      # a line that is only a shadow in the fur
 DOT = [(sx * (.070 + .020 * i9 + RG.uniform(-.006, .006)), -.112 - .021 * r9 + RG.uniform(-.006, .006), RG.uniform(.0026, .0050)) for sx in (1, -1) for r9 in range(3) for i9 in range(4) if RG.random() < .74]
 def dots(A, N, q, P): d = np.min([np.hypot(q[:, 0] - x9, q[:, 1] - y9) / r9 for x9, y9, r9 in DOT], axis=0); return .8 * smooth(1.25, .7, d) * (q[:, 2] > NZ - .19) * (q[:, 2] < NZ + .02), '#4a2412', 0.
-def rim9(A, N, q, P): w = (ab(P) - LEC - EG * LER * .6 + EY_ * LER * .13) @ ERO / LER; d = np.hypot(w[:, 0] / 1.08, w[:, 1] / .50); o_ = lerp(1.10, 1.30, smooth(-.1, .4, w[:, 1])); return smooth(o_, o_ - .10, d) * smooth(1.3, .9, np.abs(w[:, 2])), '#2e140c', 0.
+def rim9(A, N, q, P): w = (ab(P) - LEC - EG * LER * .6 + EY_ * LER * .085) @ ERO / LER; d = np.hypot(w[:, 0] / 1.08, w[:, 1] / .545); o_ = lerp(1.10, 1.30, smooth(-.1, .4, w[:, 1])); return smooth(o_, o_ - .10, d) * smooth(1.3, .9, np.abs(w[:, 2])), '#2e140c', 0.
 def eardeep(A, N, q, P): return smooth(1.1, .5, np.linalg.norm((ab(q) - V(.222, .148, -.080)) / V(.046, .048, .045), axis=1)) * .8, '#4a2012', 0.
 def fflow(p, n_): d = p - h(*NO); near = (np.linalg.norm(p - HC, axis=1) < .52 * H)[:, None]; return unit3(np.where(near, d, np.c_[p[:, 0] * 0, np.full(len(p), -.55), np.full(len(p), -1.)] + np.where((p[:, 1] < K.S * .6)[:, None], V(0, -1.6, .6), 0)))
 def fsize(p): return np.where(np.linalg.norm(p - HC, axis=1) < .52 * H, .0170, .030 * np.where(p[:, 1] < K.S * .35, .7, 1.))
@@ -169,6 +170,15 @@ K.pose = dict(root=[-.075, -.05, 0], hips=[-.04, -.14, 0], spine=[.02, .12, 0], 
 from wonder import wonder
 wonder(K, flow=[('mane', .4), ('fire', .3)], shed=[('mane', .85)], into='embers', trace='embers', power='chest', reach=.40)
 from solid import solid; solid(K)
+_skin0 = K._skin
+def nose_skin(P, N):      # pebbled leather: small round grains with fine furrows between them, wet where the light falls from above
+    c, hm, ro, em = _skin0(P, N); q = K.hp(P); on = smooth(1.04, .90, leather(q)) * (q[:, 2] > NZ - .080)
+    on = on * smooth(.9, 1.6, np.linalg.norm((ab(q) - NOS) / V(lw * .27, lh * .36, .040), axis=1))
+    if on.max() > 0:
+        l, i, ed = cracks(P, .0068, 11, .45, .05); furrow = smooth(.16, .02, ed); c = c * (1 + on * (.20 * (i - .5) - .24 * furrow))[:, None]; hm = hm + on * (.0011 * smooth(0, .35, ed) - .0006)
+        wet = on * smooth(.05, .75, N[:, 1]); ro = lerp(lerp(ro, .46, on), .24, wet * (1 - .6 * furrow)); gl = wet * smooth(.45, .92, N[:, 1]) * smooth(.34, .70, noise3(P, 70., 2)) * (1 - furrow); c = mix(c, X_('#d8a08c'), .42 * gl)
+    return c, hm, ro, em
+K._skin = nose_skin
 F.save(tris=56000)
 # nothing alive is mirrored: after the build one brow sinks a little, a lip hangs lower, the left half of the mane falls its own way and one tuft is torn short
 from wonder import load, store, arr
@@ -176,7 +186,7 @@ def unmirror(f):
     g, Vb = load(f)
     for a in {p['attributes']['POSITION'] for p in g['meshes'][0]['primitives']}:
         ac = g['accessors'][a]; bv = g['bufferViews'][ac['bufferView']]; assert bv.get('byteStride', 12) == 12; P = arr(g, Vb, a).astype(float); q = (P - HC) / H; r = np.linalg.norm(P - HC, axis=1); w = smooth(.62, .42, r / H) * smooth(-.30, -.16, q[:, 2]) * smooth(.30, .20, q[:, 1]); t = np.tanh(q[:, 0] / .06)
-        P[:, 1] += w * H * (.0095 * t * smooth(.030, .075, q[:, 1]) - .0060 * t * smooth(-.09, -.15, q[:, 1])); P[:, 0] += w * H * .005 * np.sin(q[:, 1] * 21 + .6)
+        P[:, 1] += w * H * (-.0060 * t * smooth(-.09, -.15, q[:, 1])); P[:, 0] += w * H * .005 * np.sin(q[:, 1] * 21 + .6)
         m = smooth(.0, -.08, q[:, 0]) * smooth(.12, .02, q[:, 2]) * smooth(.95, .7, r) * smooth(.24, .30, r / H) * smooth(.16, .06, q[:, 1]) * smooth(.45, .60, P[:, 1]); n9 = np.stack([noise3(P + o, 9., 2) for o in (0., 7.3, 13.1)], 1) - .5; P += m[:, None] * n9 * V(.040, .075, .050)
         c9 = V(-.33, .05, -.13); d = np.linalg.norm(q - c9, axis=1); k = smooth(.125, .05, d) * .42; P += (k * H)[:, None] * (V(-.22, .02, -.12) - q)
         b = bytearray(Vb[ac['bufferView']]); o = ac.get('byteOffset', 0); P = P.astype(np.float32); b[o:o + P.nbytes] = P.tobytes(); Vb[ac['bufferView']] = bytes(b)

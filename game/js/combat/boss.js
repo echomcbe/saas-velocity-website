@@ -13,7 +13,7 @@ const hyp = (x, y = 0, z = 0) => Math.sqrt(x * x + y * y + z * z); // Math.hypot
 
 /** Who can crack a boss's shell. */
 export const SHELLS = { risenLegendary: { test: (a) => !!a?.fight?.risen, text: 'Only a risen legendary ring can crack this shell.' }, awakened: { test: (a) => a?.form >= 4, text: 'Only an awakened ring can crack this shell.' } };
-export const BOSS_SCRIPTS = { aeonyx: () => import('./aeonyx.js') };
+export const BOSS_SCRIPTS = { aeonyx: () => import('./aeonyx.js'), myth_nature: () => import('./twelvane.js'), myth_time: () => import('./kairoth.js'), myth_space: () => import('./vastaryn.js') };
 const V = new THREE.Vector3(), W = new THREE.Vector3(), flat = (a, b) => hyp(a.x - b.x, a.z - b.z), TAU = Math.PI * 2;
 const PHASES = { // names of the first and middle phases; the last phase carries the name of the creature's own finisher
   fire: ['First Spark', 'Open Furnace', 'White Heat', 'Burning Crown'], water: ['Rising Tide', 'Undertow', 'High Water', 'The Deep'], ice: ['First Frost', 'Deep Winter', 'Still Air', 'White Silence'], earth: ['Waking Stone', 'Broken Ground', 'Landslide', 'Mountain Heart'], leaf: ['Green Shoots', 'Tangled Roots', 'Old Growth', 'Crown of Thorns'], magic: ['The Opening Trick', 'Bent Rules', 'No More Tricks', 'Behind the Curtain'],
@@ -30,7 +30,7 @@ function roomy(C, c) { const R = C.g.rings; let m = (c.data?.size || c.size || 2
 
 export class BossFight {
   constructor(C, creature, opts = {}) {
-    this.C = C; this.g = C.g; this.c = creature; this.opts = opts; const d = creature.data || {}, a = opts.arena || {}, r = Math.max(clamp(a.radius || a.r || 26, 16, 60), roomy(C, creature)), pos = new THREE.Vector3().copy(a.pos || creature.pos); this.arena = { pos, radius: r }; this.cls = creature.cls || d.cls || 'light'; this.tier = tierRow(opts.tier || tierFor(creature.level || 10), C.g.data.balance?.boss);
+    this.C = C; this.g = C.g; this.c = creature; this.opts = opts; const d = creature.data || {}, a = opts.arena || {}, r = Math.max(clamp(a.radius || a.r || 26, 16, 60), roomy(C, creature)), pos = new THREE.Vector3().copy(a.pos || creature.pos); this.arena = { pos, radius: r }; this.cls = creature.cls || d.cls || 'light'; this.tier = tierRow(opts.tier || tierFor(creature.level || 10), C.g.data.balance?.boss, creature.id); this.cap = this.tier.tier >= 15 ? 0.45 : 0; /* the most one blow may take of a full life, 0 = no limit */
     this.phases = this.makePhases(); this.time = 0; this.t = 0; this.state = 'intro'; this.changed = true; this.hazT = 9; this.finT = 6; this.props = []; this.rage = false; this.next = -1; this.told = new Set(); this.dangerN = 0; this.off = false; this.strings = stringsFor(creature.fight?.risen ? { moves: movesOf(d, true) } : d, this.tier.strings, this.tier.chain, seeded(hash(creature.id || 'boss'))); // the same creature always knows the same strings
    
     this.info = { creature, name: (creature.fight?.risen && d.risen?.name) || d.name || 'Unknown', title: d.title || '', cls: this.cls, legendary: !!d.legendary, risen: !!creature.fight?.risen, memory: !!opts.memory, opens: (a) => this.opens(a), tier: this.tier.tier, phases: this.phases.map((p) => ({ name: p.name, at: p.at })), phase: 0, hp: creature.hp, max: creature.maxHp, stagger: 0, staggered: false, state: 'intro', arena: this.arena, time: 0, enraged: false, shell: null };

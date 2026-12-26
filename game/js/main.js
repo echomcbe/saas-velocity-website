@@ -28,6 +28,7 @@ async function boot() {
   const size = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); g.camera.aspect = w / h; g.camera.updateProjectionMatrix(); g.post?.size(renderer.domElement.width, renderer.domElement.height); g.bus.emit('resize', { w, h }); }; addEventListener('resize', size); size();
   if (!flat && g.world.start && Math.hypot(g.player.pos.x, g.player.pos.z) < 2) { g.player.pos.copy(g.world.start); g.player.setSpawn?.(g.world.start.clone(), 0); } // no saved place: begin where the story begins
   if (!flat && g.world.teleport) { say('Opening your eyes'); try { await g.world.teleport(g.player.pos); } catch (e) { report(e, 'first view'); } } // everything around the player stands before the curtain rises
+  let begun = false; g.bus.on('game:start', () => { begun = true; }); /* whoever only looks at the title has nothing to save */
   g.ready = true; g.bus.emit('ready'); document.getElementById('boot').classList.add('done');
   let last = performance.now(); const failed = {};
   g.step = (dt) => { // one frame of game time; the test robot calls this directly to fast-forward
@@ -37,7 +38,7 @@ async function boot() {
   };
   g.draw = () => { if (g.post) g.post.render(g.scene, g.camera); else { renderer.setRenderTarget(null); renderer.render(g.scene, g.camera); } };
   renderer.setAnimationLoop((now) => { const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000 || 0.016)); /* the first picture can begin before `last`: never let time run backwards */ last = now; if (g.manual) return; g.step(dt); try { g.draw(); } catch (e) { failed.draw = (failed.draw || 0) + 1; if (failed.draw < 3) report(e, 'draw'); } });
-  setInterval(() => { if (g.ready && !g.paused && !g.combat.boss) g.save.write(); }, 30000); addEventListener('pagehide', () => g.save.write());
+  setInterval(() => { if (begun && g.ready && !g.paused && !g.combat.boss) g.save.write(); }, 30000); addEventListener('pagehide', () => { if (begun) g.save.write(); });
 }
 
 async function loadData(g) {

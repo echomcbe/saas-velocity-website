@@ -44,7 +44,7 @@ export class Scenes {
       case 'sound': g.audio?.play?.(a, b === 'far' ? { gain: 0.3 } : { gain: 0.9 }); break;
       case 'music': g.audio?.music?.(a); break;
       case 'cinema': this.cinema(a === 'on'); break;
-      case 'play': await S.cine.play(a); break;
+      case 'play': this.fade(true, 0.01); /* black before and after, `fade in` opens the world again */ await S.cine.play(a); break;
       case 'title': if (a === 'nights') await this.card(['One night.', 'Two nights.', 'Three.']); else if (a === 'act') await this.card([ACTS[b]?.[0] || '', ACTS[b]?.[1] || '']); else await this.title(a === 'end'); break;
       case 'place': { const at = S.places.at(b), p = g.player; if (at) { if (p.teleport) await p.teleport(at); else { p.pos.set(at.x, at.y, at.z); p.vel?.set?.(0, 0, 0); p.cam?.snap?.(); } } break; }
       case 'anim': { const who = this.actor(a); who?.play?.(b, b === 'sleep' ? { loop: true, hold: true } : {}); break; }

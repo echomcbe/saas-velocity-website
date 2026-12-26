@@ -1,0 +1,61 @@
+// The stage of the mythical beings: marks on the ground, pillars of light where a class has come over to your side, the edge of the arena, the sea of clouds and the sky before the first day.
+// Only looks live here. Everything is made by code and given back in dispose(). Used by aeonyx_look.js and twelvane_look.js.
+import * as THREE from 'three';
+import { clamp, damp } from '../util.js';
+import { ORDER } from './signs.js';
+
+export const FLOOR = ['fire', 'water', 'ice', 'earth', 'leaf', 'magic', 'sky', 'electric', 'fairy', 'poison', 'dark', 'light']; // the order of the twelve round places on the floor of the Halo arena
+export const PLACE = 35.6; // how far out they lie
+export { RAINBOW, HALO_R as BED, FLOOR as BED_Y } from '../world/places/halo_bed.js'; // the order of the 168 rings on the floor of the Halo, how far out they lie and how high: one list for the land, the effects and the fight
+export const MAIN = { fire: '#ff5a1c', water: '#1d8fd6', ice: '#86d6ff', earth: '#b0733a', leaf: '#4cae35', magic: '#8a4aff', sky: '#78b6ff', electric: '#ffcf1f', fairy: '#ff78b8', dark: '#4b43bf', light: '#ffb52e', poison: '#8fcf16' };
+export const HOT = { fire: '#ffc05a', water: '#a8f0ff', ice: '#f0fbff', earth: '#ffd592', leaf: '#d6ff86', magic: '#d9b0ff', sky: '#f2f9ff', electric: '#fff6b4', fairy: '#ffe0ee', dark: '#a9a4ff', light: '#fff3cf', poison: '#e8ff8c' };
+export const DEEP = { fire: '#a3160a', water: '#0a4690', ice: '#3b7fd0', earth: '#5d4028', leaf: '#1d6330', magic: '#3c1aa8', sky: '#3d78cf', electric: '#2b2d92', fairy: '#c43c8e', dark: '#15103c', light: '#c9690e', poison: '#521a94' };
+const TAU = Math.PI * 2, C1 = new THREE.Color(), M = new THREE.Matrix4();
+
+const DISC = { vertexShader: 'varying vec2 u; void main(){ u = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', // a round mark on the ground: bright edge, soft inside, and small arrows that show where it is going
+  fragmentShader: 'varying vec2 u; uniform vec3 c; uniform float k, a, t, go; void main(){ float r = length(u), e = smoothstep(.9, .975, r) * smoothstep(1., .985, r), f = smoothstep(1., .55, r) * .10; vec2 d = vec2(sin(a), cos(a)); float al = dot(u, d), si = abs(dot(u, vec2(d.y, -d.x))), w = fract((al + si * .8) * 2.4 - t * 1.1), ar = smoothstep(.0, .08, w) * smoothstep(.3, .16, w) * smoothstep(.34, .28, si) * smoothstep(.86, .7, r) * go; gl_FragColor = vec4(c * (e * 1.7 + f + ar * .8), 1.) * k; }' };
+const PILLAR = { vertexShader: 'varying float h; varying vec3 c; varying float s; void main(){ h = position.y; c = instanceColor; vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.); vec3 n = normalize((modelViewMatrix * instanceMatrix * vec4(position.x, 0., position.z, 0.)).xyz); s = abs(normalize(-p.xyz).z * n.z + normalize(-p.xyz).x * n.x); gl_Position = projectionMatrix * p; }', fragmentShader: 'varying float h; varying vec3 c; varying float s; void main(){ gl_FragColor = vec4(c * pow(1. - h, 1.6) * smoothstep(0., .02, h) * s * s * .55, 1.); }' };
+export const NOISE = 'float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); } float fb(vec2 p){ float a = 0., w = .5; for(int i = 0; i < 4; i++){ a += vn(p) * w; p = p * 2.03 + 17.1; w *= .5; } return a; }';
+const SEA = { vertexShader: `varying vec2 p; varying float r; uniform float t, k, lay; ${NOISE} void main(){ vec3 q = position; r = length(q.xz); p = q.xz; float up = smoothstep(46., 420., r); q.y = lay * 1.7 - 1.2 + up * (26. + lay * 5.) - (1. - k) * 26.; q.y += (vn(p * .035 + t * .02 + lay * 7.) - .4) * mix(2.5, 16., smoothstep(50., 200., r)); gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.); }`, // a sea of cloud round the arena, higher the further out
+  fragmentShader: `varying vec2 p; varying float r; uniform float t, k, lay, l; ${NOISE} void main(){ vec2 q = p * .022 + vec2(t * .012, t * .007) + lay * 3.7; float n = fb(q + fb(q * 1.7) * .7), m = fb(q + vec2(.16, .1) + fb(q * 1.7 + vec2(.2, .1)) * .7), a = smoothstep(.34, .60, n + smoothstep(60., 210., r) * .35) * smoothstep(43. + lay * 3., 74., r) * smoothstep(690., 480., r); float lit = smoothstep(0., 1., .62 + (n - m) * 3.4); vec3 c = mix(vec3(.36, .42, .68), vec3(1.05, .93, .82), lit); c = mix(c, vec3(.98, .80, .72), smoothstep(200., 600., r) * .6); gl_FragColor = vec4(c * l, a * k * .93); }` };
+const SKY = { vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', // the sky before the first day: dusk blue, a warm rim, and small new stars that slowly turn round one open ring
+  fragmentShader: `varying vec3 d; uniform float t, k; ${NOISE} void main(){ vec3 n = normalize(d); float h = clamp(n.y, 0., 1.); vec3 c = mix(vec3(.92, .62, .48), vec3(.42, .40, .72), smoothstep(0., .22, h)); c = mix(c, vec3(.075, .095, .28), smoothstep(.12, .7, h)); vec2 q = n.xz / (n.y + .35), s = q * 26.; float a = t * .006; s = mat2(cos(a), -sin(a), sin(a), cos(a)) * s; vec2 i = floor(s), f = fract(s) - .5; float r1 = h2(i), st = step(.86, r1) * smoothstep(.10 + .1 * h2(i + 3.), 0., length(f - (vec2(h2(i + 1.), h2(i + 2.)) - .5) * .6)); st *= .6 + .4 * sin(t * (1. + 3. * r1) + r1 * 60.); float rr = length(q), ring = smoothstep(.05, 0., abs(rr - .62)) * (.35 + .65 * fb(q * 5. + t * .01)); c += st * vec3(1.6, 1.5, 1.3) * smoothstep(.1, .4, h) + ring * vec3(.55, .5, .62) * .55; gl_FragColor = vec4(c, k); }` };
+export const mat = (S, u, o = {}) => new THREE.ShaderMaterial({ ...S, uniforms: u, transparent: true, depthWrite: false, toneMapped: false, ...o });
+
+/** One of the twelve lights at the edge of the floor: dark until its class stands on your side. */
+class Light { constructor(S, cls, i, list, r) { this.S = S; this.cls = cls; this.i = i; this.lit = false; this.flash = 0; this.main = new THREE.Color(MAIN[cls]); this.pos = this.place = S.placeOf(cls, list, r); this.mid = this.place.clone(); this.mid.y += 3.4; } }
+
+export class Stage {
+  constructor(B, name) {
+    this.B = B; this.g = B.g; this.root = new THREE.Group(); this.root.name = name; B.g.scene.add(this.root); this.t = 0; this.extra = new Set(); this.grown = 0; this.growTo = 0; const L = B.arena;
+    this.rim = new THREE.Mesh(new THREE.RingGeometry(L.radius - 0.16, L.radius + 0.16, 120).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); this.rim.position.set(L.pos.x, L.pos.y + 0.07, L.pos.z); this.rim.renderOrder = 2; this.root.add(this.rim);
+  }
+  get still() { return !!this.g.settings?.v.reducedMotion; }
+  floor(p) { const y = this.B.arena.pos.y; return this.g.world.groundAt(p.x, y + 5, p.z); }
+  placeOf(cls, list = FLOOR, r = PLACE) { const a = (list.indexOf(cls) + 0.5) / 12 * TAU, L = this.B.arena, p = new THREE.Vector3(L.pos.x + Math.sin(a) * r, 0, L.pos.z + Math.cos(a) * r); p.y = this.floor(p); return p; }
+  makeLights(list = ORDER, r = PLACE) { return list.map((c, i) => new Light(this, c, i, list === ORDER ? FLOOR : list, r)); }
+  appear() { this.growTo = 1; }
+
+  // ---- pillars of light
+  makePosts(P) { const geo = new THREE.CylinderGeometry(0.9, 1.5, 1, 20, 1, true).translate(0, 0.5, 0), m = mat(PILLAR, {}, { blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), I = new THREE.InstancedMesh(geo, m, 12); I.frustumCulled = false; for (let i = 0; i < 12; i++) { I.setMatrixAt(i, M.makeScale(1, 30, 1).setPosition(P[i].place)); I.setColorAt(i, C1.setRGB(0, 0, 0)); } this.lv = new Float32Array(12); this.root.add(I); I.visible = false; return I; }
+  /** Every frame: P = the twelve {lit, flash, main}. */
+  posting(P, dt) { let any = false; for (let i = 0; i < 12; i++) { const p = P[i], v = damp(this.lv[i], p.lit ? 1 + p.flash : 0, 2.5, dt); if (Math.abs(v - this.lv[i]) > 1e-4) { this.lv[i] = v; this.posts.setColorAt(i, C1.copy(p.main).multiplyScalar(v)); any = true; } if (v > 0.01) this.posts.visible = true; } if (any) this.posts.instanceColor.needsUpdate = true; }
+
+  // ---- marks
+  /** A round mark on the ground that can move: set(x, z, k, yaw, scale). */
+  eye(r, color = '#dff4ff') { const geo = new THREE.CircleGeometry(1, 56).rotateX(-Math.PI / 2), u = { c: { value: new THREE.Color(color) }, k: { value: 0 }, a: { value: 0 }, t: { value: 0 }, go: { value: color === '#dff4ff' ? 1 : 0 } }, m = new THREE.Mesh(geo, mat(DISC, u, { blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.renderOrder = 3; m.frustumCulled = false; this.root.add(m); const X = { set: (x, z, k, a = 0, s = 1) => { m.position.set(x, 0, z); m.position.y = this.floor(m.position) + 0.09; m.scale.setScalar(r * s); u.k.value = k; u.a.value = a; u.t.value = this.t; }, stop: () => { if (!this.extra.delete(X)) return; m.removeFromParent(); geo.dispose(); m.material.dispose(); } }; this.extra.add(X); return X; }
+  /** A line with nothing in it: black, with a thin bright edge. */
+  line() { const geo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0, 0.5), a = new THREE.MeshBasicMaterial({ color: 0x000004, toneMapped: false }), b = new THREE.MeshBasicMaterial({ color: 0xf4f0ff, side: THREE.BackSide, toneMapped: false }), A = new THREE.Mesh(geo, a), E = new THREE.Mesh(geo, b); A.frustumCulled = E.frustumCulled = false; this.root.add(A, E); const X = { set: (from, y, dir, len, w, on) => { const h = Math.max(0.02, on ? w * 1.1 : w); for (const [m, e] of [[A, 0], [E, on ? 0.16 : 0.05]]) { m.position.set(from.x + dir.x * 1.5, y + 1.15, from.z + dir.z * 1.5); m.rotation.y = Math.atan2(dir.x, dir.z); m.scale.set(Math.max(0.02, w) + e, h + e, len); } }, stop: () => { if (!this.extra.delete(X)) return; A.removeFromParent(); E.removeFromParent(); geo.dispose(); a.dispose(); b.dispose(); } }; this.extra.add(X); return X; }
+  /** The place to strike, open for a while. at(out) writes it. */
+  beat(on, at) { if (on && !this.mark) { const p = new THREE.Vector3(); this.mark = this.g.fx?.weakspot?.(this.B.c, { pos: () => at(p), radius: Math.max(0.8, (this.B.c.height || 6) * 0.09), cls: 'light' }) || null; this.mark?.set?.(1); } else if (!on && this.mark) { this.mark.stop?.(); this.mark = null; } }
+
+  // ---- above the clouds
+  rise(L) {
+    if (this.sea) return; const low = this.g.quality?.name === 'low', geo = new THREE.RingGeometry(43, 700, low ? 56 : 96, low ? 18 : 30).rotateX(-Math.PI / 2), G = (this.sea = new THREE.Group()), day = clamp((this.g.world.sun?.intensity ?? 3) / 3, 0.45, 1); G.position.copy(L.pos); this.seaU = { t: { value: 0 }, k: { value: 0 } }; this.seaMats = []; for (let i = 0; i < (low ? 2 : 3); i++) { const m = mat(SEA, { ...this.seaU, lay: { value: i }, l: { value: day } }, { side: THREE.DoubleSide }), q = new THREE.Mesh(geo, m); q.frustumCulled = false; q.renderOrder = -8 + i; this.seaMats.push(m); G.add(q); }
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(760, 32, 20), mat(SKY, this.seaU, { side: THREE.BackSide })); dome.renderOrder = -10; dome.frustumCulled = false; this.seaMats.push(dome.material); this.seaGeo = [geo, dome.geometry]; G.add(dome); this.root.add(G); this.seaTo = 1;
+  }
+  sink() { this.seaTo = 0; }
+  dropSea() { if (!this.sea) return; this.sea.removeFromParent(); for (const m of this.seaMats) m.dispose(); for (const g of this.seaGeo) g.dispose(); this.sea = null; }
+  step(dt) { this.t += dt; this.grown = damp(this.grown, this.growTo, 2.4, dt); this.rim.material.opacity = this.grown * 0.6; if (this.sea) { this.seaU.t.value += this.still ? dt * 0.3 : dt; this.seaU.k.value = damp(this.seaU.k.value, this.seaTo, this.still ? 5 : 1.1, dt); if (this.seaTo === 0 && this.seaU.k.value < 0.01) this.dropSea(); } }
+  clearStage() { this.beat(false); for (const x of [...this.extra]) x.stop(); this.dropSea(); this.rim.geometry.dispose(); this.rim.material.dispose(); if (this.posts) { this.posts.geometry.dispose(); this.posts.material.dispose(); this.posts.dispose(); } this.root.removeFromParent(); }
+}

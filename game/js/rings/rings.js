@@ -116,6 +116,12 @@ export class Rings {
     if (!url || typeof url !== 'string') url = drawIcon(this.g.data.classes[this.data(id).cls]); this.icons.set(key, url); return url;
   }
 
+  /** Draws the pictures of the player's rings one at a time while the game runs, so that the bag opens without a hitch. */
+  warmIcons(dt) {
+    this.warmT = (this.warmT || 0) - dt; if (this.warmT > 0 || this.g.combat?.active || this.busy) return; this.warmT = 0.6;
+    for (const r of this.owned) { const o = r.risen ? { stage: 3, risen: true } : { stage: r.stage || 1 }; if (this.icons.has(r.id + o.stage + (o.risen ? 'r' : ''))) continue; const go = () => this.icon(r.id, o); if (globalThis.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else go(); return; }
+  }
+
   // ---- care --------------------------------------------------------------------------------------------------
   feed(uid, itemId) {
     const r = this.get(uid); if (!r) return false; if (this.growth?.of(itemId)) return this.growth.feed(uid, itemId) > 0; const it = this.g.data.items?.[itemId] || {}, d = this.data(r), loved = d.food === itemId || d.food === it.name || (it.loved || []).includes?.(r.id); if (r.hunger < 5 && !loved) { this.g.ui?.toast?.(`${this.name(r)} is full`); return false; }
@@ -326,7 +332,7 @@ export class Rings {
       if (I.hit('nextRing')) this.nextRing(); else if (I.hit('throw')) { if (this.companion && this.companionRing === this.current) this.recall(); else this.throwRing(); } else if (I.hit('wear')) { if (this.worn && this.worn === this.current) this.unwear(); else this.wear(); } else if (I.hit('transform') && !(this.form && this.bestForm() <= this.form)) this.transform(); // once transformed, the same key is the finisher (combat)
     }
     if (this.form) { this.formLeft -= dt; this.anim.formTick(clamp(this.formLeft / this.formTime)); if (this.formLeft <= 0 && !this.busy) this.endForm(); } else if (this.formRest > 0) this.formRest -= dt;
-    if (!this.begun) { this.begun = true; this.scatter?.begin?.(); this.relics?.begin?.(); } this.scatter?.update?.(dt); this.relics?.update?.(dt); this.growth?.hum?.(dt); this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
+    if (!this.begun) { this.begun = true; this.scatter?.begin?.(); this.relics?.begin?.(); } this.scatter?.update?.(dt); this.relics?.update?.(dt); this.warmIcons(dt); this.growth?.hum?.(dt); this.anim.update(dt); this.tick(dt); if ((this.soon = (this.soon ?? 0.5) - dt) <= 0) { this.soon = 0.4; this.foresee(); }
   }
   /** Slow needs: about 45 minutes of play from full to hungry, faster when out. Life comes back inside the ring. */
   tick(dt) {

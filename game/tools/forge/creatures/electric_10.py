@@ -14,8 +14,8 @@ for x in (.075,): b.ell('jaw', V(x - .020, .512, .512), V(.060, .046, .048), .03
 b.ell('head', V(.10, .80, .34), V(.10, .09, .09), .09)
 PAWS = []
 for i, (a, r3) in enumerate(((24, .56), (76, .80), (112, .78), (150, .82))):
-    c = V(r3 * np.sin(np.radians(a)), .045, .08 + r3 * np.cos(np.radians(a))); d = unit(V(np.sin(np.radians(a)) * .6, 0, np.cos(np.radians(a)) * .6 + .7)); s_ = unit(np.cross(V(0, 1, 0), d)); PAWS.append((c, d, s_)); b.ell(f'l{i}cR', c, V(.053, .046, .052), .036)
-    for q in (1, -1): b.ell(f'l{i}cR', c + d * .033 + s_ * q * .021 - V(0, .014, 0), V(.027, .026, .027), .009)
+    c = V(r3 * np.sin(np.radians(a)), .035, .08 + r3 * np.cos(np.radians(a))); d = unit(V(np.sin(np.radians(a)) * .6, 0, np.cos(np.radians(a)) * .6 + .7)); s_ = unit(np.cross(V(0, 1, 0), d)); PAWS.append((c, d, s_)); b.ell(f'l{i}cR', c, V(.040, .035, .039), .034)
+    for q in (1, -1): b.ell(f'l{i}cR', c + d * .026 + s_ * q * .0165 - V(0, .011, 0), V(.021, .020, .021), .008)
 K.freeze()
 EG = unit(V(.24, .04, .97)); ER = .136
 EC, _ = kind_eye(K, F, V(.136, .668, .36), EG, ER, ('#050c34', '#104a90', '#3fb4e4'), lid=('#0b1038', '#1c2670', '#3c4cac'), hi=50, lo=50, tilt=6, sink=.66, pupil=.60, look=(.14, .04, .99), iris_=.90, glow=.18)
@@ -50,11 +50,12 @@ def shield(P):
     bolt, glow_, web, heart, hal = sun(P); c = ramp(['#090a28', '#10134a', '#1c1a5e'], np.clip(.5 + noise3(P, 11., 3) - .5, 0, 1)); c = mix(c, hexc('#6a74d8'), web); c = mix(c, hexc('#8a5cff'), np.clip(glow_ * .75 + hal, 0, 1)); c = mix(c, hexc('#ece4ff'), bolt); c = mix(c, hexc('#ffffff'), heart); return c, np.clip(np.maximum.reduce([bolt, heart, glow_ * .55, hal * .7, web * .18]), 0, 1)
 ond = lambda P: (np.linalg.norm(P[:, :2] - DC[:2], axis=1) < DR * 1.1) & (P[:, 2] < DC[2] + .22) & (P[:, 1] > .70)
 F.fn('rim_', living(lambda P: mix(velvet(P), hexc('#4a38b0'), .4), .05, .10, lambda P, t, a: hexc('#a88cf4')[None] * (smooth(.45, 1., t) * .5)[:, None]))
-def paw(A, P, c):
-    st_ = noise3(P * V(120, 30, 120), 1., 2) - .5; p_ = ramp(['#8d78cc', '#a590de', '#bda9ec', '#d2c2f6'], np.clip(.55 + 5.0 * (P[:, 1] - .05) + .5 * (noise3(P, 22., 3) - .5) + .9 * st_, 0, 1)); on = smooth(.215, .060, A[:, 1] + .045 * st_ + .03 * (noise3(P, 30., 2) - .5)); c = mix(c, p_, on)
-    for q, d, s_ in PAWS: r = A - q; c = mix(c, hexc('#5c489c'), smooth(.0065, .0015, np.abs(r @ s_)) * smooth(.022, .045, r @ d) * smooth(.09, .055, A[:, 1]) * .9)
+def paw(A, P, c):      # the leg's own indigo runs down into the paw; only the two toes are violet velvet
+    st_ = noise3(P * V(120, 30, 120), 1., 2) - .5; p_ = ramp(['#4a3a96', '#6650b4', '#8268cc', '#9c84dc'], np.clip(.55 + .5 * (noise3(P, 22., 3) - .5) + .9 * st_, 0, 1))
+    for q, d, s_ in PAWS:
+        r = A - q; f = r @ d + .012 * st_ + .006 * (noise3(P, 60., 2) - .5); near = smooth(.085, .060, np.linalg.norm(r, axis=1)); on = near * smooth(-.004, .040, f) * smooth(.090, .030, A[:, 1]); c = mix(c, p_, on); c = mix(c, hexc('#2c2468'), near * smooth(.0055, .0012, np.abs(r @ s_)) * smooth(.018, .034, r @ d) * smooth(.070, .042, A[:, 1]) * .9)
     return c
-def legc(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; far = smooth(.34, .50, np.hypot(A[:, 0], A[:, 2] - .08)) * smooth(.80, .62, A[:, 1]); c = velvet(P); c = mix(c, hexc('#2fa8d0'), far * smooth(.55, .85, np.cos(A[:, 1] * 38) * .5 + .5) * smooth(.40, .20, A[:, 1]) * .8); c = paw(A, P, c); face_ = smooth(1.25, .65, np.linalg.norm((A - V(.0, .512, .53)) / V(.135, .068, .10), axis=1)); c = mix(c, hexc('#b4d8f8'), face_); smile = smooth(.011, .004, np.abs(A[:, 1] - (.474 + 2.6 * (A[:, 0] - .028) ** 2))) * (A[:, 0] < .075) * (A[:, 2] > .49); c = mix(c, hexc('#141a4c'), smile); c = mix(c, hexc('#d070b8'), smooth(1.3, .5, np.linalg.norm((A - V(.175, .530, .47)) / V(.055, .035, .08), axis=1)) * .55); palp = smooth(1.2, .8, np.linalg.norm((A - V(.085, .45, .53)) / V(.075, .12, .09), axis=1)); return mix(c, hexc('#dff4ff'), palp)
+def legc(P): A = np.c_[np.abs(P[:, 0]), P[:, 1:]]; far = smooth(.34, .50, np.hypot(A[:, 0], A[:, 2] - .08)) * smooth(.80, .62, A[:, 1]); c = velvet(P); c = mix(c, hexc('#2fa8d0'), far * smooth(.55, .85, np.cos(A[:, 1] * 38) * .5 + .5) * smooth(.40, .20, A[:, 1]) * smooth(.075, .135, A[:, 1]) * .8); c = paw(A, P, c); face_ = smooth(1.25, .65, np.linalg.norm((A - V(.0, .512, .53)) / V(.135, .068, .10), axis=1)); c = mix(c, hexc('#b4d8f8'), face_); smile = smooth(.011, .004, np.abs(A[:, 1] - (.474 + 2.6 * (A[:, 0] - .028) ** 2))) * (A[:, 0] < .075) * (A[:, 2] > .49); c = mix(c, hexc('#141a4c'), smile); c = mix(c, hexc('#d070b8'), smooth(1.3, .5, np.linalg.norm((A - V(.175, .530, .47)) / V(.055, .035, .08), axis=1)) * .55); palp = smooth(1.2, .8, np.linalg.norm((A - V(.085, .45, .53)) / V(.075, .12, .09), axis=1)); return mix(c, hexc('#dff4ff'), palp)
 F.fn('coat_', living(legc, .09, .12))
 def two(v, f, pal, t, bone, mirror):
     for q, f_ in ((v, f), (v + unit(np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])) * -.0012, f[:, ::-1])): F.mesh(q, f_, pal, t, np.zeros(len(t)), bone, mirror)

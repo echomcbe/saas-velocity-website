@@ -10,8 +10,11 @@ import hero as hero_
 from eyes import alive
 _s1 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fairy_11_s1.py')).read()
 exec(compile(_s1[_s1.index('# ================================================================ SHARED (fairy_11_s2'):_s1.index('# ================================================================ SHARED END')], 'fairy_11_s1', 'exec'), globals())
-ROSE = (.88, .60); SCALP = '#a2a066'
-PETAL = [('(1.0 * np.clip(lamp * 1.2 - .05', '(1.60 * np.clip(lamp * 1.2 + .04'), ('ed_ * .75); e = c * .05', 'ed_ * .75); e = c * .20')]      # the roses shine from their hearts
+ROSE = (.90, .66); SCALP = '#626438'
+PETAL = [("e = hexc(warm) * (1.0 * np.clip(lamp * 1.2 - .05", "e = hexc('#ff9a08') * (1.25 * np.clip(lamp * 1.9 - .55"), ('+ c * .28', '+ c * .04'),
+         ('c = mix(c, hexc(warm), np.clip(lamp * 1.2 - .25, 0, 1))', "c = mix(c * .80, hexc('#f88a10'), np.clip(lamp * 1.9 - .55, 0, 1))"),
+         ('t * .8 + .14 + .2 * w) * .92', 't * .8 + .14 + .2 * w) * .58'), ('mix(c, hexc(base) * .6, ed_ * .75)', 'mix(c, hexc(base) * .4, ed_ * .80)'),
+         ("['#ff7a28', '#ff9a30', '#ffbc50']", "['#ff9400', '#ffae00', '#ffd030']")]      # hearts yellow-orange, outer petals dark
 K = Lit('fairy_11_s2'); G = Glow(K); b = K.b; B = b.bone; h = K.h; c_, e_ = K._c, K._e; rg = np.random.default_rng(112)
 # ================================================================ the body: narrow, on legs that are too long for it
 H = K.H = .80; K.S, K.L = .45, .20; K.alive = .05; K.shade = (.80, .66, .66); HC = K.hc = V(0, .590, .140); K.nk = [V(0, .485, .045), V(0, .525, .085)]; K.nb = K.nk[0]
@@ -50,10 +53,9 @@ lid_one()
 K.pose = dict(chest=[D(5), D(2), D(-3)], neck=[D(3), 0, 0], head=[D(-5), D(12), D(-7)], eaR=[D(-20), 0, D(-24)], eaL=[D(-16), 0, D(20)])
 # the heart of the rose that sits crooked over his ear shines: its warm light lies on the ear and cheek under it
 def LIGHT(c, P):
-    hd_ = np.linalg.norm((P - HC) / H, axis=1) < .31; PB = lambda n: (n, b.bones[b.names[n]][2]); ch = [PB('hips'), PB('spine'), PB('chest')]
-    rose_ = world(K, ch, V(-.165, .728, .140))[0]; t_, M_ = world(K, ch + [PB('neck'), PB('head')], V(0, 0, 0)); Q = P.copy(); Q[hd_] = P[hd_] @ M_.T + t_
-    k = np.clip(1.35 * np.exp(-(np.linalg.norm(Q - rose_, axis=1) / .165) ** 2), 0, 1)
-    return mix(c, np.clip(c * V(1.16, .66, .70) + V(.36, .03, .12), 0, 1), k), .62 * k
+    at = K.hit(HC, unit(V(-.136, -.056, .134)), .45)[0]
+    k = np.clip(1.3 * np.exp(-(np.linalg.norm((P - at) * V(1, 1.15, 1), axis=1) / .074) ** 2), 0, 1)
+    return mix(c, np.clip(c * V(1.10, .64, .30) + V(.42, .10, .0), 0, 1), k), .55 * k
 plants()
 def bush():
     B('veil1', 'chest', (-.30, .52, .12))

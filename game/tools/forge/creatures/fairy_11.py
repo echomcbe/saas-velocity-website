@@ -11,7 +11,7 @@ from lightkit2 import *
 import hero as hero_
 from eyes import alive
 GREY = bool(os.environ.get('GREY'))
-ROSE = (1.0, .52); SCALP = '#b0946a'; LIGHT = None      # rose in the quill tips (how much, from where along the quill), colour of the scalp under them, light painted on the skin
+ROSE = (1.0, .66); SCALP = '#74583a'; LIGHT = None; LEVEL = .0048      # rose in the quill tips (how much, from where along the quill), colour of the scalp under them, light painted on the skin
 K = Lit('fairy_11'); G = Glow(K); b = K.b; B = b.bone; h = K.h; c_, e_ = K._c, K._e; rg = np.random.default_rng(11)
 # ================================================================ the body: a round pear standing on two short legs, the back a dome
 H = K.H = 1.0; K.S, K.L = .55, .24; K.alive = .05; K.shade = (.80, .66, .66); HC = K.hc = V(0, .790, .105); K.nk = [V(0, .60, .015), V(0, .69, .055)]; K.nb = K.nk[0]
@@ -63,7 +63,7 @@ def coat(A, N, q, P):
     fc = mix(hc, cream, mask)
     near = eyed(np.c_[np.abs(P[:, 0]), P[:, 1:]]); ring = np.exp(-((near - 1.22) / .24) ** 2); fc = mix(fc, hexc('#7e5a3c'), ring * .60 * smooth(.050, -.020, yy)); fc = mix(fc, hexc('#c8a47a'), np.exp(-((ax / .085) ** 2 + ((yy - .040) / .055) ** 2)) * smooth(.06, .11, z) * .75)
     ns = smooth(1.15, .90, np.linalg.norm((np.c_[ax, yy, z] - V(0, -.034, .318)) / V(.035, .030, .030), axis=1)); fc = mix(fc, hexc('#3a1c22'), ns)
-    mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1] + .007 * smooth(.010, .032, P[:, 0]), P[:, 2]])[0]; fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
+    mt = MT.query(np.c_[np.abs(P[:, 0]), P[:, 1] + .007 * smooth(.010, .032, P[:, 0]) + LEVEL * smooth(.008, .030, np.abs(P[:, 0])), P[:, 2]])[0]; fc = mix(fc, hexc('#4a2420'), np.exp(-(mt / .0056) ** 2)); fc = mix(fc, hexc('#8a4a3c'), np.exp(-(x / .0034) ** 2) * smooth(-.080, -.070, yy) * smooth(-.042, -.052, yy) * (z > .25) * .85)
     fc = fc * (1 + .07 * f1)[:, None]
     c = mix(c, fc, hd)
     ear = smooth(.110, .082, np.linalg.norm(A - EC, axis=1)) * (yy > .11); c = mix(c, ramp(['#7a4628', '#a86a3a', '#d8a070'], (yy - .12) / .12), ear); inn = ear * smooth(.052, .034, np.linalg.norm((A - EC) @ ER * V(1, .9, 0), axis=1)) * (N[:, 2] > 0); c = mix(c, hexc('#e89a8a'), inn * .85)
@@ -244,7 +244,7 @@ def garden():
     # ------------------------------------------------------------ the coat: real single spines in even rows, like roof tiles, all back and out
     def spine_tex(root, band, tip):
         def f(t, x):
-            c = ramp2([root, root, band, band, tip], np.interp(t, [0, .28, .46, .72, .90, 1], [0, .25, .50, .75, 1., 1.])); c = c * (1 + .10 * np.sin(x * 9))[..., None]; k = smooth(ROSE[1], .96, t) * ROSE[0]; c = mix(c, hexc('#f25a7e'), k); return c, 1. + 0 * t, c * (.06 + .34 * k)[..., None]
+            c = ramp2([root, root, band, band, tip], np.interp(t, [0, .28, .46, .72, .90, 1], [0, .25, .50, .75, 1., 1.])); c = c * (1 + .10 * np.sin(x * 9))[..., None]; k = smooth(ROSE[1], ROSE[1] + .14, t) * ROSE[0]; c = mix(c, hexc('#c01e58'), k); return c, 1. + 0 * t, c * (.05 + .16 * k)[..., None]
         return f
     G.tex('spA', 32, 128, spine_tex('#3a281a', '#e2c692', '#3c2a1c'), True); G.tex('spG', 32, 128, spine_tex('#44361e', '#c8cc80', '#3e5a26'), True); G.tex('spN', 32, 128, spine_tex('#221c1a', '#c4c2ae', '#202a2e'), True)
     COUNT = [0]
